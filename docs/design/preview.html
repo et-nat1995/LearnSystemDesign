@@ -159,5 +159,102 @@ footer { height: var(--space-9); }
 <footer></footer>
 </div>
 
+<script>
+const root = document.documentElement;
+const $ = (id) => document.getElementById(id);
+
+// Settings
+const settings = [
+  ["mode", "Mode", ["", "System"], ["light", "Light"], ["dark", "Dark"]],
+  ["theme", "Theme", ["bubblegum", "Bubblegum"], ["grape", "Grape"], ["sky", "Sky"], ["plain", "Plain"]],
+  ["text-size", "Text size", ["small", "Small"], ["", "Normal"], ["large", "Large"], ["x-large", "Extra large"]],
+  ["font", "Reading font", ["", "Atkinson"], ["serif", "Literata"], ["dyslexic", "OpenDyslexic"]],
+  ["width", "Reading width", ["narrow", "Narrow"], ["", "Normal"], ["wide", "Wide"]],
+];
+for (const [name, label, ...options] of settings) {
+  const set = document.createElement("fieldset");
+  set.innerHTML = `<legend>${label}</legend><div class="row"></div>`;
+  const start = name === "theme" ? "bubblegum" : "";
+  for (const [value, text] of options) {
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = text;
+    b.setAttribute("aria-pressed", value === start);
+    b.onclick = () => {
+      value ? root.setAttribute(`data-${name}`, value) : root.removeAttribute(`data-${name}`);
+      set.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      drawTokens();
+    };
+    set.lastElementChild.append(b);
+  }
+  $("settings").append(set);
+}
+
+// Component drawings, 96 by 96
+const O = 'stroke="var(--color-outline)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const bodies = {
+  client: (f) => `<rect x="4" y="14" width="88" height="62" rx="14" ${f}/><path d="M34 92h28M48 76v16" fill="none" ${O}/>`,
+  server: (f) => `<rect x="8" y="4" width="80" height="88" rx="20" ${f}/><path d="M22 76h22" fill="none" ${O}/><circle cx="72" cy="76" r="3" fill="var(--color-outline)"/>`,
+  "load-balancer": (f) => `<path d="M48 4 90 38a10 10 0 0 1 2 12L74 86a10 10 0 0 1-9 6H31a10 10 0 0 1-9-6L4 50a10 10 0 0 1 2-12Z" ${f}/>`,
+  database: (f) => `<path d="M8 20v56c0 9 18 16 40 16s40-7 40-16V20" ${f}/><ellipse cx="48" cy="20" rx="40" ry="16" ${f}/>`,
+  cache: (f) => `<path d="M28 4h40l24 24v40L68 92H28L4 68V28Z" ${f}/>`,
+  queue: (f) => `<rect x="2" y="20" width="92" height="58" rx="29" ${f}/>`,
+};
+const faceY = { client: 42, server: 36, "load-balancer": 50, database: 58, cache: 46, queue: 47 };
+function face(state, y) {
+  const drop = (x, dy) => `<path d="M${x} ${y + dy}c5 7 5 11 0 11s-5-4 0-11Z" fill="#8ec9ff" stroke="var(--color-outline)" stroke-width="2"/>`;
+  const eyes = state === "failing"
+    ? `<path d="m31 ${y - 4} 8 8m0-8-8 8m26-8 8 8m0-8-8 8" fill="none" ${O}/>`
+    : `<circle cx="35" cy="${y}" r="4" fill="var(--color-outline)"/><circle cx="61" cy="${y}" r="4" fill="var(--color-outline)"/>`;
+  const mouth = {
+    calm: `<path d="M40 ${y + 10}q8 8 16 0" fill="none" ${O}/>`,
+    busy: `<path d="M41 ${y + 13}h14" fill="none" ${O}/>`,
+    overloaded: `<ellipse cx="48" cy="${y + 15}" rx="6" ry="7" fill="var(--color-outline)"/>`,
+    failing: `<path d="M39 ${y + 16}q4-6 9 0t9 0" fill="none" ${O}/>`,
+  }[state];
+  const sweat = { calm: "", busy: drop(76, -14), overloaded: drop(76, -16) + drop(20, -12), failing: "" }[state];
+  return eyes + mouth + sweat;
+}
+function toy(kind, x, y, name, state = "calm", load) {
+  const f = `fill="var(--component-${kind})" ${O}`;
+  const edge = bodies[kind](`fill="var(--color-outline)" ${O}`);
+  const gauge = load == null ? "" : `<rect x="8" y="126" width="80" height="12" rx="6" fill="var(--color-page)" ${O}/><rect x="9.5" y="127.5" width="${77 * Math.min(load, 1)}" height="9" rx="4.5" fill="var(--state-${state})"/>`;
+  return `<g transform="translate(${x} ${y})"><g transform="translate(0 4)">${edge}</g>${bodies[kind](f)}${face(state, faceY[kind])}<text x="48" y="118" text-anchor="middle" font-size="16">${name}</text>${gauge}</g>`;
+}
+const wire = (d) => `<path d="${d}" fill="none" stroke="var(--color-ink)" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)"/>`;
+const bead = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="var(--accent)" stroke="var(--color-outline)" stroke-width="2.5"/>`;
+$("mat").innerHTML = `<svg viewBox="0 0 768 384" role="img" aria-label="Clients send traffic to a load balancer, which shares it between a calm server and an overloaded server. Both use one database.">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--color-ink)"/></marker></defs>
+${wire("M124 168H212")}${wire("M316 168H352Q364 168 364 156V92Q364 80 376 80H398")}${wire("M316 168H352Q364 168 364 180V260Q364 272 376 272H398")}
+${wire("M496 80H556Q568 80 568 92V144Q568 156 580 156H614")}${wire("M496 272H556Q568 272 568 260V192Q568 180 580 180H614")}
+${[142, 166, 190].map((x) => bead(x, 168)).join("")}${bead(364, 118)}${[204, 224, 244].map((y) => bead(364, y)).join("")}${bead(568, 112)}${bead(536, 272)}
+${toy("client", 24, 120, "Clients")}${toy("load-balancer", 216, 120, "Load balancer", "calm", .4)}
+${toy("server", 400, 32, "Server 1", "calm", .5)}${toy("server", 400, 224, "Server 2", "overloaded", 1)}${toy("database", 624, 120, "Database", "calm", .3)}</svg>`;
+
+const cell = (svg, caption = "") => `<svg viewBox="0 0 200 156" width="100%" style="max-width:240px;margin:auto" role="img" aria-label="${caption}">${svg}</svg>`;
+$("states").innerHTML = [["calm", "Calm", .45], ["busy", "Busy", .85], ["overloaded", "Overloaded", 1], ["failing", "Dropping requests", 1]]
+  .map(([s, l, n]) => cell(toy("server", 52, 8, l, s, n), l)).join("");
+$("kinds").innerHTML = [["client", "Client"], ["server", "Server"], ["load-balancer", "Load balancer"], ["database", "Database"], ["cache", "Cache"], ["queue", "Queue"]]
+  .map(([k, l]) => cell(toy(k, 52, 8, l), l)).join("");
+
+// Token tables, read from the stylesheet so they can't go stale
+const names = [...document.styleSheets].filter((s) => s.href?.endsWith("tokens.css"))
+  .flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
+  .filter((r) => r.style).flatMap((r) => [...r.style]).filter((n, i, a) => n.startsWith("--") && a.indexOf(n) === i);
+const hex = (rgb) => "#" + rgb.match(/[\d.]+/g).slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, "0")).join("");
+function drawTokens() {
+  if (!names.length) { $("colours").textContent = "Open this page through a local web server to see the token tables."; return; }
+  const val = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+  const has = (p) => names.filter((n) => n.startsWith(p));
+  $("colours").innerHTML = [...has("--color-"), ...has("--accent"), ...has("--component-"), ...has("--state-")]
+    .map((n) => `<div class="swatch"><div style="background:var(${n})"></div><code>${n}</code><span></span></div>`).join("");
+  document.querySelectorAll(".swatch").forEach((s) => { s.lastElementChild.textContent = hex(getComputedStyle(s.firstElementChild).backgroundColor); });
+  $("type").innerHTML = has("--text-").reverse().map((n) => `<div><code>${n}</code><br>${val(n)}</div><p style="font-size:var(${n})">One server is never enough</p>`).join("");
+  $("space").innerHTML = has("--space-").map((n) => `<div><code>${n}</code><br>${val(n)}</div><div class="bar" style="width:var(${n})"></div>`).join("");
+  $("radius").innerHTML = has("--radius-").map((n) => `<div><div style="border-radius:var(${n})"></div><code>${n}</code><br>${val(n)}</div>`).join("");
+}
+drawTokens();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawTokens);
+</script>
 </body>
 </html>
