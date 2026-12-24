@@ -1,0 +1,49 @@
+# Learn System Design
+
+An interactive course that takes a working developer from never having designed a large system to designing one and defending its trade-offs.
+
+## Language
+
+**Learner**:
+A working developer taking the course, who has built apps with an API and a database but never designed a large system.
+_Avoid_: User, student, player
+
+**Chapter**:
+A self-contained unit of the course covering one system design topic: a Warm-up, reading and video, a Challenge, then a Defence.
+_Avoid_: Module, unit, course
+
+**Simulator**:
+The interactive space where a Learner places Components, sends traffic through them and watches how the system behaves.
+_Avoid_: Sandbox, playground, diagram editor
+
+**Component**:
+A building block placed in the Simulator, such as a server, load balancer, cache, queue or database.
+_Avoid_: Node, block, widget
+
+**Challenge**:
+A problem the Learner beats in the Simulator by meeting every Target within a Budget.
+_Avoid_: Exercise, level, puzzle
+
+**Warm-up**:
+A small Simulator problem that opens a Chapter and is meant to fail, giving the reading and video a purpose.
+_Avoid_: Intro, tutorial, demo
+
+**Target**:
+A measurable condition a design must meet to beat a Challenge, such as response time or error rate under a given load.
+_Avoid_: Objective, requirement, SLO
+
+**Budget**:
+The maximum total cost of Components allowed in a Challenge.
+_Avoid_: Credits, coins, money
+
+**Star**:
+A mark of design quality, one to three per beaten Challenge, earned by better designs rather than time spent.
+_Avoid_: Point, XP, badge
+
+**Course Map**:
+The visual overview of all Chapters that fills in as the Learner progresses.
+_Avoid_: Dashboard, skill tree, menu
+
+**Defence**:
+The Learner's written justification of their design's trade-offs, self-marked against a model answer and checklist.
+_Avoid_: Essay, reflection, quiz
