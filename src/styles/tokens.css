@@ -1,0 +1,187 @@
+/*
+ * Design tokens: the only place raw design values live.
+ * Usage rules: docs/design/style-guide.md
+ * After changing a colour: node scripts/check-contrast.mjs
+ *
+ * light-dark(light, dark) resolves from color-scheme, so every colour is
+ * defined once. Without data-mode, the system setting decides.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Neutrals */
+  --color-page: light-dark(#ffffff, #211529);
+  --color-surface: light-dark(#f8f3fa, #2e1e3a);
+  --color-ink: light-dark(#2b1736, #faf0f7);
+  --color-ink-soft: light-dark(#6a5675, #c4b0cf);
+  --color-line: light-dark(#e6dceb, #4a3558);
+  --color-line-strong: light-dark(#8e7a99, #957ea4);
+
+  /* The mat: Simulator and Course Map only */
+  --color-mat: light-dark(#ffdfc0, #3b2549);
+  --color-mat-dot: light-dark(#e9bc92, #5a3f6c);
+
+  /* Drawn artwork: identical in both modes, except the outline */
+  --color-outline: light-dark(#2b1736, #140a1b);
+  --color-on-bright: #2b1736;
+  --component-client: #8ec9ff;
+  --component-server: #c4a7ff;
+  --component-load-balancer: #ff9f55;
+  --component-database: #6fd3be;
+  --component-cache: #ffe070;
+  --component-queue: #ff9e9e;
+  --color-star: #ffc531;
+
+  /* Load states: gauges, badges and faces, never a Component's body */
+  --state-calm: #3dbb78;
+  --state-busy: #f7be16;
+  --state-overloaded: #f0492f;
+  --state-failing: #8e7a99;
+  --state-calm-text: light-dark(#1b6e42, #7fe0ac);
+  --state-busy-text: light-dark(#7d5600, #ffd75e);
+  --state-overloaded-text: light-dark(#b3240f, #ff9c8a);
+  --state-failing-text: var(--color-ink);
+  --color-danger-text: var(--state-overloaded-text);
+
+  /* Type families */
+  --font-display: "Gabarito Variable", "Gabarito", system-ui, sans-serif;
+  --font-ui: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-reading: var(--font-ui);
+  --font-code: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+
+  /* Type sizes: rem, so the text size setting scales them */
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-body: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2rem; /* 2.5rem from 640px */
+  --text-3xl: 2.5rem; /* 3.5rem from 640px */
+  --leading-tight: 1.1;
+  --leading-ui: 1.35;
+  --leading-reading: 1.65;
+  --weight-regular: 400;
+  --weight-strong: 650;
+  --weight-display: 700;
+
+  /* Space: px, so larger text doesn't inflate the layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Radius, by role */
+  --radius-inline: 6px;
+  --radius-control: 12px;
+  --radius-toy: 20px;
+  --radius-panel: 28px;
+  --radius-pill: 999px;
+
+  /* Strokes and the toy edge */
+  --stroke-line: 1px;
+  --stroke-control: 2px;
+  --stroke-toy: 3px;
+  --edge-rest: 4px;
+  --edge-lifted: 10px;
+
+  /* Control sizes */
+  --control-md: 44px;
+  --control-lg: 56px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+
+  /* Layout */
+  --page-max: 1200px;
+  --page-margin: 16px;
+  --grid-gutter: 24px;
+  --measure: 66ch;
+  --rail-width: 240px;
+  --aside-width: 240px;
+  --inspector-width: 320px;
+  --readout-height: 64px;
+  --mat-cell: 24px;
+  --toy-size: 96px;
+
+  /* Layers */
+  --layer-mat: 0;
+  --layer-toy: 10;
+  --layer-lifted: 20;
+  --layer-panel: 30;
+  --layer-dialog: 40;
+  --layer-toast: 50;
+
+  /* Motion */
+  --motion-press: 90ms;
+  --motion-move: 220ms;
+  --motion-celebrate: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* Modes: omit data-mode to follow the system */
+[data-mode="light"] { color-scheme: light; }
+[data-mode="dark"] { color-scheme: dark; }
+
+/* Themes: accent only */
+:root,
+[data-theme="bubblegum"] {
+  --accent: #ff8db8;
+  --accent-edge: #b8447a;
+  --accent-text: light-dark(#ad1f5f, #ffa6c8);
+  --accent-wash: light-dark(#ffe6ef, #4b2240);
+}
+[data-theme="grape"] {
+  --accent: #b79cff;
+  --accent-edge: #6f4fc4;
+  --accent-text: light-dark(#6236c4, #cbb8ff);
+  --accent-wash: light-dark(#efe8ff, #3a2866);
+}
+[data-theme="sky"] {
+  --accent: #7cc4ff;
+  --accent-edge: #2f7dbd;
+  --accent-text: light-dark(#0f5c99, #9bd2ff);
+  --accent-wash: light-dark(#e0f1ff, #1b3654);
+}
+[data-theme="plain"] {
+  --accent: #d9cfdf;
+  --accent-edge: #85758f;
+  --accent-text: light-dark(#2b1736, #faf0f7);
+  --accent-wash: light-dark(#f0eaf3, #43314f);
+}
+
+/* Reading settings */
+[data-text-size="small"] { font-size: 87.5%; }
+[data-text-size="large"] { font-size: 112.5%; }
+[data-text-size="x-large"] { font-size: 131.25%; }
+[data-font="serif"] { --font-reading: "Literata Variable", "Literata", Georgia, serif; }
+[data-font="dyslexic"] {
+  --font-reading: "OpenDyslexic", var(--font-ui);
+  --leading-reading: 1.8;
+}
+[data-width="narrow"] { --measure: 54ch; }
+[data-width="wide"] { --measure: 78ch; }
+
+@media (min-width: 640px) {
+  :root {
+    --page-margin: 32px;
+    --text-2xl: 2.5rem;
+    --text-3xl: 3.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root { --page-margin: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 0ms;
+    --motion-move: 0ms;
+    --motion-celebrate: 0ms;
+  }
+}
