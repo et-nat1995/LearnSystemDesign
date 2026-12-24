@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style guide preview</title>
+<!-- A reference page, not app code. The app bundles its fonts; this page loads them from a CDN. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/gabarito@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-mono@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/literata@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/index.css">
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-page); color: var(--color-ink); font: var(--weight-regular) var(--text-md)/var(--leading-ui) var(--font-ui); }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: var(--weight-display); line-height: var(--leading-tight); text-wrap: balance; }
+h1 { font-size: var(--text-2xl); }
+h2 { font-size: var(--text-xl); margin-bottom: var(--space-5); }
+h3 { font-size: var(--text-lg); margin-bottom: var(--space-3); }
+a { color: var(--accent-text); }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--page-margin); }
+header { padding-block: var(--space-7) var(--space-6); }
+header p { margin-top: var(--space-3); max-width: 60ch; color: var(--color-ink-soft); }
+section { margin-top: var(--space-8); }
+.settings { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: var(--space-2); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+
+.btn { min-height: var(--control-md); padding: var(--space-2) var(--space-4); border-radius: var(--radius-control); border: var(--stroke-control) solid var(--color-line-strong); background: var(--color-page); color: var(--color-ink); font: var(--weight-strong) var(--text-md)/1.2 var(--font-display); box-shadow: 0 var(--edge-rest) 0 var(--color-line-strong); cursor: pointer; transition: transform var(--motion-press), box-shadow var(--motion-press); }
+.btn:hover { background: var(--color-surface); }
+.btn:active, .btn[aria-pressed="true"] { transform: translateY(var(--edge-rest)); box-shadow: none; }
+.btn-main, .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-edge); color: var(--color-on-bright); }
+.btn-main { box-shadow: 0 var(--edge-rest) 0 var(--accent-edge); }
+.btn-main:hover { background: var(--accent); }
+.btn-lg { min-height: var(--control-lg); padding-inline: var(--space-5); }
+.btn[aria-pressed="true"]::before { content: "✓ "; }
+.btn-danger { color: var(--color-danger-text); }
+.btn-quiet { border: 0; box-shadow: none; background: none; text-decoration: underline; }
+.btn:disabled { box-shadow: none; border-style: dashed; color: var(--color-ink-soft); cursor: not-allowed; }
+.field label { display: block; margin-bottom: var(--space-2); }
+.field input { min-height: var(--control-md); width: 260px; max-width: 100%; padding: var(--space-2) var(--space-3); border: var(--stroke-control) solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-page); color: var(--color-ink); font: inherit; }
+.field .error { margin-top: var(--space-2); color: var(--color-danger-text); }
+
+.sim { display: grid; grid-template-columns: minmax(0, 1fr) var(--inspector-width); gap: var(--grid-gutter); }
+.readouts { grid-column: 1 / -1; min-height: var(--readout-height); display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); }
+.readouts dt { font-size: var(--text-sm); color: var(--color-ink-soft); }
+.readouts dd { margin: 0; font: var(--weight-display) var(--text-xl)/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+dl { margin: 0; }
+.mat { border-radius: var(--radius-panel); background: radial-gradient(circle, var(--color-mat-dot) 1.5px, transparent 2px) 0 0 / var(--mat-cell) var(--mat-cell) var(--color-mat); overflow-x: auto; }
+.mat svg { display: block; width: 100%; min-width: 620px; }
+.panel { background: var(--color-surface); border-radius: var(--radius-panel); padding: var(--space-5); }
+.panel dl { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); margin-block: var(--space-4); }
+.panel dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+svg text { font-family: var(--font-display); font-weight: 650; fill: var(--color-ink); }
+.badge { display: inline-flex; align-items: center; gap: var(--space-2); }
+.badge i { width: 14px; height: 14px; border-radius: var(--radius-pill); border: 2px solid var(--color-outline); }
+
+.lesson { display: grid; grid-template-columns: minmax(0, var(--measure)) var(--aside-width); gap: var(--space-7); font: var(--weight-regular) var(--text-body)/var(--leading-reading) var(--font-reading); }
+.lesson p + p { margin-top: var(--space-4); }
+.lesson .lead { font-size: var(--text-lg); line-height: 1.5; }
+.lesson aside { font: var(--weight-regular) var(--text-md)/1.5 var(--font-ui); color: var(--color-ink-soft); }
+.lesson aside strong { color: var(--color-ink); }
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-radius: var(--radius-panel); background: var(--color-mat); padding: var(--space-4); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-5); }
+.swatch div { height: 64px; border-radius: var(--radius-control); border: var(--stroke-line) solid var(--color-line-strong); margin-bottom: var(--space-2); }
+.swatch code, .spec code { font: var(--text-sm) var(--font-code); overflow-wrap: anywhere; }
+.swatch span { display: block; font-size: var(--text-sm); color: var(--color-ink-soft); }
+.spec { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-4) var(--space-5); align-items: center; }
+.spec p { font-family: var(--font-display); font-weight: var(--weight-display); line-height: var(--leading-tight); }
+.bar { height: 20px; background: var(--accent); border: 2px solid var(--accent-edge); }
+.radii { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+.radii div div { width: 128px; height: 80px; border: var(--stroke-toy) solid var(--color-ink); margin-bottom: var(--space-2); }
+footer { height: var(--space-9); }
+@media (max-width: 1023px) { .sim, .lesson { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 639px) { .spec { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Toys on a mat</h1>
+  <p>The look of Learn System Design, drawn from the live tokens. Change a setting and the whole page follows.</p>
+</header>
+<div class="settings" id="settings"></div>
+
+<section>
+  <h2>The simulator</h2>
+  <div class="sim">
+    <dl class="readouts">
+      <div><dt>Response time</dt><dd>1,840 ms</dd></div>
+      <div><dt>Errors</dt><dd>0%</dd></div>
+      <div><dt>Cost</dt><dd>$140 of $300</dd></div>
+    </dl>
+    <div class="mat" id="mat"></div>
+    <div class="panel">
+      <h3>Server 2</h3>
+      <span class="badge"><i style="background:var(--state-overloaded)"></i><span style="color:var(--state-overloaded-text)">Overloaded</span></span>
+      <dl>
+        <dt>Traffic</dt><dd>620 per second</dd>
+        <dt>Capacity</dt><dd>500 per second</dd>
+        <dt>Delay</dt><dd>40 ms</dd>
+        <dt>Cost</dt><dd>$50</dd>
+      </dl>
+      <p>More requests arrive than this server can handle, so a queue is building.</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:var(--space-5)">
+    <button class="btn btn-main btn-lg">Run traffic</button>
+    <button class="btn btn-lg">Reset</button>
+  </div>
+</section>
+
+<section>
+  <h2>Load states</h2>
+  <div class="states" id="states"></div>
+</section>
+
+<section>
+  <h2>Component colours</h2>
+  <div class="states" id="kinds"></div>
+</section>
+
+<section>
+  <h2>A lesson</h2>
+  <div class="lesson">
+    <div>
+      <p class="lead">Your server didn't break because it was badly built. It broke because it was alone.</p>
+      <p>Every server can only do so much work each second. While traffic stays below that limit, requests are answered almost as fast as they arrive. Go past it, and they start to wait in line.</p>
+      <p>A <a href="#lesson">load balancer</a> stands in front of several servers and shares the requests between them, so no single server has to take them all.</p>
+    </div>
+    <aside><p><strong>Capacity</strong> is the most work a component can finish each second before a queue starts to build.</p></aside>
+  </div>
+</section>
+
+<section>
+  <h2>Controls</h2>
+  <div class="row">
+    <button class="btn btn-main">Beat the challenge</button>
+    <button class="btn">Show a hint</button>
+    <button class="btn btn-quiet">Skip the warm-up</button>
+    <button class="btn btn-danger">Reset progress</button>
+    <button class="btn" disabled>Save defence</button>
+  </div>
+  <div class="field" style="margin-top:var(--space-6)">
+    <label for="f">Server name</label>
+    <input id="f" value="Server 1" aria-describedby="fe" aria-invalid="true">
+    <p class="error" id="fe">Another server is already called Server 1. Try a different name.</p>
+  </div>
+</section>
+
+<section><h2>Colours</h2><div class="swatches" id="colours"></div></section>
+<section><h2>Type sizes</h2><div class="spec" id="type"></div></section>
+<section><h2>Space</h2><div class="spec" id="space"></div></section>
+<section><h2>Radius</h2><div class="radii" id="radius"></div></section>
+<footer></footer>
+</div>
+
+</body>
+</html>
