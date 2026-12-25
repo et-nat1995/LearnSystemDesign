@@ -150,10 +150,14 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 **Simulator:** fills the window below the header and ignores `--page-max`.
 
 ```
-| readouts: response time, errors, cost, Targets  64 |
+| brief: traffic, Targets, Budget, Stars (Challenge)  |
+| readouts: traffic, response time, errors, cost  64 |
 | tray 240 |  mat (fills the rest)   | inspector 320 |
 |          |  run controls, centred  |               |
+|          |  hints (Challenge)      |               |
 ```
+
+The brief is a flat surface panel that states the goal before the first run. When a run finishes, it adds a verdict to each Target and to the Budget. Hints sit under the run controls, close to the result message.
 
 From 1024px to 1535px, the tray becomes a row above the mat, because three columns would squeeze the mat too far. The inspector is as tall as the mat and scrolls inside, so choosing a Component moves nothing else.
 
@@ -181,6 +185,8 @@ The mat snaps to `--mat-cell`, and Components can use all of it. On a smaller sc
 - **Destructive button:** a plain button with `--color-danger-text` text. It always asks for confirmation. An action that can be undone, such as removing a Component, uses a plain button instead.
 - **Field:** flat, `--stroke-control` border in `--color-line-strong`, visible label above, error below in `--color-danger-text`.
 - **Step marker:** a `--step-marker-size` circle holding the step's number. A finished step has an accent fill and a tick. A step that isn't open yet has a dashed border, and its name isn't a link.
+- **Stars:** `--icon-lg`, always three in a row or list. An earned Star has a `--color-star` fill and a `--color-outline` outline; an unearned one is an empty `--color-line-strong` outline. The number is always in text beside them.
+- **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value.
 - **Choice group** (mode, theme, text size): plain buttons in a row. The selected one has an accent fill, a tick, and sits pressed down.
 - **Dialog:** page fill, `--radius-panel`, over a flat translucent ink backdrop. Reserve it for confirmations.
 - **Focus:** `outline: 3px solid var(--color-ink); outline-offset: 3px` on every focusable element.
