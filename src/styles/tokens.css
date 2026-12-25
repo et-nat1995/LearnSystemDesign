@@ -108,6 +108,7 @@
   --readout-height: 64px;
   --mat-cell: 24px;
   --toy-size: 96px;
+  --toy-size-small: 32px;
 
   /* Layers */
   --layer-mat: 0;

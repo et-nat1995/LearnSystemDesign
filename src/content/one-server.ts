@@ -1,14 +1,15 @@
 import type { Scenario } from "../simulator/scenario";
+import { database, loadBalancer, server } from "./parts";
 
 /** Traffic climbs past what a single server can handle. */
 export const oneServer: Scenario = {
   title: "One server, rising traffic",
-  intro: "Traffic starts gently, then keeps climbing. Run it and watch what happens.",
+  intro: "Traffic starts gently, then keeps climbing. Run it and watch what happens, then change the design so it copes.",
   design: {
     components: [
       { id: "clients", kind: "client", name: "Clients" },
-      { id: "server", kind: "server", name: "Server", capacity: 500, delayMs: 40, cost: 50, queueLimit: 1000 },
-      { id: "database", kind: "database", name: "Database", capacity: 2000, delayMs: 10, cost: 90, queueLimit: 1000 },
+      { ...server, id: "server" },
+      { ...database, id: "database" },
     ],
     connections: [
       { from: "clients", to: "server" },
@@ -16,10 +17,11 @@ export const oneServer: Scenario = {
     ],
   },
   positions: {
-    clients: { column: 1, row: 2 },
-    server: { column: 16, row: 2 },
-    database: { column: 31, row: 2 },
+    clients: { column: 1, row: 1 },
+    server: { column: 19, row: 1 },
+    database: { column: 28, row: 1 },
   },
+  parts: [loadBalancer, server, database],
   traffic: {
     seconds: 15,
     rates: [

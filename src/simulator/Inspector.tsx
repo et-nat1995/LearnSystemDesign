@@ -1,0 +1,110 @@
+import { inSentence, sendsRequests } from "../engine/rules";
+import type { Component, Connection, Design, Snapshot } from "../engine/simulate";
+import { dollars, whole } from "./format";
+
+interface InspectorProps {
+  design: Design;
+  component: Component | undefined;
+  now: Snapshot | undefined;
+  connecting: boolean;
+  onConnect: (id: string) => void;
+  onCancelConnect: () => void;
+  onDisconnect: (connection: Connection) => void;
+  onRemove: (id: string) => void;
+}
+
+/** The selected Component's figures, its connections and what can be done with it. */
+export function Inspector({
+  design,
+  component,
+  now,
+  connecting,
+  onConnect,
+  onCancelConnect,
+  onDisconnect,
+  onRemove,
+}: InspectorProps) {
+  if (!component) {
+    return (
+      <section className="inspector" aria-label="Details">
+        <p className="inspector-hint">Choose a component on the mat to see its details or connect it.</p>
+      </section>
+    );
+  }
+  const nameOf = (id: string) => design.components.find((c) => c.id === id)!.name;
+  const connections = design.connections.filter((c) => c.from === component.id || c.to === component.id);
+
+  return (
+    <section className="inspector" aria-label="Details">
+      <h2>{component.name}</h2>
+      <Figures component={component} now={now} />
+      <div className="inspector-actions">
+        {sendsRequests(component.kind) && (
+          <button className="button" onClick={() => (connecting ? onCancelConnect() : onConnect(component.id))}>
+            {connecting ? "Cancel" : "Connect to…"}
+          </button>
+        )}
+        {component.kind !== "client" && (
+          <button className="button" onClick={() => onRemove(component.id)}>
+            Remove
+          </button>
+        )}
+      </div>
+      <h3>Connections</h3>
+      {connections.length === 0 && <p className="inspector-hint">None yet.</p>}
+      <ul>
+        {connections.map((connection) => (
+          <li key={`${connection.from}-${connection.to}`}>
+            <span>
+              {nameOf(connection.from)} to {nameOf(connection.to).toLowerCase()}
+            </span>
+            <button
+              className="button-quiet"
+              aria-label={`Disconnect ${inSentence(nameOf(connection.from))} from ${inSentence(nameOf(connection.to))}`}
+              onClick={() => onDisconnect(connection)}
+            >
+              Disconnect
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="inspector-hint">
+        Drag it to move it. On the keyboard, use the arrow keys to move it
+        {sendsRequests(component.kind) && ", C to connect it"}
+        {component.kind !== "client" && ", Delete to remove it"}.
+      </p>
+    </section>
+  );
+}
+
+function Figures({ component, now }: { component: Component; now: Snapshot | undefined }) {
+  if (component.kind === "client") {
+    return (
+      <>
+        <p>Clients send all the traffic. They cost nothing and have no limit.</p>
+        <dl>
+          <Figure label="Sending now" value={now && `${whole(now.requestsPerSecond)} per second`} />
+        </dl>
+      </>
+    );
+  }
+  const measured = now?.components[component.id];
+  return (
+    <dl>
+      <Figure label="Capacity" value={`${whole(component.capacity)} per second`} />
+      <Figure label="Delay" value={`${whole(component.delayMs)} ms`} />
+      <Figure label="Cost" value={dollars(component.cost)} />
+      <Figure label="Load now" value={measured && `${whole(measured.load * 100)}% of capacity`} />
+      <Figure label="Waiting" value={measured && `${whole(measured.waiting)} of ${whole(component.queueLimit)}`} />
+    </dl>
+  );
+}
+
+function Figure({ label, value }: { label: string; value: string | undefined }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value ?? "–"}</dd>
+    </div>
+  );
+}

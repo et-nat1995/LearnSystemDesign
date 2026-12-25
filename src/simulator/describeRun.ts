@@ -1,3 +1,4 @@
+import { inSentence } from "../engine/rules";
 import type { Design, LoadState, Snapshot } from "../engine/simulate";
 
 const severity: LoadState[] = ["calm", "busy", "overloaded", "failing"];
@@ -27,5 +28,3 @@ export function describeEnd(design: Design, end: Snapshot): string {
 function highest({ components }: Design, score: (id: string) => number) {
   return components.reduce((a, b) => (score(b.id) > score(a.id) ? b : a));
 }
-
-const inSentence = (name: string) => `the ${name.toLowerCase()}`;

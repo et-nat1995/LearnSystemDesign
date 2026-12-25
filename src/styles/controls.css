@@ -21,3 +21,25 @@
   box-shadow: 0 var(--edge-rest) 0 var(--accent-edge);
 }
 .button-main:hover { background: var(--accent); }
+
+/* aria-disabled, not disabled, so that keyboard focus isn't lost */
+.button[aria-disabled="true"] {
+  transform: none;
+  border: var(--stroke-control) dashed var(--color-line-strong);
+  background: var(--color-page);
+  color: var(--color-ink-soft);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.button-quiet {
+  min-height: var(--control-md);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-ink);
+  font: var(--weight-strong) var(--text-md)/var(--leading-ui) var(--font-display);
+  text-decoration: underline;
+  cursor: pointer;
+}

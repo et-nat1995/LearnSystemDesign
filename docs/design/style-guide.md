@@ -96,7 +96,7 @@ Use `--space-1` to `--space-9`, on a 4px base.
 
 - Inside a control: `--space-2` to `--space-4`
 - Between related items: `--space-3` or `--space-4`
-- Panel padding: `--space-5`
+- Panel padding: `--space-5`, or `--space-3` around a row of controls such as the tray
 - Between paragraphs: `--space-4`; above a section heading: `--space-7`
 - Between major parts of a page: `--space-8` or `--space-9`
 
@@ -155,9 +155,11 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 |          |  run controls, centred  |               |
 ```
 
+From 1024px to 1535px, the tray becomes a row above the mat, because three columns would squeeze the mat too far. The inspector is as tall as the mat and scrolls inside, so choosing a Component moves nothing else.
+
 **Course Map:** a full-width mat with Chapters as toys along one path. "Coming soon" Chapters are flat outlines without an edge.
 
-The mat snaps to `--mat-cell`. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. Stack elements with `--layer-*` only.
+The mat snaps to `--mat-cell`, and Components can use all of it. On a smaller screen it scrolls to any that sit further out. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
 
 ## Components on the mat
 
@@ -166,14 +168,15 @@ The mat snaps to `--mat-cell`. A Component is `--toy-size` square, which is four
 - **Labels:** the name sits below in `--font-display`. The gauge shows load by fill level.
 - **Connections:** `--stroke-toy` lines in `--color-ink`, with rounded corners and an arrowhead showing direction.
 - **Requests:** small round beads in `--accent` with an outline. A failed request becomes a cross and drops off the line.
-- **Selection:** the focus ring, plus the inspector opening.
+- **Selection:** the focus ring around a page-coloured tile, plus the Component's details in the inspector. Focus alone is the ring without the tile.
 
 ## Controls
 
 - **Main button:** accent fill, `--color-on-bright` text, `--accent-edge` edge. Names the action: "Run traffic", not "Submit".
 - **Plain button:** page fill, `--stroke-control` border and edge in `--color-line-strong`.
 - **Quiet button:** text only, underlined, for actions such as "Skip the Warm-up".
-- **Destructive button:** a plain button with `--color-danger-text` text. It always asks for confirmation.
+- **Unavailable button:** use `aria-disabled`, not `disabled`, so keyboard focus isn't lost when it becomes unavailable.
+- **Destructive button:** a plain button with `--color-danger-text` text. It always asks for confirmation. An action that can be undone, such as removing a Component, uses a plain button instead.
 - **Field:** flat, `--stroke-control` border in `--color-line-strong`, visible label above, error below in `--color-danger-text`.
 - **Choice group** (mode, theme, text size): plain buttons in a row. The selected one has an accent fill, a tick, and sits pressed down.
 - **Dialog:** page fill, `--radius-panel`, over a flat translucent ink backdrop. Reserve it for confirmations.

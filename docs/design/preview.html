@@ -40,7 +40,7 @@ legend { padding: 0; margin-bottom: var(--space-2); }
 .btn[aria-pressed="true"]::before { content: "✓ "; }
 .btn-danger { color: var(--color-danger-text); }
 .btn-quiet { border: 0; box-shadow: none; background: none; text-decoration: underline; }
-.btn:disabled { box-shadow: none; border-style: dashed; color: var(--color-ink-soft); cursor: not-allowed; }
+.btn[aria-disabled="true"] { box-shadow: none; border-style: dashed; color: var(--color-ink-soft); cursor: not-allowed; }
 .field label { display: block; margin-bottom: var(--space-2); }
 .field input { min-height: var(--control-md); width: 260px; max-width: 100%; padding: var(--space-2) var(--space-3); border: var(--stroke-control) solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-page); color: var(--color-ink); font: inherit; }
 .field .error { margin-top: var(--space-2); color: var(--color-danger-text); }
@@ -143,7 +143,7 @@ footer { height: var(--space-9); }
     <button class="btn">Show a hint</button>
     <button class="btn btn-quiet">Skip the warm-up</button>
     <button class="btn btn-danger">Reset progress</button>
-    <button class="btn" disabled>Save defence</button>
+    <button class="btn" aria-disabled="true">Save defence</button>
   </div>
   <div class="field" style="margin-top:var(--space-6)">
     <label for="f">Server name</label>
