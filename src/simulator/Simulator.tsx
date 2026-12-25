@@ -32,8 +32,9 @@ interface SimulatorProps {
 export function Simulator({ scenario, challenge }: SimulatorProps) {
   const { traffic } = scenario;
   const matRef = useRef<HTMLDivElement>(null);
+  const clearRef = useRef<HTMLDivElement>(null);
   const playback = usePlayback(traffic.seconds);
-  const editor = useDesignEditor(scenario, playback, matRef);
+  const editor = useDesignEditor(scenario, playback, matRef, clearRef);
   const { elapsed, status, play, pause, reset } = playback;
   const { layout, selected, notice } = editor;
   const { design } = layout;
@@ -94,6 +95,7 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
           onStartConnect={editor.startConnecting}
           onRemove={editor.removeComponent}
         />
+        <div className="clear-area" ref={clearRef} />
         <Inspector
           design={design}
           component={selected}

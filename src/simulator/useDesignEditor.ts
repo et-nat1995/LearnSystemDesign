@@ -14,10 +14,11 @@ export function useDesignEditor(
   initial: Layout,
   { elapsed, status, pause, reset }: ReturnType<typeof usePlayback>,
   matRef: RefObject<HTMLElement | null>,
+  clearRef: RefObject<HTMLElement | null>,
 ) {
   const { value: layout, previous, change, undo } = useHistory(initial);
   const { design, positions } = layout;
-  const view = useView(matRef, layout);
+  const view = useView(matRef, clearRef, layout);
   const [selectedId, setSelectedId] = useState<string>();
   const [connectingId, setConnectingId] = useState<string>();
   const [notice, setNotice] = useState<{ text: string; at: number }>();

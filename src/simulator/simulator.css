@@ -94,6 +94,7 @@
   cursor: grab;
   touch-action: none;
 }
+.clear-area { grid-area: mat; pointer-events: none; }
 .mat:active { cursor: grabbing; }
 .mat-sliding { transition: background-position var(--motion-move) var(--ease-out); }
 .mat-sliding .mat-design { transition: transform var(--motion-move) var(--ease-out); }
