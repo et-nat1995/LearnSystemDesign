@@ -16,7 +16,9 @@ npm install && npm start
 |---|---|
 | `npm test` | The simulation engine |
 | `npm run test:browser` | The app in a real browser. Run `npx playwright install chromium` once first |
-| `npm run check` | Types, colour contrast and both sets of tests |
+| `npm run check` | Types, the production build, colour contrast and both sets of tests |
+
+`main` only accepts pull requests. GitHub Actions runs `npm run check` on each one, and it must pass before you can merge.
 
 ## Where things live
 
