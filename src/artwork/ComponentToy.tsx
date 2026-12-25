@@ -47,23 +47,29 @@ const bodies: Record<Component["kind"], { faceY: number; shape: ReactNode; detai
 
 interface ComponentToyProps {
   kind: Component["kind"];
-  name: string;
+  name?: string;
   x: number;
   y: number;
   state?: LoadState;
   /** Share of capacity in use. Leave out to draw no gauge or state label. */
   load?: number;
+  /** Held up off the mat, as while dragging. */
+  lifted?: boolean;
 }
 
-export function ComponentToy({ kind, name, x, y, state = "calm", load }: ComponentToyProps) {
+export function ComponentToy({ kind, name, x, y, state = "calm", load, lifted = false }: ComponentToyProps) {
   const { shape, details, faceY } = bodies[kind];
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g style={{ ...outline, fill: "var(--color-outline)", transform: "translateY(var(--edge-rest))" }}>{shape}</g>
-      <g style={{ ...outline, fill: `var(--component-${kind})` }}>{shape}</g>
-      <g style={{ ...outline, fill: "none" }}>{details}</g>
-      <Face state={state} y={faceY} />
-      <Label y={118}>{name}</Label>
+      <g style={{ transform: lifted ? "translateY(calc(var(--edge-rest) - var(--edge-lifted)))" : undefined }}>
+        <g style={{ ...outline, fill: "var(--color-outline)", transform: `translateY(var(--edge-${lifted ? "lifted" : "rest"}))` }}>
+          {shape}
+        </g>
+        <g style={{ ...outline, fill: `var(--component-${kind})` }}>{shape}</g>
+        <g style={{ ...outline, fill: "none" }}>{details}</g>
+        <Face state={state} y={faceY} />
+      </g>
+      {name && <Label y={118}>{name}</Label>}
       {load !== undefined && (
         <>
           <Gauge state={state} load={load} />

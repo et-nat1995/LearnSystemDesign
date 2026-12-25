@@ -8,6 +8,9 @@ const receivers: Record<Component["kind"], Component["kind"][]> = {
   database: [],
 };
 
+/** Whether this kind of Component passes requests on to others. */
+export const sendsRequests = (kind: Component["kind"]) => receivers[kind].length > 0;
+
 /** Says why a connection can't be added to a design, or nothing if it can. */
 export function connectionProblem(design: Design, { from, to }: Connection): string | undefined {
   const source = design.components.find((c) => c.id === from);
@@ -39,7 +42,7 @@ export function designProblem(design: Design): string | undefined {
   // Grows as it is walked, to follow requests from the clients onward.
   for (const component of reached) {
     const next = connections.filter((c) => c.from === component.id).map((c) => c.to);
-    if (next.length === 0 && component.kind !== "database") return deadEnd(component);
+    if (next.length === 0 && sendsRequests(component.kind)) return deadEnd(component);
     reached.push(...components.filter((c) => next.includes(c.id) && !reached.includes(c)));
   }
   return undefined;
