@@ -4,7 +4,7 @@ import { warmUp } from "./warm-up";
 
 /** Traffic peaks briefly above what the cheapest winning design can finish at once, so its queues have to help. */
 export const lunchtimeRush: ChallengeStep = {
-  note: "A food ordering app gets busy at lunchtime. Any design that meets every target within the budget beats the challenge.",
+  note: "A food ordering app gets busy at lunchtime. Meet every target within the budget to win.",
   scenario: {
     title: "The lunchtime rush",
     intro: "Change the design until it can handle the rush, then run the traffic to see how it does.",

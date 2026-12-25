@@ -1,4 +1,5 @@
 import type { Chapter } from "../../course/chapter";
+import { lunchtimeRush } from "./challenge";
 import { warmUp } from "./warm-up";
 
 export const scalingAndLoadBalancing: Chapter = {
@@ -15,7 +16,7 @@ export const scalingAndLoadBalancing: Chapter = {
       },
     },
     { id: "reading", name: "Reading and video" },
-    { id: "challenge", name: "Challenge" },
+    { id: "challenge", name: "Challenge", challenge: lunchtimeRush },
     { id: "defence", name: "Defence" },
   ],
 };

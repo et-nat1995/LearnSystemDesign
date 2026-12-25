@@ -1,9 +1,14 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { Stars } from "../artwork/Stars";
+import { score, type Challenge, type StarCount } from "../engine/challenge";
 import { designProblem } from "../engine/rules";
 import { simulate, SNAPSHOTS_PER_SECOND, totalCost } from "../engine/simulate";
 import { REQUESTS_PER_BEAD } from "./beads";
+import { ChallengeBrief } from "./ChallengeBrief";
+import { describeScore } from "./describeChallenge";
 import { describeEnd, describeMoment } from "./describeRun";
 import { dollars, whole } from "./format";
+import { Hints } from "./Hints";
 import { Inspector } from "./Inspector";
 import { Mat } from "./Mat";
 import type { Scenario } from "./scenario";
@@ -13,7 +18,19 @@ import { usePlayback } from "./usePlayback";
 import { useSpare } from "./useSpare";
 import "./simulator.css";
 
-export function Simulator({ scenario }: { scenario: Scenario }) {
+interface SimulatorProps {
+  scenario: Scenario;
+  /** What to judge finished runs against. Leave out to run without a goal. */
+  challenge?: {
+    rules: Challenge;
+    hints: string[];
+    bestStars: StarCount;
+    /** Called when a run beats the Challenge, even if an earlier one did better. */
+    onStars: (stars: StarCount) => void;
+  };
+}
+
+export function Simulator({ scenario, challenge }: SimulatorProps) {
   const { traffic } = scenario;
   const matRef = useRef<HTMLDivElement>(null);
   const groundRef = useRef<HTMLDivElement>(null);
@@ -24,20 +41,39 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
   const { layout, selected, notice } = editor;
   const { design } = layout;
 
-  const { problem, snapshots } = useMemo(() => {
+  const { problem, run } = useMemo(() => {
     const problem = designProblem(design);
-    return { problem, snapshots: problem ? [] : simulate(design, traffic).snapshots };
+    return { problem, run: problem ? undefined : simulate(design, traffic) };
   }, [design, traffic]);
+  const snapshots = run?.snapshots ?? [];
 
   const current =
     status === "ready" ? undefined : Math.min(Math.floor(elapsed * SNAPSHOTS_PER_SECOND), snapshots.length - 1);
   const now = current === undefined ? undefined : snapshots[current];
 
+  const result = challenge && run && status === "finished" ? score(run, challenge.rules) : undefined;
+  const stars = result?.stars ?? 0;
+  const onStars = challenge?.onStars;
+  useEffect(() => {
+    if (stars > 0) onStars?.(stars);
+  }, [stars, onStars]);
+
   let message = [notice, problem].filter(Boolean).join(" ") || scenario.intro;
-  if (now && !notice) message = status === "finished" ? describeEnd(design, now) : describeMoment(design, now);
+  if (now && !notice) {
+    if (challenge && result) message = describeScore(design, now, result, challenge.rules, challenge.bestStars);
+    else message = status === "finished" ? describeEnd(design, now) : describeMoment(design, now);
+  }
 
   return (
     <section className="simulator" aria-label="Simulator" onKeyDown={editor.handleKeyDown}>
+      {challenge && (
+        <ChallengeBrief
+          rules={challenge.rules}
+          bestStars={challenge.bestStars}
+          traffic={traffic}
+          result={result}
+        />
+      )}
       <div className="readouts">
         <Readout label="Traffic" value={now && `${whole(now.requestsPerSecond)} per second`} />
         <Readout label="Response time" value={now && `${whole(now.responseTimeMs)} ms`} />
@@ -74,6 +110,7 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
       </div>
       <p className="mat-key moving-requests">Each bead stands for {REQUESTS_PER_BEAD} requests.</p>
       <p className="run-message" role="status">
+        {stars > 0 && !notice && <Stars earned={stars} landing />}
         {message}
       </p>
       <div className="run-controls">
@@ -104,6 +141,7 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
           Reset
         </button>
       </div>
+      {challenge && <Hints hints={challenge.hints} />}
     </section>
   );
 }
