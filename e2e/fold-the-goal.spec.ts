@@ -23,6 +23,7 @@ async function openChallenge(page: Page) {
 async function expectOpen(page: Page) {
   await expect(fold(page)).toHaveAttribute("aria-expanded", "true");
   await expect(group(page, "Expected traffic")).toBeVisible();
+  await expect(group(page, "Stars").getByRole("listitem")).toHaveCount(3);
   await expect(note(page)).toBeVisible();
   await expect(hint(page)).toBeVisible();
 }
@@ -32,6 +33,8 @@ async function expectFolded(page: Page) {
   await expect(fold(page)).toHaveAttribute("aria-expanded", "false");
   await expect(goal(page).getByRole("heading", { level: 1 })).toBeVisible();
   for (const name of ["Targets", "Budget", "Stars"]) await expect(group(page, name)).toBeVisible();
+  await expect(group(page, "Stars")).toContainText("Best so far: 0 of 3 stars");
+  await expect(group(page, "Stars").getByRole("listitem")).toHaveCount(0);
   await expect(group(page, "Expected traffic")).toBeHidden();
   await expect(note(page)).toBeHidden();
   await expect(hint(page)).toBeHidden();
@@ -64,6 +67,13 @@ for (const { width, open } of [
     await (open ? expectOpen(page) : expectFolded(page));
   });
 }
+
+test("on a small laptop, the folded summary fits without scrolling", async ({ page }) => {
+  await page.setViewportSize(small);
+  await openChallenge(page);
+  await expectFolded(page);
+  expect(await goal(page).evaluate((panel) => panel.scrollHeight - panel.clientHeight)).toBe(0);
+});
 
 test("the warm-up folds to only its title", async ({ page }) => {
   await page.setViewportSize(small);

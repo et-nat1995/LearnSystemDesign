@@ -6,7 +6,8 @@
 .goal { display: flex; flex-direction: column; gap: var(--space-4); }
 .wider-screen { display: none; }
 .goal .goal-toggle { display: flex; flex-shrink: 0; align-items: center; align-self: start; gap: var(--space-1); padding-inline: 0; }
-.goal-toggle svg { width: var(--icon-md); height: var(--icon-md); fill: none; stroke: currentColor; stroke-width: var(--stroke-control); stroke-linecap: round; stroke-linejoin: round; }
+/* The chevron's drawing sits inside its box. Pulled out, so that it lines up with the title */
+.goal-toggle svg { margin-inline-start: calc(-1 * var(--space-1)); width: var(--icon-md); height: var(--icon-md); fill: none; stroke: currentColor; stroke-width: var(--stroke-control); stroke-linecap: round; stroke-linejoin: round; }
 
 @media (max-width: 1023px) {
   .wider-screen { display: block; }
@@ -47,7 +48,14 @@
   .readouts { grid-area: numbers; }
   .goal { grid-area: goal; overflow-wrap: break-word; }
   .goal-folded h1 { font-size: var(--text-lg); }
-  .goal-folded > :is(.goal-note, .hints), .goal-folded .brief-traffic { display: none; }
+  /* Folded, it is a short summary, packed to fit a small laptop without scrolling */
+  .goal.goal-folded { gap: var(--space-1); padding-block: var(--space-3); }
+  .goal-folded > :is(.goal-note, .hints), .goal-folded :is(.brief-traffic, .brief-stars) { display: none; }
+  .goal-folded .brief, .goal-folded .brief ul { gap: var(--space-1); }
+  .goal-folded .brief ul { font-size: var(--text-sm); }
+  .goal-folded .brief-funds { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); }
+  .goal-folded .brief-budget { font-size: var(--text-lg); }
+  .goal-folded .brief-stars-row { display: block; }
   .inspector { grid-area: details; }
   .controls { grid-area: controls; justify-self: center; }
   /* The rows at the top and bottom leave the middle some room, however short the window */
@@ -63,6 +71,7 @@
 .brief ul, .brief ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .brief-label, .hints-note { font-size: var(--text-sm); color: var(--color-ink-soft); }
 .brief-budget { font: var(--weight-display) var(--text-xl)/var(--leading-tight) var(--font-display); }
+.brief-stars-row { display: none; }
 .brief-stars li { display: flex; align-items: center; gap: var(--space-2); }
 
 .verdict { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
