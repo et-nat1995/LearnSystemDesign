@@ -11,7 +11,7 @@ export interface Clients {
 
 export interface WorkingComponent {
   id: string;
-  kind: "server" | "database";
+  kind: "server" | "load-balancer" | "database";
   name: string;
   /** Requests it can finish each second. */
   capacity: number;

@@ -58,6 +58,46 @@ describe("a server over its capacity", () => {
   });
 });
 
+describe("servers behind a load balancer", () => {
+  const server = { kind: "server", capacity: 100, delayMs: 40, cost: 50, queueLimit: 200 } as const;
+  const balanced: Design = {
+    components: [
+      ...design.components,
+      { ...server, id: "server-2", name: "Server 2" },
+      { id: "balancer", kind: "load-balancer", name: "Load balancer", capacity: 1000, delayMs: 5, cost: 30, queueLimit: 100 },
+    ],
+    connections: [
+      { from: "clients", to: "balancer" },
+      { from: "balancer", to: "server" },
+      { from: "balancer", to: "server-2" },
+      { from: "server", to: "database" },
+      { from: "server-2", to: "database" },
+    ],
+  };
+
+  it("cope with traffic that makes one server drop requests", () => {
+    expect(simulate(design, steady(150)).snapshots.at(-1)!.failed).toBe(300);
+
+    const { snapshots, totalCost } = simulate(balanced, steady(150));
+    const end = snapshots.at(-1)!;
+    expect(end.failed).toBe(0);
+    expect(end.responseTimeMs).toBe(55);
+    expect(end.components.server).toMatchObject({ state: "busy", load: 0.75 });
+    expect(end.components["server-2"]).toMatchObject({ state: "busy", load: 0.75 });
+    expect(end.components.database).toMatchObject({ load: 0.15 });
+    expect(totalCost).toBe(220);
+  });
+
+  it("leave a server that isn't connected idle, but still paid for", () => {
+    const spare: Design = { ...balanced, components: [...balanced.components, { ...server, id: "spare", name: "Spare" }] };
+    const { snapshots, totalCost } = simulate(spare, steady(150));
+
+    expect(snapshots.at(-1)!.components.spare).toMatchObject({ state: "calm", load: 0 });
+    expect(snapshots.at(-1)!.failed).toBe(0);
+    expect(totalCost).toBe(270);
+  });
+});
+
 describe("load states", () => {
   it.each([
     [70, "calm"],

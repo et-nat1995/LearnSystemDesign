@@ -30,6 +30,10 @@ const bodies: Record<Component["kind"], { faceY: number; shape: ReactNode; detai
     shape: <rect x="8" y="4" width="80" height="88" rx="20" />,
     details: <path d="M22 76h22M72 76h.01" />,
   },
+  "load-balancer": {
+    faceY: 50,
+    shape: <path d="M48 4 90 38a10 10 0 0 1 2 12L74 86a10 10 0 0 1-9 6H31a10 10 0 0 1-9-6L4 50a10 10 0 0 1 2-12Z" />,
+  },
   database: {
     faceY: 58,
     shape: (
