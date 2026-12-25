@@ -1,8 +1,8 @@
-import type { Scenario } from "../simulator/scenario";
-import { database, loadBalancer, server } from "./parts";
+import type { Scenario } from "../../simulator/scenario";
+import { database, loadBalancer, server } from "../parts";
 
 /** Traffic climbs past what a single server can handle. */
-export const oneServer: Scenario = {
+export const warmUp: Scenario = {
   title: "One server, rising traffic",
   intro: "Traffic starts gently, then keeps climbing. Run it and watch what happens, then change the design so it copes.",
   design: {
