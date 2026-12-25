@@ -62,7 +62,7 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
   }
 
   return (
-    <section className="simulator" aria-label="Simulator" onKeyDown={editor.handleKeyDown}>
+    <section className="simulator" aria-label="Simulator">
       {challenge && (
         <ChallengeBrief
           rules={challenge.rules}

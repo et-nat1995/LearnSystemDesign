@@ -14,7 +14,7 @@ npm install && npm start
 
 | Command | Checks |
 |---|---|
-| `npm test` | The simulation engine, that the shipped Warm-up fails, and that the shipped Challenge can be beaten at three Stars |
+| `npm test` | The simulation engine, the calculations for panning the mat, that the shipped Warm-up fails, and that the shipped Challenge can be beaten at three Stars |
 | `npm run test:browser` | The app in a real browser. Run `npx playwright install chromium` once first |
 | `npm run check` | Types, the production build, colour contrast and both sets of tests |
 

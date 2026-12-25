@@ -52,7 +52,8 @@ export function Mat(props: MatProps) {
     if (press.moved) view.panTo({ x: press.pan.x + x, y: press.pan.y + y });
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(event: PointerEvent) {
+    if (!event.isPrimary) return;
     if (pressed.current && !pressed.current.moved) onDismiss();
     pressed.current = undefined;
   }

@@ -88,6 +88,7 @@ test("a component that is out of view slides into view when it is focused or sel
   await expect.poll(() => isInView(page, "Server")).toBe(true);
   await panBy(page, 300, 0);
   await panBy(page, 300, 0);
+  // It still has focus, so this is only about selecting it.
   await toy(page, "Server").evaluate((element: SVGElement) => element.focus());
   await page.keyboard.press("c");
   await expect.poll(() => isInView(page, "Server")).toBe(true);
@@ -151,4 +152,25 @@ test("panning keeps the selection", async ({ page }) => {
   await toy(page, "Server").click();
   await panBy(page, 40, 0);
   await expect(toy(page, "Server")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Escape works after clicking text that can't take focus", async ({ page }) => {
+  const details = page.getByRole("region", { name: "Details" });
+  await toy(page, "Server").click();
+  await details.getByText("500 per second").click();
+  await page.keyboard.press("Escape");
+  await expect(details).toContainText("Choose a component");
+  await expect(toy(page, "Server")).toBeFocused();
+});
+
+test("a selected component stays in view when its details make the mat smaller", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 1400 });
+  const before = await boxOf(mat(page));
+  const server = await boxOf(toy(page, "Server"));
+  // Dropping it selects it.
+  await drag(page, toy(page, "Server"), 0, before.y + before.height - server.y - server.height - 10);
+
+  await expect.poll(async () => (await boxOf(mat(page))).height).toBeLessThan(before.height);
+  await page.clock.runFor(1_000);
+  await expect.poll(() => isInView(page, "Server")).toBe(true);
 });

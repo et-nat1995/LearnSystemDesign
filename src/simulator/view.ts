@@ -1,7 +1,7 @@
 import { LINE_GAP, MAT_CELL, TOY_AREA } from "../artwork/measures";
 import { fits, middleOf, type Layout, type Position } from "./layout";
 
-/** A point on screen, in pixels from the top left of the mat element. */
+/** A point or a distance on screen, in pixels. Places on the mat are measured from its element's top left. */
 export interface Point {
   x: number;
   y: number;
@@ -64,9 +64,9 @@ const TIDY_COLUMNS = 9;
 const TIDY_ROWS = 8;
 const isTidy = ({ column, row }: Position) => (column - 1) % TIDY_COLUMNS === 0 && (row - 1) % TIDY_ROWS === 0;
 
-/** A free spot in the clear area, as close as possible to `near`. If there is none, the nearest one outside. */
+/** A free spot in the clear area, tidy if possible and then close to `near`. If there is none, the nearest one outside. */
 export function freeSpot(layout: Layout, near: Position, pan: Pan, area: Area): Position {
-  // The spots at the top left and bottom right of the clear area.
+  // Roughly the spots at the top left and bottom right of the clear area.
   const start = { x: area.x + LINE_GAP - TOY_AREA.x, y: area.y + LINE_GAP - TOY_AREA.y };
   const spare = { x: area.width - 2 * LINE_GAP - TOY_AREA.width, y: area.height - 2 * LINE_GAP - TOY_AREA.height };
   const first = cellNear(start, pan);
@@ -74,7 +74,8 @@ export function freeSpot(layout: Layout, near: Position, pan: Pan, area: Area): 
   const slide = (spot: Position) => distance(reveal(spot, pan, area), pan);
   const fromNear = (spot: Position) => Math.hypot(spot.column - near.column, spot.row - near.row);
 
-  // Looks further out until something fits. The mat has no edge, so something will.
+  // Looks further out until something fits and nothing beyond could be nearer. The mat has no
+  // edges, so something will.
   for (let beyond = 0; ; beyond++) {
     const spots: Position[] = [];
     for (let row = first.row - beyond; row <= last.row + beyond; row++) {
@@ -85,6 +86,6 @@ export function freeSpot(layout: Layout, near: Position, pan: Pan, area: Area): 
     const [best] = spots.sort(
       (a, b) => slide(a) - slide(b) || Number(isTidy(b)) - Number(isTidy(a)) || fromNear(a) - fromNear(b),
     );
-    if (best) return best;
+    if (best && slide(best) <= (beyond + 0.5) * MAT_CELL) return best;
   }
 }

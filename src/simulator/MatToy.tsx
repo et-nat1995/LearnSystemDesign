@@ -41,7 +41,7 @@ export function MatToy(props: MatToyProps) {
   const { component, position, pan, measured, sendsTo, selected, lifted } = props;
   const { onChoose, onStep, onStartConnect, onRemove, onFocus, onDrag, onDrop, onDragCancel } = props;
   const { id, kind, name } = component;
-  /** Where the last press started, from the Component's corner. */
+  /** What to subtract from the pointer to get the Component's corner, and the position it started at. */
   const pressed = useRef<{ x: number; y: number; from: Position }>(undefined);
   /** Where the last press has dragged it to, if it moved. */
   const dragged = useRef<Position>(undefined);

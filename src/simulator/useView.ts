@@ -6,11 +6,11 @@ interface View {
   /** The part of the mat that nothing covers. For now, all of it. */
   area: Area;
   pan: Pan;
-  /** Whether the mat slides to a new pan, instead of following the pointer. */
-  sliding: boolean;
+  /** The position last slid to. Panning by hand lets go of it. */
+  shown?: Position;
 }
 
-const unmeasured: View = { area: { x: 0, y: 0, width: 0, height: 0 }, pan: { x: 0, y: 0 }, sliding: false };
+const unmeasured: View = { area: { x: 0, y: 0, width: 0, height: 0 }, pan: { x: 0, y: 0 } };
 
 /** Which part of the mat is on screen. It isn't part of the design, so undo leaves it alone. */
 export function useView(ref: RefObject<Element | null>, layout: Layout) {
@@ -23,11 +23,11 @@ export function useView(ref: RefObject<Element | null>, layout: Layout) {
       const { clientWidth: width, clientHeight: height } = ref.current!;
       setView((before) => {
         const area = { x: 0, y: 0, width, height };
-        if (before === unmeasured) return { area, pan: centre(positions, area), sliding: false };
-        // Whatever was in the middle stays there.
-        const { pan, area: old } = before;
+        if (before === unmeasured) return { area, pan: centre(positions, area) };
+        // Whatever was in the middle stays there, unless that hides what was last shown.
+        const { pan, area: old, shown } = before;
         const middle = { x: pan.x + (width - old.width) / 2, y: pan.y + (height - old.height) / 2 };
-        return { area, pan: middle, sliding: false };
+        return { area, pan: shown ? reveal(shown, middle, area) : middle, shown };
       });
     }
     measure();
@@ -41,11 +41,12 @@ export function useView(ref: RefObject<Element | null>, layout: Layout) {
 
   return {
     pan,
-    sliding: view.sliding,
+    /** Whether the mat slides to a new pan, instead of following the pointer. */
+    sliding: view.shown !== undefined,
     /** Moves the mat with the pointer, as far as the design allows. */
-    panTo: (next: Pan) => setView({ area, pan: limitPan(next, positions, area), sliding: false }),
+    panTo: (next: Pan) => setView({ area, pan: limitPan(next, positions, area) }),
     /** Slides the mat just far enough to show a Component at this position. */
-    slideTo: (position: Position) => setView({ area, pan: reveal(position, pan, area), sliding: true }),
+    slideTo: (position: Position) => setView({ area, pan: reveal(position, pan, area), shown: position }),
     /** A free spot in view, or the nearest one to it. */
     freeSpot: (near: Position) => freeSpot(layout, near, pan, area),
   };

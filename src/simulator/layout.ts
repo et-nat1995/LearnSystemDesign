@@ -37,8 +37,8 @@ export function middleOf(positions: Position[]): Position {
   return { column: middle(positions.map((p) => p.column)), row: middle(positions.map((p) => p.row)) };
 }
 
-/** Where a new Component belongs: beside the last of its kind, or else amid the design. */
-export function bestPlace({ design, positions }: Layout, part: Part): Position {
+/** What a new Component should be placed near: the last of its kind, or else the middle of the design. */
+export function placeNear({ design, positions }: Layout, part: Part): Position {
   const alike = design.components.findLast((c) => c.kind === part.kind);
   return alike ? positions[alike.id]! : middleOf(Object.values(positions));
 }

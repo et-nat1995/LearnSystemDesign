@@ -93,4 +93,11 @@ describe("choosing a free spot", () => {
     expect(spot).toEqual(at(19, 1));
     expect(freeSpot(layout(at(4, 1), at(10, 1), at(16, 1)), at(16, 1), rest, area)).toEqual(at(-2, 1));
   });
+
+  it("prefers a short slide one way to a long one both ways", () => {
+    // Only column 0, row 0 is clear. Column 6, row 6 is free, but further than column 8, row 0.
+    const small: Area = { x: 0, y: 0, width: 160, height: 206 };
+    const spots = layout(at(2, -2), at(-6, -2), at(0, 7));
+    expect(freeSpot(spots, at(0, 0), { x: 32, y: 24 }, small)).toEqual(at(8, 0));
+  });
 });

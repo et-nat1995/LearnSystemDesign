@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { connectionProblem, inSentence } from "../engine/rules";
 import type { Connection } from "../engine/simulate";
-import { add, bestPlace, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position } from "./layout";
+import { add, placeNear, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position } from "./layout";
 import { toyElementId } from "./MatToy";
 import { useHistory } from "./useHistory";
 import type { usePlayback } from "./usePlayback";
@@ -34,6 +34,12 @@ export function useDesignEditor(
   const nameOf = (id: string) => inSentence(componentOf(id).name);
   const notify = (text: string) => setNotice({ text, at: elapsed });
 
+  /** Selects a Component and slides it into view. */
+  function select(id: string, position = positions[id]!) {
+    setSelectedId(id);
+    view.slideTo(position);
+  }
+
   function edit(next: Layout) {
     change(next);
     showing(next);
@@ -47,11 +53,10 @@ export function useDesignEditor(
   }
 
   function addPart(part: Part) {
-    const position = view.freeSpot(bestPlace(layout, part));
+    const position = view.freeSpot(placeNear(layout, part));
     const added = add(layout, part, position);
     edit(added.layout);
-    view.slideTo(position);
-    setSelectedId(added.id);
+    select(added.id, position);
     notify(`Added ${inSentence(added.name)}.`);
   }
 
@@ -63,8 +68,7 @@ export function useDesignEditor(
 
   function startConnecting(id: string) {
     pause();
-    view.slideTo(positions[id]!);
-    setSelectedId(id);
+    select(id);
     setConnectingId(id);
     notify(`Choose a component for ${nameOf(id)} to send requests to, or press Escape to cancel.`);
     document.getElementById(toyElementId(id))?.focus();
@@ -83,8 +87,8 @@ export function useDesignEditor(
 
   /** Selects a Component, or connects to it if a connection has been started. */
   function choose(id: string) {
+    if (connectingId === undefined) return select(id);
     view.slideTo(positions[id]!);
-    if (connectingId === undefined) return setSelectedId(id);
     const connection = { from: connectingId, to: id };
     const refusal = connectionProblem(design, connection);
     setConnectingId(undefined);
@@ -99,10 +103,9 @@ export function useDesignEditor(
 
   function moveTo(id: string, position: Position) {
     if (connectingId !== undefined) return;
-    setSelectedId(id);
     const { column, row } = positions[id]!;
     const free = fits(layout, position, id);
-    view.slideTo(free ? position : positions[id]!);
+    select(id, free ? position : positions[id]);
     if (position.column === column && position.row === row) return;
     if (!free) return notify("Leave some space between components.");
     edit(move(layout, id, position));
@@ -132,6 +135,12 @@ export function useDesignEditor(
     }
   }
 
+  // Clicking plain text leaves nothing focused, so this listens to the whole page.
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
   // Time stands still unless a run is playing, so only then does a notice run out.
   const lasts = status === "finished" ? 0 : NOTICE_SECONDS;
   return {
@@ -152,6 +161,5 @@ export function useDesignEditor(
     moveTo,
     step,
     undoLast,
-    handleKeyDown,
   };
 }
