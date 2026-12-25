@@ -24,7 +24,7 @@ async function drag(page: Page, target: Locator, x: number, y: number) {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto("/");
+  await page.goto("/#/scaling-and-load-balancing/warm-up");
 });
 
 test("two servers behind a load balancer cope with the traffic", async ({ page }) => {
@@ -203,7 +203,7 @@ test("components stay put while one is being connected", async ({ page }) => {
 });
 
 test("components can use the whole mat on a large screen, and stay reachable on a smaller one", async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1200 });
+  await page.setViewportSize({ width: 1920, height: 1300 });
   const database = toy(page, "Database");
   const before = (await database.boundingBox())!;
 

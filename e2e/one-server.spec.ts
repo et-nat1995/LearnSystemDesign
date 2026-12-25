@@ -7,7 +7,7 @@ const readout = (page: Page, name: string) => page.getByRole("group", { name });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto("/");
+  await page.goto("/#/scaling-and-load-balancing/warm-up");
 });
 
 test("the server fails once traffic passes its capacity", async ({ page }) => {
