@@ -138,3 +138,34 @@ test("a simulator first opened in a narrow window is centred once there is room"
     })
     .toBe(0);
 });
+
+test("resizing the window forgets a component that was removed", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWarmUp(page);
+  // Down to the bottom of the clear area, where a shorter window would hide it.
+  await toy(page, "Database").focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Delete");
+  await expect(details(page)).toHaveCount(0);
+  await page.waitForTimeout(300); // longer than a slide
+  const before = await boxOf(toy(page, "Server"));
+
+  // What is in the middle stays there, so everything moves by half.
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.waitForTimeout(300);
+  expect((await boxOf(toy(page, "Server"))).y).toBeCloseTo(before.y - 100, 0);
+});
+
+test("quick edits while the details open don't shift the mat later", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openWarmUp(page);
+  await toy(page, "Server").focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+  await expect(details(page)).toBeVisible();
+  await page.waitForTimeout(300); // longer than a slide
+  const before = await boxOf(toy(page, "Clients"));
+
+  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.waitForTimeout(300);
+  expect((await boxOf(toy(page, "Clients"))).x).toBeCloseTo(before.x, 0);
+});

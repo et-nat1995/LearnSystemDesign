@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Layout, Position } from "./layout";
 import { centre, freeSpot, limitPan, reveal, type Area, type Pan } from "./view";
 
@@ -8,7 +8,7 @@ interface View {
   /** The part of the mat that no panel covers. */
   area: Area;
   pan: Pan;
-  /** Whether the mat has been moved. Until then, the design stays centred. */
+  /** Whether the Learner has panned, or slid to a Component. Until then, the design stays centred. */
   moved: boolean;
   /** The position last slid to. Panning by hand lets go of it. */
   shown?: Position;
@@ -27,8 +27,12 @@ const unmeasured: View = {
  */
 export function useView(matRef: RefObject<Element | null>, clearRef: RefObject<Element | null>, layout: Layout) {
   const [view, setView] = useState(unmeasured);
-  const { mat, area } = view;
+  const { area } = view;
   const positions = Object.values(layout.positions);
+  const latest = useRef(positions);
+  useLayoutEffect(() => {
+    latest.current = positions;
+  });
 
   useLayoutEffect(() => {
     function measure() {
@@ -39,10 +43,11 @@ export function useView(matRef: RefObject<Element | null>, clearRef: RefObject<E
       const clear = clearRef.current!.getBoundingClientRect();
       const area = { x: clear.x - x, y: clear.y - y, width: clear.width, height: clear.height };
       setView((before) => {
-        // Nothing has been added or moved yet, so the first positions still hold.
-        if (!before.moved) return { mat, area, pan: centre(positions, area), moved: false };
-        const { mat: oldMat, area: old, shown } = before;
-        let { pan } = before;
+        if (!before.moved) return { mat, area, pan: centre(latest.current, area), moved: false };
+        const { mat: oldMat, area: old } = before;
+        // The Component that was shown may have been moved or removed since, for example by an undo.
+        const shown = latest.current.find((p) => p.column === before.shown?.column && p.row === before.shown.row);
+        let pan = limitPan(before.pan, latest.current, old);
         // When the window changes, whatever was in the middle stays there. A panel that opens, closes
         // or grows moves nothing, unless it hides what was last shown.
         if (width !== oldMat.width || height !== oldMat.height) {
@@ -51,7 +56,7 @@ export function useView(matRef: RefObject<Element | null>, clearRef: RefObject<E
             y: pan.y + area.y - old.y + (area.height - old.height) / 2,
           };
         }
-        return { ...before, mat, area, pan: shown ? reveal(shown, pan, area) : pan };
+        return { mat, area, moved: true, shown, pan: shown ? reveal(shown, pan, area) : pan };
       });
     }
     measure();
@@ -69,10 +74,15 @@ export function useView(matRef: RefObject<Element | null>, clearRef: RefObject<E
     /** Whether the mat slides to a new pan, instead of following the pointer. */
     sliding: view.shown !== undefined,
     /** Moves the mat with the pointer, as far as the design allows. */
-    panTo: (next: Pan) => setView({ mat, area, pan: limitPan(next, positions, area), moved: true }),
+    panTo: (next: Pan) =>
+      setView((before) => ({ ...before, pan: limitPan(next, positions, before.area), shown: undefined, moved: true })),
     /** Slides the mat just far enough to show a Component at this position. */
     slideTo: (position: Position) =>
-      setView({ mat, area, pan: reveal(position, pan, area), shown: position, moved: true }),
+      setView((before) => {
+        // Starts from the pan on screen, which may have been limited.
+        const from = limitPan(before.pan, positions, before.area);
+        return { ...before, pan: reveal(position, from, before.area), shown: position, moved: true };
+      }),
     /** A free spot in view, or the nearest one to it. */
     freeSpot: (near: Position) => freeSpot(layout, near, pan, area),
   };

@@ -61,11 +61,17 @@ test("a design can be built and run with only the keyboard", async ({ page }) =>
   await connectWithKeys("Load balancer", "Server 2");
   await connectWithKeys("Server 2", "Database");
 
-  const before = await toy(page, "Server 2").boundingBox();
+  // Measured from another component, because focus can slide the whole mat.
+  const offset = () =>
+    page.evaluate(() => {
+      const left = (id: string) => document.querySelector(`#${id} > g`)!.getBoundingClientRect().x;
+      return left("toy-server-2") - left("toy-server");
+    });
+  const before = await offset();
   await press("Shift+Tab");
   await tabTo(toy(page, "Server 2"));
   await press("ArrowLeft");
-  expect((await toy(page, "Server 2").boundingBox())!.x).toBeLessThan(before!.x);
+  await expect.poll(offset).toBeLessThan(before);
 
   await tabTo(button(page, "Run traffic"));
   await press("Enter");
