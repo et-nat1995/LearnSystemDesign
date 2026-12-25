@@ -73,6 +73,12 @@ export function fits({ positions }: Layout, { column, row }: Position, movingId?
   );
 }
 
+/** The middle of a set of positions. It can fall between two cells. */
+export function middleOf(positions: Position[]): Position {
+  const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+  return { column: middle(positions.map((p) => p.column)), row: middle(positions.map((p) => p.row)) };
+}
+
 /** Adds a Component near others of its kind. Returns nothing when the mat is full. */
 export function add(
   layout: Layout,
