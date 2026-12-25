@@ -186,7 +186,7 @@ The mat snaps to `--mat-cell`, and Components can use all of it. On a smaller sc
 - **Field:** flat, `--stroke-control` border in `--color-line-strong`, visible label above, error below in `--color-danger-text`.
 - **Step marker:** a `--step-marker-size` circle holding the step's number. A finished step has an accent fill and a tick. A step that isn't open yet has a dashed border, and its name isn't a link.
 - **Stars:** `--icon-lg`, always three in a row or list. An earned Star has a `--color-star` fill and a `--color-outline` outline; an unearned one is an empty `--color-line-strong` outline. The number is always in text beside them.
-- **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value.
+- **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value. The Budget's says "Within budget" or how far over it is.
 - **Choice group** (mode, theme, text size): plain buttons in a row. The selected one has an accent fill, a tick, and sits pressed down.
 - **Dialog:** page fill, `--radius-panel`, over a flat translucent ink backdrop. Reserve it for confirmations.
 - **Focus:** `outline: 3px solid var(--color-ink); outline-offset: 3px` on every focusable element.

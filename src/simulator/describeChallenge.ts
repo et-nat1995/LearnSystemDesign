@@ -12,13 +12,16 @@ export function describeTarget({ measure, atMost }: Target): string {
   }
 }
 
-/** The measured value, rounded up so that a near miss never looks like it met the Target. */
+/** Rounds up, so that a near miss never looks like it met the Target. Ignores floating-point noise. */
+const roundUp = (value: number) => Math.ceil(value - 1e-6);
+
+/** The measured value beside its Target. */
 export function describeMeasured({ target, measured }: TargetResult): string {
   switch (target.measure) {
     case "slowest-response-ms":
-      return `${whole(Math.ceil(measured))} ms at the slowest`;
+      return `${whole(roundUp(measured))} ms at the slowest`;
     case "error-rate":
-      return `${percent(Math.ceil(measured * 1000) / 1000)} dropped`;
+      return `${percent(roundUp(measured * 1000) / 1000)} dropped`;
   }
 }
 
@@ -31,7 +34,7 @@ export function describeTraffic({ rates }: Traffic): string {
   return `Starts at ${whole(start.requestsPerSecond)} requests per second, peaks at ${whole(peak.requestsPerSecond)} after ${peak.second} seconds${settles}.`;
 }
 
-export const describeStars = (count: number) => `${count} ${count === 1 ? "star" : "stars"}`;
+const describeStars = (count: number) => `${count} ${count === 1 ? "star" : "stars"}`;
 
 /** Sums up a finished run of a Challenge, and what to aim for next. */
 export function describeScore(
