@@ -3,6 +3,16 @@ import { boxOf, button, choose, connect, details, drag, message, panBy, toy } fr
 
 const cost = (page: Page) => page.getByRole("group", { name: "Total cost" });
 
+/** How far one Component is from another. Unlike a place on screen, it holds while the whole mat slides. */
+const offset = (page: Page, from: string, to: string) =>
+  page.evaluate(
+    (ids) => {
+      const [a, b] = ids.map((id) => document.querySelector(`#toy-${id} > g`)!.getBoundingClientRect());
+      return { x: b!.x - a!.x, y: b!.y - a!.y };
+    },
+    [from, to],
+  );
+
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
   await page.goto("/#/scaling-and-load-balancing/warm-up");
@@ -61,17 +71,12 @@ test("a design can be built and run with only the keyboard", async ({ page }) =>
   await connectWithKeys("Load balancer", "Server 2");
   await connectWithKeys("Server 2", "Database");
 
-  // Measured from another component, because focus can slide the whole mat.
-  const offset = () =>
-    page.evaluate(() => {
-      const left = (id: string) => document.querySelector(`#${id} > g`)!.getBoundingClientRect().x;
-      return left("toy-server-2") - left("toy-server");
-    });
-  const before = await offset();
+  const apart = async () => (await offset(page, "server", "server-2")).x;
+  const before = await apart();
   await press("Shift+Tab");
   await tabTo(toy(page, "Server 2"));
   await press("ArrowLeft");
-  await expect.poll(offset).toBeLessThan(before);
+  await expect.poll(apart).toBeLessThan(before);
 
   await tabTo(button(page, "Run traffic"));
   await press("Enter");
@@ -89,10 +94,10 @@ test("a connection that isn't allowed is refused with a reason", async ({ page }
 test("changing the design ends the run, and moving a component doesn't", async ({ page }) => {
   await button(page, "Run traffic").click();
   await page.clock.runFor(2_000);
-  const before = (await toy(page, "Server").boundingBox())!;
+  const before = await offset(page, "clients", "server");
 
   await drag(page, toy(page, "Server"), 0, 96);
-  expect((await toy(page, "Server").boundingBox())!.y).toBeCloseTo(before.y + 96, 0);
+  expect((await offset(page, "clients", "server")).y).toBeCloseTo(before.y + 96, 0);
   await expect(button(page, "Pause")).toBeVisible();
 
   await button(page, "Add server").click();
@@ -102,11 +107,12 @@ test("changing the design ends the run, and moving a component doesn't", async (
 test("a component dropped on another goes back", async ({ page }) => {
   const server = (await toy(page, "Server").boundingBox())!;
   const database = (await toy(page, "Database").boundingBox())!;
+  const before = await offset(page, "clients", "server");
 
   await drag(page, toy(page, "Server"), database.x - server.x, 0);
 
   await expect(message(page)).toContainText("Leave some space");
-  expect((await toy(page, "Server").boundingBox())!.x).toBeCloseTo(server.x, 0);
+  expect((await offset(page, "clients", "server")).x).toBeCloseTo(before.x, 0);
 });
 
 test("the details show a component's figures and its load during a run", async ({ page }) => {

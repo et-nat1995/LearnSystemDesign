@@ -5,14 +5,18 @@
 .simulator { display: contents; }
 .goal { display: flex; flex-direction: column; gap: var(--space-4); }
 .wider-screen { display: none; }
+.goal .goal-toggle { display: flex; flex-shrink: 0; align-items: center; align-self: start; gap: var(--space-1); padding-inline: 0; }
+/* The chevron's drawing sits inside its box. Pulled out, so that it lines up with the title */
+.goal-toggle svg { margin-inline-start: calc(-1 * var(--space-1)); width: var(--icon-md); height: var(--icon-md); fill: none; stroke: currentColor; stroke-width: var(--stroke-control); stroke-linecap: round; stroke-linejoin: round; }
 
 @media (max-width: 1023px) {
   .wider-screen { display: block; }
-  .simulator > :not(.goal), .goal > :is(.brief, .hints) { display: none; }
+  .simulator > :not(.goal), .goal > :is(.goal-toggle, .brief, .hints) { display: none; }
 }
 
 @media (min-width: 1024px) {
   .screen.screen-play {
+    --goal-width: var(--panel-width);
     --details-width: 0px;
     position: relative;
     display: grid;
@@ -20,12 +24,14 @@
       "way way numbers numbers" auto
       "goal clear clear details" minmax(0, 1fr)
       "controls controls controls controls" auto
-      / var(--panel-width) minmax(0, 1fr) auto var(--details-width);
+      / var(--goal-width) minmax(0, 1fr) auto var(--details-width);
     gap: var(--space-3);
     height: 100dvh;
     padding: var(--space-3);
     overflow: clip; /* unlike hidden, focus can't scroll it */
   }
+  /* A fixed width, so that a verdict arriving after a run can't move the mat */
+  .screen-play:has(.goal-folded) { --goal-width: var(--panel-width-folded); }
   .screen-play:has(.inspector) { --details-width: var(--panel-width); }
 
   .panel {
@@ -40,7 +46,16 @@
   }
   .way-around { grid-area: way; justify-self: start; }
   .readouts { grid-area: numbers; }
-  .goal { grid-area: goal; }
+  .goal { grid-area: goal; overflow-wrap: break-word; }
+  .goal-folded h1 { font-size: var(--text-lg); }
+  /* Folded, it is a short summary, packed to fit a small laptop without scrolling */
+  .goal.goal-folded { gap: var(--space-1); padding-block: var(--space-3); }
+  .goal-folded > :is(.goal-note, .hints), .goal-folded :is(.brief-traffic, .brief-stars) { display: none; }
+  .goal-folded .brief, .goal-folded .brief ul { gap: var(--space-1); }
+  .goal-folded .brief ul { font-size: var(--text-sm); }
+  .goal-folded .brief-funds { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); }
+  .goal-folded .brief-budget { font-size: var(--text-lg); }
+  .goal-folded .brief-stars-row { display: block; }
   .inspector { grid-area: details; }
   .controls { grid-area: controls; justify-self: center; }
   /* The rows at the top and bottom leave the middle some room, however short the window */
@@ -56,6 +71,7 @@
 .brief ul, .brief ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .brief-label, .hints-note { font-size: var(--text-sm); color: var(--color-ink-soft); }
 .brief-budget { font: var(--weight-display) var(--text-xl)/var(--leading-tight) var(--font-display); }
+.brief-stars-row { display: none; }
 .brief-stars li { display: flex; align-items: center; gap: var(--space-2); }
 
 .verdict { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
@@ -82,8 +98,10 @@
 .tray-part svg { width: var(--toy-size-small); height: var(--toy-size-small); flex: none; }
 .tray-note { font-family: var(--font-ui); font-weight: var(--weight-regular); color: var(--color-ink-soft); }
 .tray-undo { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: var(--space-3); }
-/* As wide as the controls under it, so a long message wraps instead of widening the panel */
-.run-message { width: 0; min-width: 100%; min-height: calc(2em * var(--leading-ui)); text-align: center; }
+/* As wide as the controls under it, so a long message wraps instead of widening the panel. Reserves a plain control's height, so the offer doesn't grow the row. */
+.run-result { display: flex; align-items: center; justify-content: center; gap: var(--space-3); width: 0; min-width: 100%; min-height: calc(var(--control-md) + var(--edge-rest)); padding-bottom: var(--edge-rest); }
+.run-message { flex: 1 1 0; min-width: 0; min-height: calc(2em * var(--leading-ui)); text-align: center; }
+.run-next { flex: none; min-height: var(--control-md); }
 .run-message .stars { margin-right: var(--space-2); vertical-align: middle; }
 
 .hints { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); }

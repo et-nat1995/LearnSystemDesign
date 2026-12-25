@@ -79,7 +79,7 @@ Gabarito was drawn for a learning platform, and Atkinson for low-vision readers.
 | `--text-3xl` | Chapter title, once per Chapter |
 | `--text-2xl` | Screen title |
 | `--text-xl` | Section heading, Budget |
-| `--text-lg` | Subheading, lesson opening paragraph, live numbers |
+| `--text-lg` | Subheading, lesson opening paragraph, live numbers, title and Budget of the folded goal |
 | `--text-body` | Lesson text |
 | `--text-md` | Interface text, buttons, fields |
 | `--text-sm` | Captions and secondary labels; the smallest size allowed |
@@ -158,13 +158,15 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 |        result message, parts, Undo, run controls         |
 ```
 
-- **Goal:** the title and note, then the Challenge's expected traffic, Targets, Budget, Stars and hints. When a run finishes, it adds a verdict to each Target and to the Budget.
+- **Goal:** the title and note, then the Challenge's expected traffic, Targets, Budget, Stars and hints. When a run finishes, it adds a verdict to each Target and to the Budget, open or folded.
+- **Folded goal:** the title, then the Challenge's Targets, Budget and Stars. In the Warm-up, only the title. The panel narrows to `--panel-width-folded` (240px) and the clear area takes the room. The width is fixed, not fitted to the words, so a verdict arriving never moves the mat. It is a short summary, so that it fits a small laptop without scrolling: the title and the Budget amount drop to `--text-lg`, the Targets and verdicts to `--text-sm`, gaps to `--space-1` and the padding above and below to `--space-3`. The Budget sits beside its label. Stars show as "Best so far" and three Star icons in a row, without the written goals.
+- **Folding:** a quiet button under the title, "Goal details", with a chevron that points up while open and down while folded. The goal starts open from 1280px and folded below that, judged when the step opens. After that only the Learner changes it, and the choice isn't saved.
 - **Numbers:** traffic, response time, errors and total cost.
 - **Details:** the selected Component, only while one is selected. Without it, the clear area takes its place.
-- **Controls:** the result message has room for two lines, so a new message rarely changes the panel's height.
+- **Controls:** the result message has room for two lines, so a new message rarely changes the panel's height. When a run finishes with a next step to go to, a plain button sits beside the message in the same row, within the same reserved height.
 - **Clear area:** the part of the mat that no panel's row or column takes up.
 - A panel that is too tall for its place scrolls inside itself. The panels at the top and bottom take at most 30% and 35% of the window's height, so the middle keeps some room.
-- Below 1024px, only the steps panel, title and note are left, with a message asking for a wider screen. The design is kept.
+- Below 1024px, only the steps panel, title and note are left, with a message asking for a wider screen and no fold button. The design is kept.
 
 **See-through panels** are for the mat only. They have a `--color-panel` fill, a `--stroke-line` outline in `--color-line-strong` and `--radius-panel`, with no toy edge, blur or shadow. `--panel-opacity` is 90%. Text needs at least 88% to stay readable with a Component or connection behind it, which the contrast script checks. Buttons on a panel keep their solid fill.
 

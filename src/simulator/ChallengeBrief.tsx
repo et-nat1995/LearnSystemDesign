@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Star } from "../artwork/Stars";
+import { Star, Stars } from "../artwork/Stars";
 import type { Challenge, Score, StarCount } from "../engine/challenge";
 import type { Traffic } from "../engine/simulate";
 import { describeMeasured, describeTarget, describeTraffic } from "./describeChallenge";
@@ -23,7 +23,7 @@ export function ChallengeBrief({ rules, bestStars, traffic, result }: ChallengeB
 
   return (
     <div className="brief">
-      <Group label="Expected traffic">
+      <Group label="Expected traffic" className="brief-traffic">
         <p>{describeTraffic(traffic)}</p>
       </Group>
       <Group label="Targets">
@@ -46,7 +46,7 @@ export function ChallengeBrief({ rules, bestStars, traffic, result }: ChallengeB
           })}
         </ul>
       </Group>
-      <Group label="Budget">
+      <Group label="Budget" className="brief-funds">
         <p className="brief-budget">{dollars(budget)}</p>
         {result && (
           <Verdict met={result.withinBudget}>
@@ -55,6 +55,10 @@ export function ChallengeBrief({ rules, bestStars, traffic, result }: ChallengeB
         )}
       </Group>
       <Group label="Stars" shown={`Best so far: ${bestStars} of 3 stars`}>
+        {/* The folded goal's short form of the list below */}
+        <div className="brief-stars-row">
+          <Stars earned={bestStars} />
+        </div>
         <ol className="brief-stars">
           {starGoals.map((goal, i) => (
             <li key={goal}>
@@ -68,10 +72,17 @@ export function ChallengeBrief({ rules, bestStars, traffic, result }: ChallengeB
   );
 }
 
+interface GroupProps {
+  label: string;
+  shown?: string;
+  className?: string;
+  children: ReactNode;
+}
+
 /** Shows its label, or other words in its place. */
-function Group({ label, shown = label, children }: { label: string; shown?: string; children: ReactNode }) {
+function Group({ label, shown = label, className, children }: GroupProps) {
   return (
-    <div role="group" aria-label={label}>
+    <div className={className} role="group" aria-label={label}>
       <p className="brief-label">{shown}</p>
       {children}
     </div>

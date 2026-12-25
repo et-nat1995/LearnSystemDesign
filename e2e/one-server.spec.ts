@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { boxOf, clearArea, nextOffer } from "./simulator";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name });
 const mat = (page: Page) => page.getByRole("group", { name: "Design" });
@@ -30,6 +31,51 @@ test("the server fails once traffic passes its capacity", async ({ page }) => {
   await page.clock.runFor(10_000);
   await expect(page.getByRole("status")).toContainText(/[\d,]+ requests were dropped/);
   await expect(button(page, "Run again")).toBeVisible();
+});
+
+async function finishRun(page: Page) {
+  await button(page, "Run traffic").click();
+  await page.clock.runFor(25_000);
+}
+
+test("a finished warm-up offers the next step, which is reachable by keyboard and doesn't take focus", async ({ page }) => {
+  const clearBefore = await boxOf(clearArea(page));
+  await finishRun(page);
+  await expect(button(page, "Run again")).toBeFocused();
+  expect(await boxOf(clearArea(page))).toEqual(clearBefore);
+
+  const next = nextOffer(page);
+  await expect(next).toHaveText("Continue to the reading and video");
+  for (let i = 0; i < 20 && !(await next.evaluate((el) => el === document.activeElement)); i++) {
+    await page.keyboard.press("Shift+Tab");
+  }
+  await expect(next).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reading and video");
+});
+
+test("the next step's offer goes away on a design change", async ({ page }) => {
+  await finishRun(page);
+  await expect(nextOffer(page)).toBeVisible();
+
+  await button(page, "Add server").click();
+  await expect(nextOffer(page)).toBeHidden();
+});
+
+test("the next step's offer goes away when a new run begins", async ({ page }) => {
+  await finishRun(page);
+  await expect(nextOffer(page)).toBeVisible();
+
+  await button(page, "Run again").click();
+  await expect(nextOffer(page)).toBeHidden();
+});
+
+test("the next step's offer goes away on reset", async ({ page }) => {
+  await finishRun(page);
+  await expect(nextOffer(page)).toBeVisible();
+
+  await button(page, "Reset").click();
+  await expect(nextOffer(page)).toBeHidden();
 });
 
 test("requests reach the server before any travel on to the database", async ({ page }) => {
