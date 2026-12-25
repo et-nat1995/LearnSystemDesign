@@ -38,7 +38,7 @@ test("progress survives a reload and leads back to the same step", async ({ page
   await continueTo(page, "challenge");
 
   await page.reload();
-  await expect(heading(page)).toHaveText("Challenge");
+  await expect(heading(page)).toHaveText("The lunchtime rush");
   await expect(step(page, "Reading and video")).toHaveAccessibleName(/Finished/);
 
   // Coming back later, without the step in the address.
@@ -46,7 +46,7 @@ test("progress survives a reload and leads back to the same step", async ({ page
   await page.goto("/");
   await expect(chapter(page)).toContainText("2 of 4 steps finished");
   await chapter(page).click();
-  await expect(heading(page)).toHaveText("Challenge");
+  await expect(heading(page)).toHaveText("The lunchtime rush");
 });
 
 test("finished steps can be revisited, and finishing the last one completes the chapter", async ({ page }) => {
@@ -85,10 +85,22 @@ test("a step that isn't open yet can't be reached by its address", async ({ page
   await expect(heading(page)).toHaveText("Course map");
 });
 
+test("progress saved before stars existed is kept", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem("progress", '{"version":1,"finished":{"scaling-and-load-balancing":["warm-up","reading"]}}'),
+  );
+  await page.reload();
+
+  await expect(chapter(page)).toContainText("2 of 4 steps finished");
+  await expect(chapter(page)).toContainText("0 of 3 stars");
+});
+
 for (const [problem, saved] of [
   ["isn't valid", "{"],
   ["has an unknown version", '{"version":99,"finished":{}}'],
   ["has the wrong shape", '{"version":1,"finished":{"scaling-and-load-balancing":1}}'],
+  ["has an impossible number of stars", '{"version":2,"finished":{},"stars":{"scaling-and-load-balancing":4}}'],
 ]) {
   test(`saved progress that ${problem} is set aside, not lost`, async ({ page }) => {
     await page.goto("/");
