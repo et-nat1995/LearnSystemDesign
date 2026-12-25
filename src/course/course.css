@@ -111,4 +111,5 @@ a.chapter-toy:active { transform: translateY(var(--edge-rest)); box-shadow: none
 .chapter-toy > svg { width: var(--toy-size); height: var(--toy-size); }
 .chapter-toy-soon { border: var(--stroke-toy) dashed var(--color-line-strong); background: none; color: var(--color-ink-soft); box-shadow: none; }
 .chapter-progress { display: flex; gap: var(--space-2); }
+.chapter-stars { display: flex; align-items: center; gap: var(--space-2); }
 .chapter-action { color: var(--accent-text); font-weight: var(--weight-strong); text-decoration: underline; }

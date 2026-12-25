@@ -1,17 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { button, connect, message, toy } from "./simulator";
 
-const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
-const toy = (page: Page, name: string) =>
-  page.getByRole("group", { name: "Design" }).getByRole("button", { name: new RegExp(`^${name}(:|$)`) });
 const inspector = (page: Page) => page.getByRole("region", { name: "Details" });
-const message = (page: Page) => page.getByRole("status");
 const cost = (page: Page) => page.getByRole("group", { name: "Total cost" });
-
-async function connect(page: Page, from: string, to: string) {
-  await toy(page, from).click();
-  await button(page, "Connect to…").click();
-  await toy(page, to).click();
-}
 
 async function drag(page: Page, target: Locator, x: number, y: number) {
   const box = (await target.boundingBox())!;

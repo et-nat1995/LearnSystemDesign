@@ -1,7 +1,9 @@
 import { ComponentToy } from "../artwork/ComponentToy";
 import { TOY_SIZE } from "../artwork/measures";
+import { Stars } from "../artwork/Stars";
+import type { StarCount } from "../engine/challenge";
 import { placeIn, type Chapter, type ComingSoon } from "./chapter";
-import { finishedIn, type Progress } from "./progress";
+import { bestStarsIn, finishedIn, type Progress } from "./progress";
 import { StepMarker } from "./StepMarker";
 import { addressOf } from "./useAddress";
 
@@ -19,7 +21,11 @@ export function CourseMap({ chapters, comingSoon, progress }: CourseMapProps) {
       <ol className="course-map play-mat">
         {chapters.map((chapter) => (
           <li key={chapter.id}>
-            <ChapterToy chapter={chapter} finishedIds={finishedIn(progress, chapter.id)} />
+            <ChapterToy
+              chapter={chapter}
+              finishedIds={finishedIn(progress, chapter.id)}
+              bestStars={bestStarsIn(progress, chapter.id)}
+            />
           </li>
         ))}
         {comingSoon.map(({ title }) => (
@@ -35,7 +41,13 @@ export function CourseMap({ chapters, comingSoon, progress }: CourseMapProps) {
   );
 }
 
-function ChapterToy({ chapter, finishedIds }: { chapter: Chapter; finishedIds: string[] }) {
+interface ChapterToyProps {
+  chapter: Chapter;
+  finishedIds: string[];
+  bestStars: StarCount;
+}
+
+function ChapterToy({ chapter, finishedIds, bestStars }: ChapterToyProps) {
   const { steps } = chapter;
   const place = placeIn(chapter, finishedIds);
   const finished = steps.filter((step) => finishedIds.includes(step.id));
@@ -56,6 +68,12 @@ function ChapterToy({ chapter, finishedIds }: { chapter: Chapter; finishedIds: s
       <p>
         {finished.length} of {steps.length} steps finished
       </p>
+      {steps.some((step) => step.challenge) && (
+        <p className="chapter-stars">
+          <Stars earned={bestStars} />
+          {bestStars} of 3 stars
+        </p>
+      )}
       <p className="chapter-action">
         {action} the {place.name.toLowerCase()}
       </p>

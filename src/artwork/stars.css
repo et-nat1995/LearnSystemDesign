@@ -1,0 +1,10 @@
+.stars { display: inline-flex; gap: var(--space-1); }
+.star { flex: none; width: var(--icon-lg); height: var(--icon-lg); overflow: visible; fill: none; stroke: var(--color-line-strong); stroke-width: var(--stroke-control); stroke-linejoin: round; }
+.star-earned { fill: var(--color-star); stroke: var(--color-outline); paint-order: stroke; }
+
+.stars-landing .star-earned { animation: star-land var(--motion-celebrate) var(--ease-bounce) backwards; }
+.stars-landing .star:nth-child(2) { animation-delay: calc(var(--motion-celebrate) / 3); }
+.stars-landing .star:nth-child(3) { animation-delay: calc(var(--motion-celebrate) / 3 * 2); }
+@keyframes star-land {
+  from { transform: scale(0); }
+}
