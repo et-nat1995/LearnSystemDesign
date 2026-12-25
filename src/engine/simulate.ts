@@ -1,3 +1,5 @@
+import { designProblem } from "./rules";
+
 /**
  * The simulation engine. Pure: the same design and traffic always give the
  * same result. Requests are treated as a steady flow, not one by one.
@@ -74,8 +76,11 @@ export interface RunResult {
 
 export const SNAPSHOTS_PER_SECOND = 10;
 
+/** Throws if the design can't run. Check it first with `designProblem`. */
 export function simulate(design: Design, traffic: Traffic): RunResult {
   const components = inTrafficOrder(design);
+  const problem = designProblem(design);
+  if (problem) throw new Error(problem);
   const waiting = new Map<string, number>();
   const dropped = new Map<string, number>();
   const passed = design.connections.map(() => 0);
@@ -140,8 +145,12 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
     });
   }
 
-  const totalCost = components.reduce((sum, c) => sum + (c.kind === "client" ? 0 : c.cost), 0);
-  return { totalCost, snapshots };
+  return { totalCost: totalCost(design), snapshots };
+}
+
+/** The cost of every Component, whether or not it gets any traffic. */
+export function totalCost({ components }: Design): number {
+  return components.reduce((sum, c) => sum + (c.kind === "client" ? 0 : c.cost), 0);
 }
 
 /** One step of a Component's work: finish what it can, queue the rest, drop what doesn't fit. */

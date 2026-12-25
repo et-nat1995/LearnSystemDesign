@@ -159,6 +159,10 @@ describe("a run", () => {
     expect(simulate(reversed, steady(150)).snapshots).toEqual(simulate(design, steady(150)).snapshots);
   });
 
+  it("refuses a design whose requests can't all be answered", () => {
+    expect(() => simulate({ ...design, connections: [] }, steady(60))).toThrow("Connect the clients");
+  });
+
   it("refuses a design whose connections form a loop", () => {
     const loop = { ...design, connections: [...design.connections, { from: "database", to: "server" }] };
 
