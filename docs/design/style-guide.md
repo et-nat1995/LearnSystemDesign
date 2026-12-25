@@ -37,6 +37,7 @@ Spend the playfulness on the toys. When a screen feels busy, quiet the page arou
 | Accent | `--accent`, `--accent-edge` | Fill and toy edge of the main action and selected controls |
 | Accent, quiet | `--accent-text`, `--accent-wash` | Links; background of a selected row or step |
 | Star | `--color-star` | Earned Stars only |
+| Sweat | `--color-sweat` | Sweat drops on a strained Component's face |
 | Danger | `--color-danger-text` | Destructive actions and form errors |
 
 One filled accent button per view. Links are `--accent-text` and always underlined, because the `plain` theme gives them no colour of their own.

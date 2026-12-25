@@ -32,6 +32,7 @@
   --component-cache: #ffe070;
   --component-queue: #ff9e9e;
   --color-star: #ffc531;
+  --color-sweat: #8ec9ff;
 
   /* Load states: gauges, badges and faces, never a Component's body */
   --state-calm: #3dbb78;
