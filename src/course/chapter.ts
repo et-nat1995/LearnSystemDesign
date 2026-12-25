@@ -36,3 +36,13 @@ export function isOpen({ steps }: Chapter, finished: string[], id: string): bool
   if (index === -1) return false;
   return index === 0 || finished.includes(id) || finished.includes(steps[index - 1]!.id);
 }
+
+/** The step to continue with: the first unfinished one, or the first of all once every step is finished. */
+export function placeIn({ steps }: Chapter, finished: string[]): Step {
+  return steps.find((step) => !finished.includes(step.id)) ?? steps[0]!;
+}
+
+/** Returns nothing after the last step. */
+export function nextStep({ steps }: Chapter, step: Step): Step | undefined {
+  return steps[steps.indexOf(step) + 1];
+}

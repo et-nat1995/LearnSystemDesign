@@ -1,5 +1,5 @@
 import { Simulator } from "../simulator/Simulator";
-import type { Chapter, Step } from "./chapter";
+import { nextStep, type Chapter, type Step } from "./chapter";
 import { StepNav } from "./StepNav";
 import { MAP_ADDRESS } from "./useAddress";
 
@@ -13,10 +13,10 @@ interface ChapterScreenProps {
 /** One step of a Chapter, with the way to the others. */
 export function ChapterScreen({ chapter, step, finished, onFinish }: ChapterScreenProps) {
   const { warmUp } = step;
-  const next = chapter.steps[chapter.steps.indexOf(step) + 1];
+  const next = nextStep(chapter, step);
 
   return (
-    <main className={`screen ${warmUp ? "screen-simulator" : "screen-lesson"}`}>
+    <main className={`screen ${warmUp ? "screen-simulator" : "screen-rail"}`}>
       <header className="chapter-header">
         <a className="text-link" href={MAP_ADDRESS}>
           Course map

@@ -21,7 +21,8 @@ test("the warm-up says it is meant to fail, and can be passed without beating it
 
   await expect(page.getByText("meant to fail")).toBeVisible();
   await expect(step(page, "Warm-up")).toHaveAttribute("aria-current", "step");
-  await expect(step(page, "Challenge")).toBeDisabled();
+  await expect(steps(page).getByText("Challenge")).toBeVisible();
+  await expect(step(page, "Challenge")).toHaveCount(0);
 
   await continueTo(page, "reading and video");
   await expect(heading(page)).toHaveText("Reading and video");
@@ -55,12 +56,28 @@ test("finished steps can be revisited, and finishing the last one completes the 
   await step(page, "Warm-up").click();
   await expect(page.getByRole("region", { name: "Simulator" })).toBeVisible();
 
+  // Looking back doesn't change where the course continues.
+  await page.getByRole("link", { name: "Course map" }).click();
+  await chapter(page).click();
+  await expect(heading(page)).toHaveText("Reading and video");
+  await step(page, "Warm-up").click();
+
   await continueTo(page, "reading and video");
   await continueTo(page, "challenge");
   await continueTo(page, "defence");
   await page.getByRole("button", { name: "Finish the chapter" }).click();
   await expect(heading(page)).toHaveText("Course map");
   await expect(chapter(page)).toContainText("4 of 4 steps finished");
+});
+
+test("progress made in one tab reaches another", async ({ page, context }) => {
+  await page.goto("/");
+  const other = await context.newPage();
+  await other.goto("/");
+  await chapter(other).click();
+  await continueTo(other, "reading and video");
+
+  await expect(chapter(page)).toContainText("1 of 4 steps finished");
 });
 
 test("a step that isn't open yet can't be reached by its address", async ({ page }) => {
@@ -70,13 +87,18 @@ test("a step that isn't open yet can't be reached by its address", async ({ page
 
 for (const [problem, saved] of [
   ["isn't valid", "{"],
-  ["has an unknown version", '{"version":99,"chapters":{}}'],
-  ["has the wrong shape", '{"version":1,"chapters":{"scaling-and-load-balancing":{}}}'],
+  ["has an unknown version", '{"version":99,"finished":{}}'],
+  ["has the wrong shape", '{"version":1,"finished":{"scaling-and-load-balancing":1}}'],
 ]) {
-  test(`saved progress that ${problem} doesn't stop the app opening`, async ({ page }) => {
-    await page.addInitScript((value) => localStorage.setItem("progress", value!), saved);
+  test(`saved progress that ${problem} is set aside, not lost`, async ({ page }) => {
     await page.goto("/");
+    await page.evaluate((value) => localStorage.setItem("progress", value!), saved);
+    await page.reload();
     await expect(chapter(page)).toContainText("0 of 4 steps finished");
+
+    await chapter(page).click();
+    await continueTo(page, "reading and video");
+    expect(await page.evaluate(() => localStorage.getItem("progress-unreadable"))).toBe(saved);
   });
 }
 

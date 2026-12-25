@@ -14,7 +14,7 @@ export const scalingAndLoadBalancing: Chapter = {
         scenario: warmUp,
       },
     },
-    { id: "lesson", name: "Reading and video" },
+    { id: "reading", name: "Reading and video" },
     { id: "challenge", name: "Challenge" },
     { id: "defence", name: "Defence" },
   ],

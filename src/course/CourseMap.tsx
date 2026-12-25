@@ -1,7 +1,7 @@
 import { ComponentToy } from "../artwork/ComponentToy";
 import { TOY_SIZE } from "../artwork/measures";
-import type { Chapter, ComingSoon } from "./chapter";
-import { placeIn, progressIn, type ChapterProgress, type Progress } from "./progress";
+import { placeIn, type Chapter, type ComingSoon } from "./chapter";
+import { finishedIn, type Progress } from "./progress";
 import { StepMarker } from "./StepMarker";
 import { addressOf } from "./useAddress";
 
@@ -16,10 +16,10 @@ export function CourseMap({ chapters, comingSoon, progress }: CourseMapProps) {
   return (
     <main className="screen">
       <h1 tabIndex={-1}>Course map</h1>
-      <ol className="course-map">
+      <ol className="course-map play-mat">
         {chapters.map((chapter) => (
           <li key={chapter.id}>
-            <ChapterToy chapter={chapter} progress={progressIn(progress, chapter.id)} />
+            <ChapterToy chapter={chapter} finishedIds={finishedIn(progress, chapter.id)} />
           </li>
         ))}
         {comingSoon.map(({ title }) => (
@@ -35,11 +35,11 @@ export function CourseMap({ chapters, comingSoon, progress }: CourseMapProps) {
   );
 }
 
-function ChapterToy({ chapter, progress }: { chapter: Chapter; progress: ChapterProgress }) {
+function ChapterToy({ chapter, finishedIds }: { chapter: Chapter; finishedIds: string[] }) {
   const { steps } = chapter;
-  const place = placeIn(chapter, progress);
-  const finished = steps.filter((step) => progress.finished.includes(step.id));
-  let action = progress.lastOpened ? "Continue with" : "Start with";
+  const place = placeIn(chapter, finishedIds);
+  const finished = steps.filter((step) => finishedIds.includes(step.id));
+  let action = finished.length > 0 ? "Continue with" : "Start with";
   if (finished.length === steps.length) action = "Go back to";
 
   return (
