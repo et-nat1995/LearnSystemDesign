@@ -1,28 +1,36 @@
-import { ComponentToy, stateLabels } from "../artwork/ComponentToy";
-import { FALL_SECONDS, LINE_GAP, MAT_CELL, TOY_SIZE, TRAVEL_SECONDS } from "../artwork/measures";
+import { useState, type Ref } from "react";
+import { FALL_SECONDS, LINE_GAP, MAT_CELL, TOY_AREA, TOY_SIZE, TRAVEL_SECONDS } from "../artwork/measures";
 import { ConnectionLine, DroppedRequest, RequestBead } from "../artwork/Requests";
 import { SNAPSHOTS_PER_SECOND, type Design, type Snapshot } from "../engine/simulate";
 import { beadAges } from "./beads";
-import type { Scenario } from "./scenario";
+import { MAT_COLUMNS, MAT_ROWS, type Layout, type Position } from "./layout";
+import { MatToy, type ToyActions } from "./MatToy";
 
-const WIDTH = 36 * MAT_CELL;
-const HEIGHT = 12 * MAT_CELL;
+const WIDTH = MAT_COLUMNS * MAT_CELL;
+const HEIGHT = MAT_ROWS * MAT_CELL;
 const FALL_DISTANCE = 4 * MAT_CELL;
 
-interface MatProps {
-  scenario: Scenario;
+interface MatProps extends ToyActions {
+  ref: Ref<HTMLDivElement>;
+  layout: Layout;
+  selectedId: string | undefined;
   snapshots: Snapshot[];
   /** Index of the moment to show, or undefined before a run. */
   current: number | undefined;
   elapsed: number;
+  onMove: (id: string, position: Position) => void;
 }
 
-/** Draws a design and the traffic on it at one moment of a run. */
-export function Mat({ scenario, snapshots, current, elapsed }: MatProps) {
-  const { components, connections } = scenario.design;
+/** Draws a design and the traffic on it at one moment of a run, and lets it be rearranged. */
+export function Mat({ ref, layout, selectedId, snapshots, current, elapsed, onMove, ...toyActions }: MatProps) {
+  const { components, connections } = layout.design;
+  const [drag, setDrag] = useState<{ id: string; position: Position }>();
+  // An undo can remove a Component while it is held.
+  if (drag && !layout.positions[drag.id]) setDrag(undefined);
+  const positionOf = (id: string) => (drag?.id === id ? drag.position : layout.positions[id]!);
   const now = current === undefined ? undefined : snapshots[current];
   const corner = (id: string) => {
-    const { column, row } = scenario.positions[id]!;
+    const { column, row } = positionOf(id);
     return { x: column * MAT_CELL, y: row * MAT_CELL };
   };
   const lines = connections.map(({ from, to }, i) => {
@@ -39,15 +47,16 @@ export function Mat({ scenario, snapshots, current, elapsed }: MatProps) {
   // The engine moves traffic instantly. Beads take time to travel, so what
   // happens at a Component is drawn once the beads that caused it get there.
   const ages = (id: string, count: (snapshot: Snapshot) => number, lifetime: number) =>
-    now ? beadAges(snapshots, count, elapsed - connectionsBefore(scenario.design, id) * TRAVEL_SECONDS, lifetime) : [];
-
-  const description = components
-    .map(({ id, kind, name }) => (now && kind !== "client" ? `${name}: ${stateLabels[now.components[id]!.state]}` : name))
-    .join(". ");
+    now ? beadAges(snapshots, count, elapsed - connectionsBefore(layout.design, id) * TRAVEL_SECONDS, lifetime) : [];
 
   return (
-    <div className="mat">
-      <svg width={WIDTH} height={HEIGHT} role="img" aria-label={description}>
+    <div className="mat" ref={ref} tabIndex={-1}>
+      <svg width={WIDTH} height={HEIGHT} role="group" aria-label="Design">
+        {components.some((c) => c.id === selectedId) && (
+          <g transform={`translate(${corner(selectedId!).x} ${corner(selectedId!).y})`}>
+            <rect className="mat-selection" {...TOY_AREA} />
+          </g>
+        )}
         {lines.map((line) => (
           <ConnectionLine key={line.key} from={line.from} to={line.to} />
         ))}
@@ -79,15 +88,23 @@ export function Mat({ scenario, snapshots, current, elapsed }: MatProps) {
           </g>
         )}
         {components.map((component) => {
-          const measured = component.kind === "client" ? undefined : now?.components[component.id];
+          const { id, kind } = component;
           return (
-            <ComponentToy
-              key={component.id}
-              kind={component.kind}
-              name={component.name}
-              state={measured?.state}
-              load={measured?.load}
-              {...corner(component.id)}
+            <MatToy
+              key={id}
+              component={component}
+              position={positionOf(id)}
+              measured={kind === "client" ? undefined : now?.components[id]}
+              sendsTo={components.filter((c) => connections.some((x) => x.from === id && x.to === c.id)).map((c) => c.name)}
+              selected={id === selectedId}
+              lifted={id === drag?.id}
+              onDrag={(position) => setDrag({ id, position })}
+              onDrop={(position) => {
+                onMove(id, position);
+                setDrag(undefined);
+              }}
+              onDragCancel={() => setDrag(undefined)}
+              {...toyActions}
             />
           );
         })}

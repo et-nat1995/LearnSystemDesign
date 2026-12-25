@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name });
-const mat = (page: Page) => page.getByRole("img", { name: /clients/i });
+const mat = (page: Page) => page.getByRole("group", { name: "Design" });
+const toy = (page: Page, name: RegExp) => mat(page).getByRole("button", { name });
 const readout = (page: Page, name: string) => page.getByRole("group", { name });
 
 test.beforeEach(async ({ page }) => {
@@ -14,13 +15,13 @@ test("the server fails once traffic passes its capacity", async ({ page }) => {
 
   await button(page, "Run traffic").click();
   await page.clock.runFor(1_000);
-  await expect(mat(page)).toHaveAccessibleName(/Server: Calm/);
+  await expect(toy(page, /Server: Calm/)).toBeVisible();
   await expect(readout(page, "Errors")).toContainText("0%");
   await expect(page.getByTestId("bead").first()).toBeVisible();
 
   await page.clock.runFor(9_000);
-  await expect(mat(page)).toHaveAccessibleName(/Server: Dropping requests/);
-  await expect(mat(page)).toHaveAccessibleName(/Database: Calm/);
+  await expect(toy(page, /Server: Dropping requests/)).toBeVisible();
+  await expect(toy(page, /Database: Calm/)).toBeVisible();
   await expect(mat(page).getByText("Dropping requests")).toBeVisible();
   await expect(readout(page, "Response time")).toContainText("2,050 ms");
   await expect(readout(page, "Errors")).toContainText("38%");
