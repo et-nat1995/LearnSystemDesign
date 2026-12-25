@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { boxOf, button, connect, drag, message, panBy, toy } from "./simulator";
+import { boxOf, button, choose, connect, details, drag, message, panBy, toy } from "./simulator";
 
-const inspector = (page: Page) => page.getByRole("region", { name: "Details" });
 const cost = (page: Page) => page.getByRole("group", { name: "Total cost" });
 
 test.beforeEach(async ({ page }) => {
@@ -62,11 +61,17 @@ test("a design can be built and run with only the keyboard", async ({ page }) =>
   await connectWithKeys("Load balancer", "Server 2");
   await connectWithKeys("Server 2", "Database");
 
-  const before = await toy(page, "Server 2").boundingBox();
+  // Measured from another component, because focus can slide the whole mat.
+  const offset = () =>
+    page.evaluate(() => {
+      const left = (id: string) => document.querySelector(`#${id} > g`)!.getBoundingClientRect().x;
+      return left("toy-server-2") - left("toy-server");
+    });
+  const before = await offset();
   await press("Shift+Tab");
   await tabTo(toy(page, "Server 2"));
   await press("ArrowLeft");
-  expect((await toy(page, "Server 2").boundingBox())!.x).toBeLessThan(before!.x);
+  await expect.poll(offset).toBeLessThan(before);
 
   await tabTo(button(page, "Run traffic"));
   await press("Enter");
@@ -78,7 +83,7 @@ test("a connection that isn't allowed is refused with a reason", async ({ page }
   await connect(page, "Clients", "Database");
 
   await expect(message(page)).toContainText("Put a server between them");
-  await expect(inspector(page).getByRole("listitem")).toHaveCount(1);
+  await expect(details(page).getByRole("listitem")).toHaveCount(1);
 });
 
 test("changing the design ends the run, and moving a component doesn't", async ({ page }) => {
@@ -104,15 +109,15 @@ test("a component dropped on another goes back", async ({ page }) => {
   expect((await toy(page, "Server").boundingBox())!.x).toBeCloseTo(server.x, 0);
 });
 
-test("the inspector shows a component's figures and its load during a run", async ({ page }) => {
+test("the details show a component's figures and its load during a run", async ({ page }) => {
   await toy(page, "Server").click();
-  await expect(inspector(page)).toContainText("500 per second");
-  await expect(inspector(page)).toContainText("40 ms");
-  await expect(inspector(page)).toContainText("$50");
+  await expect(details(page)).toContainText("500 per second");
+  await expect(details(page)).toContainText("40 ms");
+  await expect(details(page)).toContainText("$50");
 
   await button(page, "Run traffic").click();
   await page.clock.runFor(10_000);
-  await expect(inspector(page)).toContainText("160% of capacity");
+  await expect(details(page)).toContainText("160% of capacity");
 });
 
 test("changes can be undone one at a time", async ({ page }) => {
@@ -180,7 +185,7 @@ test("components stay put while one is being connected", async ({ page }) => {
 
   expect((await toy(page, "Clients").boundingBox())!.y).toBeCloseTo(before.y, 0);
   await expect(message(page)).toContainText("Choose a component for the clients");
-  await toy(page, "Database").click();
+  await choose(page, "Database");
   await expect(message(page)).toContainText("Put a server between them");
 });
 
@@ -197,5 +202,5 @@ test("components can use the whole mat on a large screen, and stay reachable on 
   await page.setViewportSize({ width: 1280, height: 800 });
   await panBy(page, -120, -200);
   await database.click();
-  await expect(inspector(page)).toContainText("Database");
+  await expect(details(page)).toContainText("Database");
 });

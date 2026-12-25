@@ -19,6 +19,8 @@ import "./simulator.css";
 
 interface SimulatorProps {
   scenario: Scenario;
+  /** Sets the scene, under the title. */
+  note: string;
   /** What to judge finished runs against. Leave out to run without a goal. */
   challenge?: {
     rules: Challenge;
@@ -29,11 +31,13 @@ interface SimulatorProps {
   };
 }
 
-export function Simulator({ scenario, challenge }: SimulatorProps) {
+/** The mat and the panels around it. Has to be inside a `screen-play`, which places them. */
+export function Simulator({ scenario, note, challenge }: SimulatorProps) {
   const { traffic } = scenario;
   const matRef = useRef<HTMLDivElement>(null);
+  const clearRef = useRef<HTMLDivElement>(null);
   const playback = usePlayback(traffic.seconds);
-  const editor = useDesignEditor(scenario, playback, matRef);
+  const editor = useDesignEditor(scenario, playback, matRef, clearRef);
   const { elapsed, status, play, pause, reset } = playback;
   const { layout, selected, notice } = editor;
   const { design } = layout;
@@ -63,37 +67,46 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
 
   return (
     <section className="simulator" aria-label="Simulator">
-      {challenge && (
-        <ChallengeBrief
-          rules={challenge.rules}
-          bestStars={challenge.bestStars}
-          traffic={traffic}
-          result={result}
-        />
-      )}
-      <div className="readouts">
+      <section className="panel goal" aria-label="Goal">
+        <h1 tabIndex={-1}>{scenario.title}</h1>
+        <p>{note}</p>
+        <p className="wider-screen">The simulator needs a wider screen. Open it on a laptop to run this design.</p>
+        {challenge && (
+          <>
+            <ChallengeBrief
+              rules={challenge.rules}
+              bestStars={challenge.bestStars}
+              traffic={traffic}
+              result={result}
+            />
+            <Hints hints={challenge.hints} />
+          </>
+        )}
+      </section>
+      <div className="panel readouts">
         <Readout label="Traffic" value={now && `${whole(now.requestsPerSecond)} per second`} />
         <Readout label="Response time" value={now && `${whole(now.responseTimeMs)} ms`} />
         <Readout label="Errors" value={now && `${whole(now.errorRate * 100)}%`} />
         <Readout label="Total cost" value={dollars(totalCost(design))} />
+        <p className="mat-key moving-requests">Each bead stands for {REQUESTS_PER_BEAD} requests.</p>
       </div>
-      <div className="workbench">
-        <Tray parts={scenario.parts} canUndo={editor.canUndo} onAdd={editor.addPart} onUndo={editor.undoLast} />
-        <Mat
-          ref={matRef}
-          view={editor.view}
-          layout={layout}
-          selectedId={selected?.id}
-          snapshots={snapshots}
-          current={current}
-          elapsed={elapsed}
-          onChoose={editor.choose}
-          onMove={editor.moveTo}
-          onDismiss={editor.dismiss}
-          onStep={editor.step}
-          onStartConnect={editor.startConnecting}
-          onRemove={editor.removeComponent}
-        />
+      <div className="clear-area" ref={clearRef} />
+      <Mat
+        ref={matRef}
+        view={editor.view}
+        layout={layout}
+        selectedId={selected?.id}
+        snapshots={snapshots}
+        current={current}
+        elapsed={elapsed}
+        onChoose={editor.choose}
+        onMove={editor.moveTo}
+        onDismiss={editor.dismiss}
+        onStep={editor.step}
+        onStartConnect={editor.startConnecting}
+        onRemove={editor.removeComponent}
+      />
+      {selected && (
         <Inspector
           design={design}
           component={selected}
@@ -104,41 +117,42 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
           onDisconnect={editor.removeConnection}
           onRemove={editor.removeComponent}
         />
-      </div>
-      <p className="mat-key moving-requests">Each bead stands for {REQUESTS_PER_BEAD} requests.</p>
-      <p className="run-message" role="status">
-        {stars > 0 && !notice && <Stars earned={stars} landing />}
-        {message}
-      </p>
-      <div className="run-controls">
-        {status === "running" ? (
-          <button className="button button-main" onClick={pause}>
-            Pause
-          </button>
-        ) : (
+      )}
+      <div className="panel controls">
+        <p className="run-message" role="status">
+          {stars > 0 && !notice && <Stars earned={stars} landing />}
+          {message}
+        </p>
+        <Tray parts={scenario.parts} canUndo={editor.canUndo} onAdd={editor.addPart} onUndo={editor.undoLast} />
+        <div className="run-controls">
+          {status === "running" ? (
+            <button className="button button-main" onClick={pause}>
+              Pause
+            </button>
+          ) : (
+            <button
+              className="button button-main"
+              aria-disabled={problem !== undefined}
+              onClick={() => {
+                if (problem) return;
+                editor.cancelConnecting();
+                play();
+              }}
+            >
+              {{ ready: "Run traffic", paused: "Resume", finished: "Run again" }[status]}
+            </button>
+          )}
           <button
-            className="button button-main"
-            aria-disabled={problem !== undefined}
+            className="button"
             onClick={() => {
-              if (problem) return;
               editor.cancelConnecting();
-              play();
+              reset();
             }}
           >
-            {{ ready: "Run traffic", paused: "Resume", finished: "Run again" }[status]}
+            Reset
           </button>
-        )}
-        <button
-          className="button"
-          onClick={() => {
-            editor.cancelConnecting();
-            reset();
-          }}
-        >
-          Reset
-        </button>
+        </div>
       </div>
-      {challenge && <Hints hints={challenge.hints} />}
     </section>
   );
 }

@@ -4,7 +4,7 @@ import { dollars, whole } from "./format";
 
 interface InspectorProps {
   design: Design;
-  component: Component | undefined;
+  component: Component;
   now: Snapshot | undefined;
   connecting: boolean;
   onConnect: (id: string) => void;
@@ -24,18 +24,11 @@ export function Inspector({
   onDisconnect,
   onRemove,
 }: InspectorProps) {
-  if (!component) {
-    return (
-      <section className="inspector" aria-label="Details">
-        <p className="inspector-hint">Choose a component on the mat to see its details or connect it.</p>
-      </section>
-    );
-  }
   const nameOf = (id: string) => design.components.find((c) => c.id === id)!.name;
   const connections = design.connections.filter((c) => c.from === component.id || c.to === component.id);
 
   return (
-    <section className="inspector" aria-label="Details">
+    <section className="panel inspector" aria-label="Details">
       <h2>{component.name}</h2>
       <Figures component={component} now={now} />
       <div className="inspector-actions">
