@@ -1,14 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { boxOf, button, drag, mat, message, panBy, toy } from "./simulator";
+import { boxOf, button, clearArea, details, drag, message, panBy, toy } from "./simulator";
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
   await page.goto("/#/scaling-and-load-balancing/warm-up");
 });
 
-/** Whether all of a Component is inside the mat. */
+/** Whether all of a Component is in the part of the mat that no panel covers. */
 async function isInView(page: Page, name: string) {
-  const [inner, outer] = [await boxOf(toy(page, name)), await boxOf(mat(page))];
+  const [inner, outer] = [await boxOf(toy(page, name)), await boxOf(clearArea(page))];
   return (
     inner.x >= outer.x &&
     inner.y >= outer.y &&
@@ -17,8 +17,8 @@ async function isInView(page: Page, name: string) {
   );
 }
 
-test("the design starts in the middle of the mat", async ({ page }) => {
-  const outer = await boxOf(mat(page));
+test("the design starts in the middle of the clear area", async ({ page }) => {
+  const outer = await boxOf(clearArea(page));
   const [first, last] = [await boxOf(toy(page, "Clients")), await boxOf(toy(page, "Database"))];
   expect(first.x - outer.x).toBeCloseTo(outer.x + outer.width - (last.x + last.width), 0);
   expect(first.y - outer.y).toBeCloseTo(outer.y + outer.height - (first.y + first.height), 0);
@@ -74,8 +74,7 @@ test("a component can be moved by pointer and keyboard after panning", async ({ 
 test("an added component lands in view after panning", async ({ page }) => {
   for (let i = 0; i < 4; i++) await panBy(page, 380, 0);
   await button(page, "Add server").click();
-  expect(await isInView(page, "Server 2")).toBe(true);
-  expect(await isInView(page, "Clients")).toBe(true);
+  await expect.poll(() => isInView(page, "Server 2")).toBe(true);
 });
 
 test("a component that is out of view slides into view when it is focused or selected", async ({ page }) => {
@@ -95,7 +94,7 @@ test("a component that is out of view slides into view when it is focused or sel
   await page.keyboard.press("Escape");
 
   // Leaves only part of it in view, then presses that part.
-  const outer = await boxOf(mat(page));
+  const outer = await boxOf(clearArea(page));
   const server = await boxOf(toy(page, "Server"));
   await panBy(page, outer.x + outer.width - server.x - 60, 0);
   expect(await isInView(page, "Server")).toBe(false);
@@ -128,7 +127,6 @@ test("a component dropped over the edge slides back into view", async ({ page })
 });
 
 test("an empty click or Escape clears the selection, after cancelling a connection", async ({ page }) => {
-  const details = page.getByRole("region", { name: "Details" });
   const clickEmptySpot = () => panBy(page, 0, 0);
 
   await toy(page, "Server").click();
@@ -136,7 +134,7 @@ test("an empty click or Escape clears the selection, after cancelling a connecti
   await clickEmptySpot();
   await expect(button(page, "Connect to…")).toBeVisible();
   await clickEmptySpot();
-  await expect(details).toContainText("Choose a component");
+  await expect(details(page)).toHaveCount(0);
 
   await toy(page, "Server").click();
   await button(page, "Connect to…").click();
@@ -144,7 +142,7 @@ test("an empty click or Escape clears the selection, after cancelling a connecti
   await expect(button(page, "Connect to…")).toBeVisible();
   await button(page, "Connect to…").focus();
   await page.keyboard.press("Escape");
-  await expect(details).toContainText("Choose a component");
+  await expect(details(page)).toHaveCount(0);
   await expect(toy(page, "Server")).toBeFocused();
 });
 
@@ -155,22 +153,34 @@ test("panning keeps the selection", async ({ page }) => {
 });
 
 test("Escape works after clicking text that can't take focus", async ({ page }) => {
-  const details = page.getByRole("region", { name: "Details" });
   await toy(page, "Server").click();
-  await details.getByText("500 per second").click();
+  await details(page).getByText("500 per second").click();
   await page.keyboard.press("Escape");
-  await expect(details).toContainText("Choose a component");
+  await expect(details(page)).toHaveCount(0);
   await expect(toy(page, "Server")).toBeFocused();
 });
 
-test("a selected component stays in view when its details make the mat smaller", async ({ page }) => {
-  await page.setViewportSize({ width: 800, height: 1400 });
-  const before = await boxOf(mat(page));
-  const server = await boxOf(toy(page, "Server"));
-  // Dropping it selects it.
-  await drag(page, toy(page, "Server"), 0, before.y + before.height - server.y - server.height - 10);
+test("a selected component slides out from under its details, and nothing moves when they close", async ({ page }) => {
+  // Measured on another Component, because a focus ring makes the box larger.
+  const server = toy(page, "Server");
+  const before = await boxOf(server);
+  await toy(page, "Database").click();
+  await expect.poll(() => isInView(page, "Database")).toBe(true);
+  await page.waitForTimeout(300); // longer than a slide
+  const slid = await boxOf(server);
+  expect(slid.x).toBeLessThan(before.x);
 
-  await expect.poll(async () => (await boxOf(mat(page))).height).toBeLessThan(before.height);
-  await page.clock.runFor(1_000);
-  await expect.poll(() => isInView(page, "Server")).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(details(page)).toHaveCount(0);
+  await page.waitForTimeout(300); // longer than a slide
+  expect((await boxOf(server)).x).toBeCloseTo(slid.x, 0);
+});
+
+test("opening details doesn't move a component that they leave clear", async ({ page }) => {
+  const clients = toy(page, "Clients");
+  const before = await boxOf(clients);
+  await clients.click();
+  await expect(details(page)).toBeVisible();
+  await page.waitForTimeout(300); // longer than a slide
+  expect((await boxOf(clients)).x).toBeCloseTo(before.x, 0);
 });

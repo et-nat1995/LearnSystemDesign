@@ -1,21 +1,59 @@
-.simulator {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+/*
+ * The mat fills the window and the panels float over it. They share one grid,
+ * and whatever it has left in the middle is the clear area.
+ */
+.simulator { display: contents; }
+.goal { display: flex; flex-direction: column; gap: var(--space-4); }
+.wider-screen { display: none; }
+
+@media (max-width: 1023px) {
+  .wider-screen { display: block; }
+  .simulator > :not(.goal), .goal > :is(.brief, .hints) { display: none; }
 }
 
-.brief {
-  display: grid;
-  gap: var(--space-4) var(--space-6);
-  padding: var(--space-5);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-}
 @media (min-width: 1024px) {
-  .brief { grid-template-columns: 1fr 1.5fr auto 1.5fr; }
+  .screen.screen-play {
+    --details-width: 0px;
+    position: relative;
+    display: grid;
+    grid-template:
+      "way way numbers numbers" auto
+      "goal clear clear details" minmax(0, 1fr)
+      "controls controls controls controls" auto
+      / var(--panel-width) minmax(0, 1fr) auto var(--details-width);
+    gap: var(--space-3);
+    height: 100dvh;
+    padding: var(--space-3);
+    overflow: clip; /* unlike hidden, focus can't scroll it */
+  }
+  .screen-play:has(.inspector) { --details-width: var(--panel-width); }
+
+  .panel {
+    z-index: var(--layer-panel);
+    align-self: start;
+    max-height: 100%;
+    padding: var(--space-4);
+    overflow-y: auto;
+    border: var(--stroke-line) solid var(--color-line-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-panel);
+  }
+  .way-around { grid-area: way; justify-self: start; }
+  .readouts { grid-area: numbers; }
+  .goal { grid-area: goal; }
+  .inspector { grid-area: details; }
+  .controls { grid-area: controls; justify-self: center; }
+  /* The rows at the top and bottom leave the middle some room, however short the window */
+  .way-around, .readouts { max-height: 30dvh; padding-block: var(--space-3); }
+  .controls { max-height: 35dvh; padding-block: var(--space-3); }
+
+  .clear-area { grid-area: clear; pointer-events: none; }
+  /* Without details, the clear area takes in their empty column and its gap */
+  .screen-play:not(:has(.inspector)) .clear-area { grid-column-end: -1; }
 }
-.brief ul, .brief ol { margin: 0; padding: 0; list-style: none; }
+
+.brief { display: flex; flex-direction: column; gap: var(--space-4); }
+.brief ul, .brief ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .brief-label, .hints-note { font-size: var(--text-sm); color: var(--color-ink-soft); }
 .brief-budget { font: var(--weight-display) var(--text-xl)/var(--leading-tight) var(--font-display); }
 .brief-stars li { display: flex; align-items: center; gap: var(--space-2); }
@@ -25,59 +63,34 @@
 .verdict-met { color: var(--state-calm-text); }
 .verdict-missed { color: var(--state-overloaded-text); }
 
-.readouts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-7);
-  min-height: var(--readout-height);
-}
+.readouts { display: grid; grid-template-columns: auto auto; gap: var(--space-1) var(--space-5); }
 .readout {
   display: flex;
   flex-direction: column;
-  min-width: 8em; /* keeps neighbours still while numbers grow */
+  min-width: 9em; /* keeps neighbours still while numbers grow */
 }
-.readout-label { font-size: var(--text-sm); color: var(--color-ink-soft); }
+.readout-label, .mat-key { font-size: var(--text-sm); color: var(--color-ink-soft); }
 .readout-value {
-  font: var(--weight-display) var(--text-xl)/var(--leading-tight) var(--font-display);
+  font: var(--weight-display) var(--text-lg)/var(--leading-tight) var(--font-display);
   font-variant-numeric: tabular-nums;
 }
+.mat-key { grid-column: 1 / -1; }
 
-.workbench {
-  flex: 1;
-  display: grid;
-  gap: var(--space-4);
-  grid-template: "tray" auto "mat" 1fr "inspector" auto / minmax(0, 1fr);
-}
-@media (min-width: 1024px) {
-  .workbench { grid-template: "tray tray" auto "mat inspector" 1fr / minmax(0, 1fr) var(--inspector-width); }
-}
-@media (min-width: 1536px) {
-  .workbench { grid-template: "tray mat inspector" 1fr / var(--rail-width) minmax(0, 1fr) var(--inspector-width); }
-}
-
-.tray { grid-area: tray; display: flex; flex-wrap: wrap; align-content: start; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--color-surface); }
-.tray-part { display: flex; align-items: center; gap: var(--space-3); padding-inline: var(--space-3) var(--space-4); text-align: left; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.tray, .run-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); padding-bottom: var(--edge-rest); }
+.tray-part { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-3); text-align: left; }
 .tray-part svg { width: var(--toy-size-small); height: var(--toy-size-small); flex: none; }
-.tray-note { margin-left: auto; font-family: var(--font-ui); font-weight: var(--weight-regular); color: var(--color-ink-soft); }
-.tray-undo { display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin-left: auto; }
-@media (min-width: 1536px) {
-  .tray { flex-direction: column; flex-wrap: nowrap; }
-  .tray-undo { margin-left: 0; }
-}
+.tray-note { font-family: var(--font-ui); font-weight: var(--weight-regular); color: var(--color-ink-soft); }
+.tray-undo { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: var(--space-3); }
+/* As wide as the controls under it, so a long message wraps instead of widening the panel */
+.run-message { width: 0; min-width: 100%; min-height: calc(2em * var(--leading-ui)); text-align: center; }
+.run-message .stars { margin-right: var(--space-2); vertical-align: middle; }
 
-.inspector {
-  grid-area: inspector;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-}
-@media (min-width: 1024px) {
-  /* As tall as the mat, never taller, so choosing a Component moves nothing */
-  .inspector { height: 0; min-height: 100%; overflow-y: auto; }
-}
+.hints { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); }
+.hints ol { margin: 0; padding-left: var(--space-5); }
+.hints li + li { margin-top: var(--space-2); }
+
+.inspector { display: flex; flex-direction: column; gap: var(--space-3); }
 .inspector-hint { font-size: var(--text-sm); color: var(--color-ink-soft); }
 .inspector dl > div { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1); }
 .inspector dt { color: var(--color-ink-soft); }
@@ -87,14 +100,14 @@
 .inspector-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-bottom: var(--edge-rest); }
 
 .mat {
-  grid-area: mat;
-  position: relative;
-  min-height: calc(17 * var(--mat-cell)); /* two rows of Components */
-  overflow: clip; /* unlike hidden, focus can't scroll it */
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-mat);
+  border-radius: 0;
+  overflow: clip;
   cursor: grab;
   touch-action: none;
 }
-.clear-area { grid-area: mat; pointer-events: none; }
 .mat:active { cursor: grabbing; }
 .mat-sliding { transition: background-position var(--motion-move) var(--ease-out); }
 .mat-sliding .mat-design { transition: transform var(--motion-move) var(--ease-out); }
@@ -106,14 +119,6 @@
 .mat-toy-ring, .mat-selection { rx: var(--radius-toy); }
 .mat-toy-ring { fill: transparent; }
 .mat-toy:focus-visible .mat-toy-ring { stroke: var(--color-ink); stroke-width: var(--stroke-toy); }
-
-.run-message { min-height: calc(2em * var(--leading-ui)); text-align: center; }
-.run-message .stars { margin-right: var(--space-2); vertical-align: middle; }
-.run-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
-.hints { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
-.hints ol { max-width: var(--measure); margin: 0; padding-left: var(--space-5); }
-.hints li + li { margin-top: var(--space-2); }
-.mat-key { font-size: var(--text-sm); color: var(--color-ink-soft); }
 
 .request-counts { display: none; }
 .request-counts text {
