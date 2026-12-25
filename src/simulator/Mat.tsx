@@ -22,11 +22,13 @@ interface MatProps extends ToyActions {
   current: number | undefined;
   elapsed: number;
   onMove: (id: string, position: Position) => void;
+  /** Called for a click on an empty spot. */
+  onDismiss: () => void;
 }
 
 /** Draws a design and the traffic on it at one moment of a run, and lets it be rearranged. */
 export function Mat(props: MatProps) {
-  const { ref, view, layout, selectedId, snapshots, current, elapsed, onMove, ...toyActions } = props;
+  const { ref, view, layout, selectedId, snapshots, current, elapsed, onMove, onDismiss, ...toyActions } = props;
   const { components, connections } = layout.design;
   const [drag, setDrag] = useState<{ id: string; position: Position }>();
   // An undo can remove a Component while it is held.
@@ -50,7 +52,8 @@ export function Mat(props: MatProps) {
     if (press.moved) view.panTo({ x: press.pan.x + x, y: press.pan.y + y });
   }
 
-  function endPress() {
+  function handlePointerUp() {
+    if (pressed.current && !pressed.current.moved) onDismiss();
     pressed.current = undefined;
   }
 
@@ -78,14 +81,14 @@ export function Mat(props: MatProps) {
 
   return (
     <div
-      className="mat play-mat"
+      className={`mat play-mat ${view.sliding ? "mat-sliding" : ""}`}
       ref={ref}
       tabIndex={-1}
       style={{ backgroundPosition: `${pan.x}px ${pan.y}px` }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={endPress}
-      onPointerCancel={endPress}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => (pressed.current = undefined)}
     >
       <svg role="group" aria-label="Design">
         <g className="mat-design" style={{ transform: `translate(${pan.x}px, ${pan.y}px)` }}>
@@ -132,6 +135,7 @@ export function Mat(props: MatProps) {
                 component={component}
                 position={positionOf(id)}
                 pan={pan}
+                onFocus={() => view.slideTo(layout.positions[id]!)}
                 measured={kind === "client" ? undefined : now?.components[id]}
                 sendsTo={components.filter((c) => connections.some((x) => x.from === id && x.to === c.id)).map((c) => c.name)}
                 selected={id === selectedId}

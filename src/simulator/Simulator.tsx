@@ -89,6 +89,7 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
           elapsed={elapsed}
           onChoose={editor.choose}
           onMove={editor.moveTo}
+          onDismiss={editor.dismiss}
           onStep={editor.step}
           onStartConnect={editor.startConnecting}
           onRemove={editor.removeComponent}

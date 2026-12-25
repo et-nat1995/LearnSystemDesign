@@ -29,6 +29,7 @@ export function useDesignEditor(
     shown.current = layout;
   }, [layout, matRef]);
 
+  const selected = design.components.find((c) => c.id === selectedId);
   const componentOf = (id: string) => design.components.find((c) => c.id === id)!;
   const nameOf = (id: string) => inSentence(componentOf(id).name);
   const notify = (text: string) => setNotice({ text, at: elapsed });
@@ -46,8 +47,10 @@ export function useDesignEditor(
   }
 
   function addPart(part: Part) {
-    const added = add(layout, part, view.freeSpot(bestPlace(layout, part)));
+    const position = view.freeSpot(bestPlace(layout, part));
+    const added = add(layout, part, position);
     edit(added.layout);
+    view.slideTo(position);
     setSelectedId(added.id);
     notify(`Added ${inSentence(added.name)}.`);
   }
@@ -60,6 +63,7 @@ export function useDesignEditor(
 
   function startConnecting(id: string) {
     pause();
+    view.slideTo(positions[id]!);
     setSelectedId(id);
     setConnectingId(id);
     notify(`Choose a component for ${nameOf(id)} to send requests to, or press Escape to cancel.`);
@@ -71,8 +75,15 @@ export function useDesignEditor(
     setNotice(undefined);
   }
 
+  /** Backs out of one thing at a time: first a connection being made, then the selection. */
+  function dismiss() {
+    if (connectingId !== undefined) cancelConnecting();
+    else setSelectedId(undefined);
+  }
+
   /** Selects a Component, or connects to it if a connection has been started. */
   function choose(id: string) {
+    view.slideTo(positions[id]!);
     if (connectingId === undefined) return setSelectedId(id);
     const connection = { from: connectingId, to: id };
     const refusal = connectionProblem(design, connection);
@@ -90,8 +101,10 @@ export function useDesignEditor(
     if (connectingId !== undefined) return;
     setSelectedId(id);
     const { column, row } = positions[id]!;
+    const free = fits(layout, position, id);
+    view.slideTo(free ? position : positions[id]!);
     if (position.column === column && position.row === row) return;
-    if (!fits(layout, position, id)) return notify("Leave some space between components.");
+    if (!free) return notify("Leave some space between components.");
     edit(move(layout, id, position));
   }
 
@@ -108,7 +121,11 @@ export function useDesignEditor(
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === "Escape" && connectingId !== undefined) cancelConnecting();
+    if (event.key === "Escape") {
+      // The details are about to close, and focus may be in them.
+      if (connectingId === undefined && selected) document.getElementById(toyElementId(selected.id))?.focus();
+      dismiss();
+    }
     if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
       event.preventDefault();
       undoLast();
@@ -120,7 +137,7 @@ export function useDesignEditor(
   return {
     layout,
     view,
-    selected: design.components.find((c) => c.id === selectedId),
+    selected,
     connecting: connectingId !== undefined,
     /** What the last change did, or why it was refused. */
     notice: notice && elapsed - notice.at <= lasts ? notice.text : undefined,
@@ -129,6 +146,7 @@ export function useDesignEditor(
     removeComponent,
     startConnecting,
     cancelConnecting,
+    dismiss,
     choose,
     removeConnection,
     moveTo,

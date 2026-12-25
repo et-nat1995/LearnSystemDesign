@@ -95,6 +95,8 @@
   touch-action: none;
 }
 .mat:active { cursor: grabbing; }
+.mat-sliding { transition: background-position var(--motion-move) var(--ease-out); }
+.mat-sliding .mat-design { transition: transform var(--motion-move) var(--ease-out); }
 .mat > svg { position: absolute; width: 100%; height: 100%; user-select: none; }
 
 .mat-selection { fill: var(--color-page); stroke: var(--color-ink); stroke-width: var(--stroke-toy); }

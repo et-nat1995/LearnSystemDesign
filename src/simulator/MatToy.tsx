@@ -22,6 +22,8 @@ interface MatToyProps extends ToyActions {
   sendsTo: string[];
   selected: boolean;
   lifted: boolean;
+  /** Called when it gets focus, unless a press gave it. */
+  onFocus: () => void;
   onDrag: (position: Position) => void;
   onDrop: (position: Position) => void;
   onDragCancel: () => void;
@@ -37,7 +39,7 @@ const steps: Record<string, Position> = {
 /** A Component on the mat that can be chosen, dragged and moved with the keyboard. */
 export function MatToy(props: MatToyProps) {
   const { component, position, pan, measured, sendsTo, selected, lifted } = props;
-  const { onChoose, onStep, onStartConnect, onRemove, onDrag, onDrop, onDragCancel } = props;
+  const { onChoose, onStep, onStartConnect, onRemove, onFocus, onDrag, onDrop, onDragCancel } = props;
   const { id, kind, name } = component;
   /** Where the last press started, from the Component's corner. */
   const pressed = useRef<{ x: number; y: number; from: Position }>(undefined);
@@ -94,6 +96,8 @@ export function MatToy(props: MatToyProps) {
       aria-label={measured ? `${name}: ${stateLabels[measured.state]}` : name}
       aria-description={sendsTo.length > 0 ? `Sends requests to ${sendsTo.join(", ")}` : undefined}
       aria-pressed={selected}
+      // Sliding the mat during a press would pull the Component from under the pointer.
+      onFocus={() => !pressed.current && onFocus()}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

@@ -170,6 +170,8 @@ The mat has no edges, and it pans instead of scrolling:
 - Dragging an empty spot moves the mat and its dots with the pointer. There is no zoom.
 - The design starts in the middle of the clear area, which is the part of the mat that nothing covers.
 - Panning stops while at least one whole Component is still in the clear area.
+- A Component that is selected, focused, moved or added slides into the clear area over `--motion-move`, only as far as it has to. With reduced motion it jumps.
+- Clicking an empty spot or pressing Escape cancels a connection being made. Otherwise it clears the selection.
 
 Components snap to `--mat-cell`. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
 
