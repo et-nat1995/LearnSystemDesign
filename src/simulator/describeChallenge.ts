@@ -1,0 +1,65 @@
+import type { Challenge, Score, StarCount, Target, TargetResult } from "../engine/challenge";
+import type { Design, Snapshot, Traffic } from "../engine/simulate";
+import { describeEnd } from "./describeRun";
+import { dollars, percent, whole } from "./format";
+
+export function describeTarget({ measure, atMost }: Target): string {
+  switch (measure) {
+    case "slowest-response-ms":
+      return `Response time stays at ${whole(atMost)} ms or less`;
+    case "error-rate":
+      return `No more than ${percent(atMost)} of requests are dropped`;
+  }
+}
+
+/** The measured value, rounded up so that a near miss never looks like it met the Target. */
+export function describeMeasured({ target, measured }: TargetResult): string {
+  switch (target.measure) {
+    case "slowest-response-ms":
+      return `${whole(Math.ceil(measured))} ms at the slowest`;
+    case "error-rate":
+      return `${percent(Math.ceil(measured * 1000) / 1000)} dropped`;
+  }
+}
+
+/** Sums up traffic that starts low, reaches one peak and may then settle. */
+export function describeTraffic({ rates }: Traffic): string {
+  const start = rates[0]!;
+  const end = rates.at(-1)!;
+  const peak = rates.reduce((a, b) => (b.requestsPerSecond > a.requestsPerSecond ? b : a));
+  const settles = peak === end ? "" : `, then settles at ${whole(end.requestsPerSecond)} by ${end.second} seconds`;
+  return `Starts at ${whole(start.requestsPerSecond)} requests per second, peaks at ${whole(peak.requestsPerSecond)} after ${peak.second} seconds${settles}.`;
+}
+
+export const describeStars = (count: number) => `${count} ${count === 1 ? "star" : "stars"}`;
+
+/** Sums up a finished run of a Challenge, and what to aim for next. */
+export function describeScore(
+  design: Design,
+  end: Snapshot,
+  { stars, targets, totalCost }: Score,
+  { budget, starCosts }: Challenge,
+  bestStars: StarCount,
+): string {
+  if (stars > 0) {
+    const best = Math.max(stars, bestStars);
+    const nextCost = starCosts[best - 1];
+    return [
+      `Challenge beaten with ${describeStars(stars)}.`,
+      best > stars && `Your best is still ${describeStars(best)}.`,
+      nextCost !== undefined && `For ${describeStars(best + 1)}, meet every target at ${dollars(nextCost)} or less.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  const over = totalCost - budget;
+  if (targets.every((result) => result.met)) {
+    return `This design meets every target, but it is ${dollars(over)} over budget. Try using fewer components.`;
+  }
+  const reason =
+    Math.round(end.failed) > 0
+      ? describeEnd(design, end)
+      : "No requests were dropped, but they waited too long for an answer. Try sharing the traffic between more servers.";
+  return over > 0 ? `${reason} This design is also ${dollars(over)} over budget.` : reason;
+}
