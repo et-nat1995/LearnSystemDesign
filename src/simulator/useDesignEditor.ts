@@ -6,8 +6,10 @@ import { toyElementId } from "./MatToy";
 import { useHistory } from "./useHistory";
 import type { usePlayback } from "./usePlayback";
 import { useView } from "./useView";
+import type { Point } from "./view";
 
 const NOTICE_SECONDS = 3;
+const TOO_CLOSE = "Leave some space between components.";
 
 /** Everything the Learner can do to a design, and what to tell them about it. */
 export function useDesignEditor(
@@ -53,8 +55,20 @@ export function useDesignEditor(
     if (next.design !== design) reset();
   }
 
+  /** Adds a part where there is room for it in view. */
   function addPart(part: Part) {
-    const position = view.freeSpot(placeNear(layout, part));
+    place(part, view.freeSpot(placeNear(layout, part)));
+  }
+
+  /** Adds a part dropped at a point of the window. */
+  function dropPart(part: Part, point: Point) {
+    const position = view.spotUnder(point);
+    if (!position) return;
+    if (!fits(layout, position)) return notify(TOO_CLOSE);
+    place(part, position);
+  }
+
+  function place(part: Part, position: Position) {
     const added = add(layout, part, position);
     edit(added.layout);
     select(added.id, position);
@@ -108,7 +122,7 @@ export function useDesignEditor(
     const free = fits(layout, position, id);
     select(id, free ? position : positions[id]);
     if (position.column === column && position.row === row) return;
-    if (!free) return notify("Leave some space between components.");
+    if (!free) return notify(TOO_CLOSE);
     edit(move(layout, id, position));
   }
 
@@ -153,6 +167,7 @@ export function useDesignEditor(
     notice: notice && elapsed - notice.at <= lasts ? notice.text : undefined,
     canUndo: previous !== undefined,
     addPart,
+    dropPart,
     removeComponent,
     startConnecting,
     cancelConnecting,
