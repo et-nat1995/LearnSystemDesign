@@ -54,6 +54,10 @@ for (const viewport of [
         await toy(page, "Server").click();
         await expect(details(page)).toBeVisible();
         await expectAllReachable(page);
+
+        // The goal the other way round, folded or open.
+        await button(page, "Goal details").click();
+        await expectAllReachable(page);
       });
     }
 
