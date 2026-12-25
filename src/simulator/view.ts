@@ -13,6 +13,9 @@ export interface Area extends Point {
   height: number;
 }
 
+/** How many pixels a press can wobble and still be a click. */
+export const CLICK_WOBBLE = 4;
+
 /** How far the mat is panned: where the corner of its cell 0, 0 is on screen. */
 export type Pan = Point;
 

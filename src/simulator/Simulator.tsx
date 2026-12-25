@@ -132,7 +132,13 @@ export function Simulator({ scenario, note, challenge, next }: SimulatorProps) {
             </button>
           )}
         </div>
-        <Tray parts={scenario.parts} canUndo={editor.canUndo} onAdd={editor.addPart} onUndo={editor.undoLast} />
+        <Tray
+          parts={scenario.parts}
+          canUndo={editor.canUndo}
+          onAdd={editor.addPart}
+          onDrop={editor.dropPart}
+          onUndo={editor.undoLast}
+        />
         <div className="run-controls">
           {status === "running" ? (
             <button className="button button-main" onClick={pause}>

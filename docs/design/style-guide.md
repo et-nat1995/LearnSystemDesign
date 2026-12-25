@@ -179,6 +179,8 @@ The mat has no edges, and it pans instead of scrolling:
 - Panning stops while at least one whole Component is still in the clear area.
 - A Component that is selected, focused, moved or added slides into the clear area over `--motion-move`, only as far as it has to. With reduced motion it jumps.
 - When the window changes size, whatever is in the middle of the clear area stays there. Opening or closing a panel moves nothing, unless it would cover the Component last slid into view.
+- Dragging a part from its button lifts it at full size under the pointer, above every panel. Dropped on the mat, it snaps to the nearest cell and is selected. Dropped on a panel, or let go with Escape, it adds nothing.
+- Clicking a part, or pressing Enter or Space on it, adds it to a free spot in the clear area.
 - Clicking an empty spot or pressing Escape cancels a connection being made. Otherwise it clears the selection.
 
 Components snap to `--mat-cell`. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. On the button that adds it, it is `--toy-size-small`. Stack elements with `--layer-*` only.

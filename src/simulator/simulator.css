@@ -95,6 +95,10 @@
 .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 .tray, .run-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); padding-bottom: var(--edge-rest); }
 .tray-part { display: flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-3); text-align: left; }
+.tray-part { cursor: grab; touch-action: none; }
+.tray-part:active { cursor: grabbing; }
+/* Follows the pointer, and lets it reach what is underneath. It is above every panel because its own, the controls, comes last. */
+.tray-lifted { position: fixed; z-index: var(--layer-lifted); width: var(--toy-size); height: var(--toy-size); overflow: visible; pointer-events: none; }
 .tray-part svg { width: var(--toy-size-small); height: var(--toy-size-small); flex: none; }
 .tray-note { font-family: var(--font-ui); font-weight: var(--weight-regular); color: var(--color-ink-soft); }
 .tray-undo { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: var(--space-3); }

@@ -6,11 +6,9 @@ import { beadAges } from "./beads";
 import type { Layout, Position } from "./layout";
 import { MatToy, type ToyActions } from "./MatToy";
 import type { useView } from "./useView";
-import type { Point } from "./view";
+import { CLICK_WOBBLE, type Point } from "./view";
 
 const FALL_DISTANCE = 4 * MAT_CELL;
-/** How many pixels a press can wobble and still be a click. */
-const CLICK_WOBBLE = 4;
 
 interface MatProps extends ToyActions {
   ref: Ref<HTMLDivElement>;

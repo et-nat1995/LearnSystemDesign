@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { TOY_SIZE } from "../artwork/measures";
 import type { Layout, Position } from "./layout";
-import { centre, freeSpot, limitPan, reveal, type Area, type Pan } from "./view";
+import { cellNear, centre, freeSpot, limitPan, reveal, type Area, type Pan, type Point } from "./view";
 
 interface View {
   /** The size of the whole mat, panels included. */
@@ -85,5 +86,12 @@ export function useView(matRef: RefObject<Element | null>, clearRef: RefObject<E
       }),
     /** A free spot in view, or the nearest one to it. */
     freeSpot: (near: Position) => freeSpot(layout, near, pan, area),
+    /** Where a Component held by its middle would land, or undefined if that point of the window is off the mat or on a panel. */
+    spotUnder: ({ x, y }: Point): Position | undefined => {
+      const mat = matRef.current!;
+      if (!mat.contains(document.elementFromPoint(x, y))) return undefined;
+      const { left, top } = mat.getBoundingClientRect();
+      return cellNear({ x: x - left - TOY_SIZE / 2, y: y - top - TOY_SIZE / 2 }, pan);
+    },
   };
 }
