@@ -108,3 +108,17 @@ test("beating the challenge earns stars, and a worse result later doesn't take t
   await page.getByRole("link", { name: "Course map" }).click();
   await expect(chapter).toContainText("3 of 3 stars");
 });
+
+test("a page that missed a better result doesn't overwrite it", async ({ page }) => {
+  // A page isn't told about changes to storage that it makes itself, so this one is now out of date.
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("progress")!);
+    localStorage.setItem("progress", JSON.stringify({ ...saved, stars: { "scaling-and-load-balancing": 3 } }));
+  });
+  await balance(page, 4);
+  await run(page);
+
+  await expect(message(page)).toContainText("Your best is still 3 stars");
+  await page.getByRole("link", { name: "Course map" }).click();
+  await expect(page.getByRole("link", { name: /Scaling and load balancing/ })).toContainText("3 of 3 stars");
+});

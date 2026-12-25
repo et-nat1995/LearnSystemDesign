@@ -18,10 +18,10 @@ const nothingFinished: Progress = { version: 2, finished: {}, stars: {} };
 
 /** The Learner's progress, saved as it changes and kept in step with other tabs. */
 export function useProgress() {
-  const [progress, setProgress] = useState(load);
+  const [progress, setProgress] = useState(() => loadSaved() ?? nothingFinished);
 
   useEffect(() => {
-    const update = () => setProgress(load());
+    const update = () => setProgress(loadSaved() ?? nothingFinished);
     window.addEventListener("storage", update);
     return () => window.removeEventListener("storage", update);
   }, []);
@@ -31,17 +31,21 @@ export function useProgress() {
     save(next);
   }
 
+  // Changes build on what is saved, because this page can miss an update from another tab.
   return {
     progress,
     finish(chapterId: string, stepId: string) {
-      const before = finishedIn(progress, chapterId);
-      if (before.includes(stepId)) return;
-      change({ ...progress, finished: { ...progress.finished, [chapterId]: [...before, stepId] } });
+      const latest = loadSaved() ?? progress;
+      const before = finishedIn(latest, chapterId);
+      if (before.includes(stepId)) return setProgress(latest);
+      change({ ...latest, finished: { ...latest.finished, [chapterId]: [...before, stepId] } });
     },
     /** Keeps the Stars unless an earlier result was as good or better. */
     earn(chapterId: string, stars: StarCount) {
       if (stars <= bestStarsIn(progress, chapterId)) return;
-      change({ ...progress, stars: { ...progress.stars, [chapterId]: stars } });
+      const latest = loadSaved() ?? progress;
+      if (stars <= bestStarsIn(latest, chapterId)) return setProgress(latest);
+      change({ ...latest, stars: { ...latest.stars, [chapterId]: stars } });
     },
   };
 }
@@ -49,11 +53,12 @@ export function useProgress() {
 export const finishedIn = ({ finished }: Progress, chapterId: string): string[] => finished[chapterId] ?? [];
 export const bestStarsIn = ({ stars }: Progress, chapterId: string): StarCount => stars[chapterId] ?? 0;
 
-function load(): Progress {
+/** Returns nothing if there is no saved progress, or it can't be read. */
+function loadSaved(): Progress | undefined {
   try {
-    return read(localStorage.getItem(KEY)) ?? nothingFinished;
+    return read(localStorage.getItem(KEY));
   } catch {
-    return nothingFinished; // The browser blocks storage.
+    return undefined; // The browser blocks storage.
   }
 }
 
