@@ -33,10 +33,14 @@ test("the server fails once traffic passes its capacity", async ({ page }) => {
   await expect(button(page, "Run again")).toBeVisible();
 });
 
-test("a finished warm-up offers the next step, which is reachable by keyboard and doesn't take focus", async ({ page }) => {
-  const clearBefore = await boxOf(clearArea(page));
+async function finishRun(page: Page) {
   await button(page, "Run traffic").click();
   await page.clock.runFor(25_000);
+}
+
+test("a finished warm-up offers the next step, which is reachable by keyboard and doesn't take focus", async ({ page }) => {
+  const clearBefore = await boxOf(clearArea(page));
+  await finishRun(page);
   await expect(button(page, "Run again")).toBeFocused();
   expect(await boxOf(clearArea(page))).toEqual(clearBefore);
 
@@ -51,8 +55,7 @@ test("a finished warm-up offers the next step, which is reachable by keyboard an
 });
 
 test("the next step's offer goes away on a design change", async ({ page }) => {
-  await button(page, "Run traffic").click();
-  await page.clock.runFor(25_000);
+  await finishRun(page);
   await expect(nextOffer(page)).toBeVisible();
 
   await button(page, "Add server").click();
@@ -60,8 +63,7 @@ test("the next step's offer goes away on a design change", async ({ page }) => {
 });
 
 test("the next step's offer goes away when a new run begins", async ({ page }) => {
-  await button(page, "Run traffic").click();
-  await page.clock.runFor(25_000);
+  await finishRun(page);
   await expect(nextOffer(page)).toBeVisible();
 
   await button(page, "Run again").click();
@@ -69,8 +71,7 @@ test("the next step's offer goes away when a new run begins", async ({ page }) =
 });
 
 test("the next step's offer goes away on reset", async ({ page }) => {
-  await button(page, "Run traffic").click();
-  await page.clock.runFor(25_000);
+  await finishRun(page);
   await expect(nextOffer(page)).toBeVisible();
 
   await button(page, "Reset").click();
