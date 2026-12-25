@@ -1,0 +1,7 @@
+{
+  // Checks the engine without browser or Node types, so it can't depend on them.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] },
+  "include": ["."],
+  "exclude": ["*.test.ts"]
+}

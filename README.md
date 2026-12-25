@@ -1,0 +1,29 @@
+# Learn System Design
+
+An interactive course in system design for working developers. Terms are defined in [`GLOSSARY.md`](GLOSSARY.md).
+
+## Start the app
+
+You need Node 24 or later.
+
+```bash
+npm install && npm start
+```
+
+## Check a change
+
+| Command | Checks |
+|---|---|
+| `npm test` | The simulation engine |
+| `npm run test:browser` | The app in a real browser. Run `npx playwright install chromium` once first |
+| `npm run check` | Types, colour contrast and both sets of tests |
+
+## Where things live
+
+| Folder | Holds |
+|---|---|
+| `src/engine` | Simulation rules. No React, browser or clock, enforced by its own `tsconfig.json` |
+| `src/artwork` | Component drawings, shared by the Simulator and the videos |
+| `src/simulator` | The mat, playback and readouts. No simulation rules |
+| `src/content` | Course content, separate from app code |
+| `src/styles` | Design tokens and shared controls. See the [style guide](docs/design/style-guide.md) |
