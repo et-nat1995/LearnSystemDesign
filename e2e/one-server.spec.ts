@@ -1,0 +1,61 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name });
+const mat = (page: Page) => page.getByRole("img", { name: /clients/i });
+const readout = (page: Page, name: string) => page.getByRole("group", { name });
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+});
+
+test("the server fails once traffic passes its capacity", async ({ page }) => {
+  await expect(readout(page, "Total cost")).toContainText("$140");
+
+  await button(page, "Run traffic").click();
+  await page.clock.runFor(1_000);
+  await expect(mat(page)).toHaveAccessibleName(/Server: Calm/);
+  await expect(readout(page, "Errors")).toContainText("0%");
+  await expect(page.getByTestId("bead").first()).toBeVisible();
+
+  await page.clock.runFor(9_000);
+  await expect(mat(page)).toHaveAccessibleName(/Server: Dropping requests/);
+  await expect(mat(page)).toHaveAccessibleName(/Database: Calm/);
+  await expect(mat(page).getByText("Dropping requests")).toBeVisible();
+  await expect(readout(page, "Response time")).toContainText("2,050 ms");
+  await expect(readout(page, "Errors")).toContainText("38%");
+  await expect(page.getByRole("status")).toContainText("requests are being dropped");
+
+  await page.clock.runFor(10_000);
+  await expect(page.getByRole("status")).toContainText(/[\d,]+ requests were dropped/);
+  await expect(button(page, "Run again")).toBeVisible();
+});
+
+test("a run can be paused, resumed and reset", async ({ page }) => {
+  const traffic = readout(page, "Traffic");
+
+  await button(page, "Run traffic").click();
+  await page.clock.runFor(2_000);
+  await button(page, "Pause").click();
+  const paused = await traffic.textContent();
+  await page.clock.runFor(3_000);
+  await expect(traffic).toHaveText(paused!);
+
+  await button(page, "Resume").click();
+  await page.clock.runFor(2_000);
+  await expect(traffic).not.toHaveText(paused!);
+
+  await button(page, "Reset").click();
+  await expect(button(page, "Run traffic")).toBeVisible();
+  await expect(readout(page, "Errors")).not.toContainText("%");
+  await expect(page.getByTestId("bead")).toHaveCount(0);
+});
+
+test("reduced motion replaces moving beads with request counts", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await button(page, "Run traffic").click();
+  await page.clock.runFor(8_000);
+
+  await expect(page.getByTestId("bead").first()).toBeHidden();
+  await expect(mat(page).getByText("800 per second")).toBeVisible();
+});
