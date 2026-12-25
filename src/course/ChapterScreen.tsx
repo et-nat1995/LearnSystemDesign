@@ -41,6 +41,7 @@ export function ChapterScreen({ chapter, step, finished, bestStars, onStars, onF
           scenario={played.scenario}
           note={played.note}
           challenge={challenge && { rules: challenge.rules, hints: challenge.hints, bestStars, onStars }}
+          next={{ label: finishLabel, onContinue: onFinish }}
         />
       </main>
     );

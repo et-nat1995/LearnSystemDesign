@@ -98,8 +98,10 @@
 .tray-part svg { width: var(--toy-size-small); height: var(--toy-size-small); flex: none; }
 .tray-note { font-family: var(--font-ui); font-weight: var(--weight-regular); color: var(--color-ink-soft); }
 .tray-undo { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: var(--space-3); }
-/* As wide as the controls under it, so a long message wraps instead of widening the panel */
-.run-message { width: 0; min-width: 100%; min-height: calc(2em * var(--leading-ui)); text-align: center; }
+/* As wide as the controls under it, so a long message wraps instead of widening the panel. Reserves a plain control's height, so the offer doesn't grow the row. */
+.run-result { display: flex; align-items: center; justify-content: center; gap: var(--space-3); width: 0; min-width: 100%; min-height: calc(var(--control-md) + var(--edge-rest)); padding-bottom: var(--edge-rest); }
+.run-message { flex: 1 1 0; min-width: 0; min-height: calc(2em * var(--leading-ui)); text-align: center; }
+.run-next { flex: none; min-height: var(--control-md); }
 .run-message .stars { margin-right: var(--space-2); vertical-align: middle; }
 
 .hints { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); }

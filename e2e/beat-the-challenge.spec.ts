@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { button, connect, message, toy } from "./simulator";
+import { button, connect, message, nextOffer, toy } from "./simulator";
 
 const targets = (page: Page) => page.getByRole("group", { name: "Targets" });
 const budget = (page: Page) => page.getByRole("group", { name: "Budget" });
@@ -52,6 +52,7 @@ test("the goal is shown before the first run, and each target is judged after it
   await expect(targets(page).getByText("Missed")).toHaveCount(2);
   await expect(budget(page)).toContainText("Within budget");
   await expect(message(page)).toContainText("requests were dropped");
+  await expect(nextOffer(page)).toBeHidden();
 
   // A result belongs to the design that was run.
   await button(page, "Add server").click();
@@ -67,6 +68,21 @@ test("a design over the budget doesn't win, even if it meets every target", asyn
   await expect(budget(page)).toContainText("$30 over budget");
   await expect(message(page)).toContainText("over budget");
   await expect(stars(page)).toContainText("0 of 3 stars");
+  await expect(nextOffer(page)).toBeHidden();
+});
+
+test("a beaten challenge offers the next step, which finishes this one and opens it", async ({ page }) => {
+  await balance(page, 4);
+  await run(page);
+  await expect(message(page)).toContainText("Challenge beaten");
+
+  const next = nextOffer(page);
+  await expect(next).toHaveText("Continue to the defence");
+  await expect(button(page, "Run again")).toBeFocused();
+  await next.click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Defence");
+  await expect(page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Challenge" })).toHaveAccessibleName(/Finished/);
 });
 
 test("hints appear one at a time, until there are no more", async ({ page }) => {

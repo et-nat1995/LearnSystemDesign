@@ -30,10 +30,12 @@ interface SimulatorProps {
     /** Called when a run beats the Challenge, even if an earlier one did better. */
     onStars: (stars: StarCount) => void;
   };
+  /** Offered with the result of a run that finishes this step. Does the same as the button that moves on. */
+  next?: { label: string; onContinue: () => void };
 }
 
 /** The mat and the panels around it. Has to be inside a `screen-play`, which places them. */
-export function Simulator({ scenario, note, challenge }: SimulatorProps) {
+export function Simulator({ scenario, note, challenge, next }: SimulatorProps) {
   const { traffic } = scenario;
   const matRef = useRef<HTMLDivElement>(null);
   const clearRef = useRef<HTMLDivElement>(null);
@@ -59,6 +61,8 @@ export function Simulator({ scenario, note, challenge }: SimulatorProps) {
   useEffect(() => {
     if (stars > 0) onStars?.(stars);
   }, [stars, onStars]);
+  // Any change to the design, a new run or a reset leaves "finished", so the offer goes with it.
+  const offersNext = status === "finished" && (!challenge || stars > 0);
 
   let message = [notice, problem].filter(Boolean).join(" ") || scenario.intro;
   if (now && !notice) {
@@ -117,10 +121,17 @@ export function Simulator({ scenario, note, challenge }: SimulatorProps) {
         />
       )}
       <div className="panel controls">
-        <p className="run-message" role="status">
-          {stars > 0 && !notice && <Stars earned={stars} landing />}
-          {message}
-        </p>
+        <div className="run-result">
+          <p className="run-message" role="status">
+            {stars > 0 && !notice && <Stars earned={stars} landing />}
+            {message}
+          </p>
+          {next && offersNext && (
+            <button className="button run-next" onClick={next.onContinue}>
+              {next.label}
+            </button>
+          )}
+        </div>
         <Tray parts={scenario.parts} canUndo={editor.canUndo} onAdd={editor.addPart} onUndo={editor.undoLast} />
         <div className="run-controls">
           {status === "running" ? (

@@ -163,7 +163,7 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 - **Folding:** a quiet button under the title, "Goal details", with a chevron that points up while open and down while folded. The goal starts open from 1280px and folded below that, judged when the step opens. After that only the Learner changes it, and the choice isn't saved.
 - **Numbers:** traffic, response time, errors and total cost.
 - **Details:** the selected Component, only while one is selected. Without it, the clear area takes its place.
-- **Controls:** the result message has room for two lines, so a new message rarely changes the panel's height.
+- **Controls:** the result message has room for two lines, so a new message rarely changes the panel's height. When a run finishes with a next step to go to, a plain button sits beside the message in the same row, within the same reserved height.
 - **Clear area:** the part of the mat that no panel's row or column takes up.
 - A panel that is too tall for its place scrolls inside itself. The panels at the top and bottom take at most 30% and 35% of the window's height, so the middle keeps some room.
 - Below 1024px, only the steps panel, title and note are left, with a message asking for a wider screen and no fold button. The design is kept.
