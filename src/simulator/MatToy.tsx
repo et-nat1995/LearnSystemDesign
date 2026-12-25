@@ -2,7 +2,8 @@ import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { ComponentToy, stateLabels } from "../artwork/ComponentToy";
 import { MAT_CELL, TOY_AREA } from "../artwork/measures";
 import type { Component, ComponentSnapshot } from "../engine/simulate";
-import { keepOnMat, type Position, type Spare } from "./layout";
+import type { Position } from "./layout";
+import { cellNear, cornerOf, type Pan } from "./view";
 
 export interface ToyActions {
   onChoose: (id: string) => void;
@@ -15,7 +16,7 @@ export interface ToyActions {
 interface MatToyProps extends ToyActions {
   component: Component;
   position: Position;
-  spare: Spare;
+  pan: Pan;
   measured: ComponentSnapshot | undefined;
   /** Names of the Components it sends requests to. */
   sendsTo: string[];
@@ -35,17 +36,21 @@ const steps: Record<string, Position> = {
 
 /** A Component on the mat that can be chosen, dragged and moved with the keyboard. */
 export function MatToy(props: MatToyProps) {
-  const { component, position, spare, measured, sendsTo, selected, lifted } = props;
+  const { component, position, pan, measured, sendsTo, selected, lifted } = props;
   const { onChoose, onStep, onStartConnect, onRemove, onDrag, onDrop, onDragCancel } = props;
   const { id, kind, name } = component;
+  /** Where the last press started, from the Component's corner. */
   const pressed = useRef<{ x: number; y: number; from: Position }>(undefined);
   /** Where the last press has dragged it to, if it moved. */
   const dragged = useRef<Position>(undefined);
 
   function handlePointerDown(event: PointerEvent<SVGGElement>) {
+    // The mat would take it as a press on an empty spot.
+    event.stopPropagation();
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    pressed.current = { x: event.clientX, y: event.clientY, from: position };
+    const corner = cornerOf(position, pan);
+    pressed.current = { x: event.clientX - corner.x, y: event.clientY - corner.y, from: position };
     dragged.current = undefined;
   }
 
@@ -53,9 +58,7 @@ export function MatToy(props: MatToyProps) {
     if (!pressed.current) return;
     const { x, y, from } = pressed.current;
     const last = dragged.current ?? from;
-    const column = from.column + Math.round((event.clientX - x) / MAT_CELL);
-    const row = from.row + Math.round((event.clientY - y) / MAT_CELL);
-    const next = keepOnMat({ column, row }, spare);
+    const next = cellNear({ x: event.clientX - x, y: event.clientY - y }, pan);
     if (next.column === last.column && next.row === last.row) return;
     dragged.current = next;
     onDrag(next);

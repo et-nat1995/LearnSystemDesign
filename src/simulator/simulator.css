@@ -88,11 +88,14 @@
 
 .mat {
   grid-area: mat;
-  display: grid;
-  overflow: auto;
+  position: relative;
+  min-height: calc(17 * var(--mat-cell)); /* two rows of Components */
+  overflow: clip; /* unlike hidden, focus can't scroll it */
+  cursor: grab;
+  touch-action: none;
 }
-.mat-ground { position: relative; }
-.mat-ground > svg { position: absolute; width: 100%; height: 100%; user-select: none; }
+.mat:active { cursor: grabbing; }
+.mat > svg { position: absolute; width: 100%; height: 100%; user-select: none; }
 
 .mat-selection { fill: var(--color-page); stroke: var(--color-ink); stroke-width: var(--stroke-toy); }
 .mat-toy { cursor: grab; outline: none; touch-action: none; }

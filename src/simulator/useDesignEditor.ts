@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { connectionProblem, inSentence } from "../engine/rules";
 import type { Connection } from "../engine/simulate";
-import { add, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position, type Spare } from "./layout";
+import { add, bestPlace, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position } from "./layout";
 import { toyElementId } from "./MatToy";
 import { useHistory } from "./useHistory";
 import type { usePlayback } from "./usePlayback";
+import { useView } from "./useView";
 
 const NOTICE_SECONDS = 3;
 
@@ -13,10 +14,10 @@ export function useDesignEditor(
   initial: Layout,
   { elapsed, status, pause, reset }: ReturnType<typeof usePlayback>,
   matRef: RefObject<HTMLElement | null>,
-  spare: Spare,
 ) {
   const { value: layout, previous, change, undo } = useHistory(initial);
   const { design, positions } = layout;
+  const view = useView(matRef, layout);
   const [selectedId, setSelectedId] = useState<string>();
   const [connectingId, setConnectingId] = useState<string>();
   const [notice, setNotice] = useState<{ text: string; at: number }>();
@@ -45,8 +46,7 @@ export function useDesignEditor(
   }
 
   function addPart(part: Part) {
-    const added = add(layout, part, spare);
-    if (!added) return notify("There's no room left on the mat. Move or remove a component first.");
+    const added = add(layout, part, view.freeSpot(bestPlace(layout, part)));
     edit(added.layout);
     setSelectedId(added.id);
     notify(`Added ${inSentence(added.name)}.`);
@@ -97,9 +97,7 @@ export function useDesignEditor(
 
   function step(id: string, direction: Position) {
     if (connectingId !== undefined) return;
-    const position = nextFree(layout, id, direction, spare);
-    if (position) moveTo(id, position);
-    else notify("There's no room to move it that way. Move another component first.");
+    moveTo(id, nextFree(layout, id, direction));
   }
 
   function undoLast() {
@@ -121,6 +119,7 @@ export function useDesignEditor(
   const lasts = status === "finished" ? 0 : NOTICE_SECONDS;
   return {
     layout,
+    view,
     selected: design.components.find((c) => c.id === selectedId),
     connecting: connectingId !== undefined,
     /** What the last change did, or why it was refused. */

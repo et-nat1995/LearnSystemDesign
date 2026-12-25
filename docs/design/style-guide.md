@@ -165,7 +165,13 @@ In a Chapter, the steps sit in a row above the Simulator, beside the link to the
 
 **Course Map:** a full-width mat with Chapters as toys along one path, across from 1024px and down below it. A Chapter toy is up to `--chapter-toy-width` wide and shows a step marker for each step. "Coming soon" Chapters are flat dashed outlines without an edge.
 
-The mat snaps to `--mat-cell`, and Components can use all of it. On a smaller screen it scrolls to any that sit further out. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
+The mat has no edges, and it pans instead of scrolling:
+
+- Dragging an empty spot moves the mat and its dots with the pointer. There is no zoom.
+- The design starts in the middle of the clear area, which is the part of the mat that nothing covers.
+- Panning stops while at least one whole Component is still in the clear area.
+
+Components snap to `--mat-cell`. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
 
 ## Components on the mat
 
