@@ -28,7 +28,8 @@ Spend the playfulness on the toys. When a screen feels busy, quiet the page arou
 | Role | Tokens | Use |
 |---|---|---|
 | Page | `--color-page` | Background for reading and most screens |
-| Surface | `--color-surface` | Flat panels on the page: asides, trays, the inspector |
+| Surface | `--color-surface` | Flat panels on the page, such as asides |
+| Panel | `--color-panel` | See-through panels that float over the mat |
 | Text | `--color-ink`, `--color-ink-soft` | Main text; secondary text and captions |
 | Lines | `--color-line`, `--color-line-strong` | Dividers; borders of fields and other controls |
 | Mat | `--color-mat`, `--color-mat-dot` | Simulator and Course Map background and its dots |
@@ -96,7 +97,8 @@ Use `--space-1` to `--space-9`, on a 4px base.
 
 - Inside a control: `--space-2` to `--space-4`
 - Between related items: `--space-3` or `--space-4`
-- Panel padding: `--space-5`, or `--space-3` around a row of controls such as the tray
+- Panel padding: `--space-5`, or `--space-4` for panels over the mat, with `--space-3` above and below a row of controls or numbers
+- Around and between panels over the mat: `--space-3`
 - Between paragraphs: `--space-4`; above a section heading: `--space-7`
 - Between major parts of a page: `--space-8` or `--space-9`
 
@@ -133,7 +135,7 @@ Edge colour is `--accent-edge` on accent fills, `--color-line-strong` on plain c
 | Name | Width | Behaviour |
 |---|---|---|
 | Small | below 640px | One column; steps collapse into a menu; reading works, the Simulator asks for a wider screen |
-| Medium | from 640px | One column with wider margins; step rail stays a menu |
+| Medium | from 640px | One column with wider margins; the rest as in Small |
 | Large | from 1024px | Full layouts below; the smallest supported Simulator size |
 
 CSS media queries can't read custom properties, so write `640px` and `1024px` literally.
@@ -147,33 +149,37 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 | 240       |  up to --measure       |  240        |
 ```
 
-**Simulator:** fills the window below the header and ignores `--page-max`.
+**Simulator:** the mat fills the window and everything else floats over it in panels. The page never scrolls. The Warm-up and the Challenge share one layout.
 
 ```
-| brief: traffic, Targets, Budget, Stars (Challenge)  |
-| readouts: traffic, response time, errors, cost  64 |
-| tray 240 |  mat (fills the rest)   | inspector 320 |
-|          |  run controls, centred  |               |
-|          |  hints (Challenge)      |               |
+| Course Map link, steps, Continue |        | numbers       |
+| goal              |      clear area       | details       |
+| --panel-width     |                       | --panel-width |
+|        result message, parts, Undo, run controls         |
 ```
 
-The brief is a flat surface panel that states the goal before the first run. When a run finishes, it adds a verdict to each Target and to the Budget. Hints sit under the run controls, close to the result message.
+- **Goal:** the title and note, then the Challenge's expected traffic, Targets, Budget, Stars and hints. When a run finishes, it adds a verdict to each Target and to the Budget.
+- **Numbers:** traffic, response time, errors and total cost.
+- **Details:** the selected Component, only while one is selected. Without it, the clear area takes its place.
+- **Controls:** the result message has room for two lines, so a new message rarely changes the panel's height.
+- **Clear area:** the part of the mat that no panel's row or column takes up.
+- A panel that is too tall for its place scrolls inside itself. The panels at the top and bottom take at most 30% and 35% of the window's height, so the middle keeps some room.
+- Below 1024px, only the steps, title and note are left, with a message asking for a wider screen. The design is kept.
 
-From 1024px to 1535px, the tray becomes a row above the mat, because three columns would squeeze the mat too far. The inspector is as tall as the mat and scrolls inside, so choosing a Component moves nothing else.
-
-In a Chapter, the steps sit in a row above the Simulator, beside the link to the Course Map, so the mat keeps its width.
+**See-through panels** are for the mat only. They have a `--color-panel` fill, a `--stroke-line` outline in `--color-line-strong` and `--radius-panel`, with no toy edge, blur or shadow. `--panel-opacity` is 90%. Text needs at least 88% to stay readable with a Component or connection behind it, which the contrast script checks. Buttons on a panel keep their solid fill.
 
 **Course Map:** a full-width mat with Chapters as toys along one path, across from 1024px and down below it. A Chapter toy is up to `--chapter-toy-width` wide and shows a step marker for each step. "Coming soon" Chapters are flat dashed outlines without an edge.
 
 The mat has no edges, and it pans instead of scrolling:
 
 - Dragging an empty spot moves the mat and its dots with the pointer. There is no zoom.
-- The design starts in the middle of the clear area, which is the part of the mat that nothing covers.
+- The design starts in the middle of the clear area, and stays there until the Learner moves or adds something.
 - Panning stops while at least one whole Component is still in the clear area.
 - A Component that is selected, focused, moved or added slides into the clear area over `--motion-move`, only as far as it has to. With reduced motion it jumps.
+- When the window changes size, whatever is in the middle of the clear area stays there. Opening or closing a panel moves nothing, unless it would cover the Component last slid into view.
 - Clicking an empty spot or pressing Escape cancels a connection being made. Otherwise it clears the selection.
 
-Components snap to `--mat-cell`. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
+Components snap to `--mat-cell`. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. On the button that adds it, it is `--toy-size-small`. Stack elements with `--layer-*` only.
 
 ## Components on the mat
 
@@ -182,7 +188,7 @@ Components snap to `--mat-cell`. A Component is `--toy-size` square, which is fo
 - **Labels:** the name sits below in `--font-display`. The gauge shows load by fill level.
 - **Connections:** `--stroke-toy` lines in `--color-ink`, with rounded corners and an arrowhead showing direction.
 - **Requests:** small round beads in `--accent` with an outline. A failed request becomes a cross and drops off the line.
-- **Selection:** the focus ring around a page-coloured tile, plus the Component's details in the inspector. Focus alone is the ring without the tile.
+- **Selection:** the focus ring around a page-coloured tile, plus the Component's details in their panel. Focus alone is the ring without the tile.
 
 ## Controls
 
