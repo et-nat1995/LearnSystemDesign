@@ -21,3 +21,9 @@ h3 { font: var(--weight-display) var(--text-lg)/var(--leading-tight) var(--font-
   outline: 3px solid var(--color-ink);
   outline-offset: 3px;
 }
+
+/* The surface of the Simulator and the Course Map, and nothing else */
+.play-mat {
+  border-radius: var(--radius-panel);
+  background: radial-gradient(circle, var(--color-mat-dot) 1.5px, transparent 2px) center / var(--mat-cell) var(--mat-cell) var(--color-mat);
+}

@@ -15,7 +15,7 @@
 .step { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }
 .step-note { max-width: var(--measure); }
 .step-finish { align-self: center; }
-.screen-lesson .step-finish { align-self: start; }
+.screen-rail .step-finish { align-self: start; }
 
 .step-list { display: none; margin: 0; padding: 0; list-style: none; }
 .step-list-expanded { display: block; margin-top: var(--space-3); }
@@ -29,10 +29,10 @@
   color: var(--accent-text);
   text-decoration: none;
 }
-.step-link[href] .step-name { text-decoration: underline; }
+a.step-link .step-name { text-decoration: underline; }
 .step-link[aria-current] { background: var(--accent-wash); color: var(--color-ink); font-weight: var(--weight-strong); }
-.step-link[aria-disabled="true"] { color: var(--color-ink-soft); }
-.step-link[aria-disabled="true"] .step-marker { border-style: dashed; }
+.step-link-closed { color: var(--color-ink-soft); }
+.step-link-closed .step-marker { border-style: dashed; }
 
 .step-marker {
   flex: none;
@@ -51,10 +51,10 @@
 @media (min-width: 1024px) {
   .step-menu { display: none; }
   .step-list, .step-list-expanded { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
-  .screen-simulator, .screen-lesson { display: grid; }
+  .screen-simulator, .screen-rail { display: grid; }
   .screen-simulator { grid-template: "header steps" auto "step step" 1fr / auto 1fr; column-gap: var(--grid-gutter); }
   .screen-simulator .step-list { justify-content: end; }
-  .screen-lesson {
+  .screen-rail {
     grid-template: "header header" auto "steps step" 1fr / var(--rail-width) minmax(0, var(--measure));
     gap: var(--space-5) var(--grid-gutter);
     width: 100%;
@@ -64,7 +64,7 @@
   .chapter-header { grid-area: header; }
   .step-nav { grid-area: steps; }
   .step { grid-area: step; min-width: 0; }
-  .screen-lesson .step-list { flex-direction: column; }
+  .screen-rail .step-list { flex-direction: column; }
 }
 
 /* The Course Map: a path runs behind the toys, down on small screens and across on large ones */
@@ -76,8 +76,6 @@
   gap: var(--space-8);
   margin: 0;
   padding: var(--space-7) var(--space-5);
-  border-radius: var(--radius-panel);
-  background: radial-gradient(circle, var(--color-mat-dot) 1.5px, transparent 2px) center / var(--mat-cell) var(--mat-cell) var(--color-mat);
   list-style: none;
 }
 .course-map li { position: relative; width: 100%; max-width: var(--chapter-toy-width); }
@@ -97,14 +95,13 @@
 .chapter-toy {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: start;
   gap: var(--space-3);
   padding: var(--space-5);
   border: var(--stroke-toy) solid var(--color-outline);
   border-radius: var(--radius-toy);
   background: var(--color-page);
   color: var(--color-ink);
-  text-align: center;
   text-decoration: none;
   box-shadow: 0 var(--edge-rest) 0 var(--color-outline);
   transition: transform var(--motion-press), box-shadow var(--motion-press);

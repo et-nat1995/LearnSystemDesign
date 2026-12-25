@@ -70,8 +70,6 @@
   grid-area: mat;
   display: grid;
   overflow: auto;
-  border-radius: var(--radius-panel);
-  background: radial-gradient(circle, var(--color-mat-dot) 1.5px, transparent 2px) center / var(--mat-cell) var(--mat-cell) var(--color-mat);
 }
 .mat-ground { position: relative; }
 .mat-ground > svg { position: absolute; width: 100%; height: 100%; user-select: none; }

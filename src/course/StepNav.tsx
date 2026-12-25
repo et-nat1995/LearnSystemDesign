@@ -21,20 +21,26 @@ export function StepNav({ chapter, current, finished }: StepNavProps) {
       </button>
       <ol className={expanded ? "step-list step-list-expanded" : "step-list"}>
         {steps.map((step, i) => {
-          const open = isOpen(chapter, finished, step.id);
+          const content = (
+            <>
+              <StepMarker number={i + 1} finished={finished.includes(step.id)} />
+              <span className="step-name">{step.name}</span>
+            </>
+          );
           return (
             <li key={step.id}>
-              <a
-                className="step-link"
-                role="link"
-                href={open ? addressOf(chapter.id, step.id) : undefined}
-                aria-disabled={!open}
-                aria-current={step === current ? "step" : undefined}
-                onClick={() => setExpanded(false)}
-              >
-                <StepMarker number={i + 1} finished={finished.includes(step.id)} />
-                <span className="step-name">{step.name}</span>
-              </a>
+              {isOpen(chapter, finished, step.id) ? (
+                <a
+                  className="step-link"
+                  href={addressOf(chapter.id, step.id)}
+                  aria-current={step === current ? "step" : undefined}
+                  onClick={() => setExpanded(false)}
+                >
+                  {content}
+                </a>
+              ) : (
+                <span className="step-link step-link-closed">{content}</span>
+              )}
             </li>
           );
         })}

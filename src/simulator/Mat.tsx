@@ -58,7 +58,7 @@ export function Mat(props: MatProps) {
   const size = { minWidth: WIDTH + needed.columns * 2 * MAT_CELL, minHeight: HEIGHT + needed.rows * 2 * MAT_CELL };
 
   return (
-    <div className="mat" ref={ref} tabIndex={-1}>
+    <div className="mat play-mat" ref={ref} tabIndex={-1}>
       <div className="mat-ground" ref={groundRef} style={size}>
         <svg role="group" aria-label="Design">
           {/* Keeps the smallest mat in the middle, with the spare cells around it. */}

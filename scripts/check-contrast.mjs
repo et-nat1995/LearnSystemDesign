@@ -50,7 +50,7 @@ add(TEXT, ["color-ink", "color-ink-soft", "accent-text"], ["color-page", "color-
 add(TEXT, ["color-ink", "color-ink-soft"], ["color-mat"]);
 add(TEXT, ["state-calm-text", "state-busy-text", "state-overloaded-text", "state-failing-text", "color-danger-text"], ["color-page", "color-surface"]);
 add(TEXT, ["color-on-bright"], ["accent", "color-star", ...toys]);
-add(GRAPHIC, ["color-line-strong"], ["color-page", "color-surface", "color-mat"]);
+add(GRAPHIC, ["color-line-strong"], ["color-page", "color-surface", "color-mat", "accent-wash"]);
 add(GRAPHIC, ["color-outline"], [...toys, "color-star", "color-sweat", "state-calm", "state-busy", "state-overloaded", "state-failing"]);
 
 let failures = 0;
