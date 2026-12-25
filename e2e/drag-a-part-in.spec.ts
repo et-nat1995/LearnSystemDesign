@@ -118,3 +118,22 @@ test("a click, Enter and Space still add a part, even after a drag", async ({ pa
   await button(page, "Add server").click();
   await expect(toys(page)).toHaveCount(6);
 });
+
+test("Enter during a drag doesn't add a second part", async ({ page }) => {
+  await carry(page, "Add server", await emptySpot(page));
+  await button(page, "Add server").focus();
+  await page.keyboard.press("Enter");
+  await expect(toys(page)).toHaveCount(3);
+  await page.mouse.up();
+  await expect(toys(page)).toHaveCount(4);
+});
+
+test("a part is let go when the release was never heard, as when a menu opens", async ({ page }) => {
+  await carry(page, "Add server", await emptySpot(page));
+  await expect(lifted(page)).toBeVisible();
+  // A move with nothing held down is the first sign of it.
+  await button(page, "Add server").dispatchEvent("pointermove", { isPrimary: true, buttons: 0, clientX: 700, clientY: 300 });
+  await expect(lifted(page)).toHaveCount(0);
+  await page.mouse.up();
+  await expect(toys(page)).toHaveCount(3);
+});

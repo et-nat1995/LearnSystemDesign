@@ -86,7 +86,7 @@ export function useView(matRef: RefObject<Element | null>, clearRef: RefObject<E
       }),
     /** A free spot in view, or the nearest one to it. */
     freeSpot: (near: Position) => freeSpot(layout, near, pan, area),
-    /** Where a Component held by its middle would land, or undefined if that point of the window isn't bare mat. */
+    /** Where a Component held by its middle would land, or undefined if that point of the window is off the mat or on a panel. */
     spotUnder: ({ x, y }: Point): Position | undefined => {
       const mat = matRef.current!;
       if (!mat.contains(document.elementFromPoint(x, y))) return undefined;

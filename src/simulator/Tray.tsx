@@ -16,8 +16,8 @@ interface TrayProps {
 
 /** The Components a Learner can add to the design, by clicking them or dragging them onto the mat. */
 export function Tray({ parts, canUndo, onAdd, onDrop, onUndo }: TrayProps) {
-  /** The last press on a part, kept until the next one because its click comes after it ends. */
-  const press = useRef<{ start: Point; state: "still" | "dragging" | "over" }>(undefined);
+  /** The press on a part. One that became a drag is kept once it ends, because its click comes after. */
+  const press = useRef<{ start: Point; state: "still" | "dragging" | "ended" }>(undefined);
   const [lifted, setLifted] = useState<{ part: Part; at: Point }>();
 
   const dragging = lifted !== undefined;
@@ -34,13 +34,16 @@ export function Tray({ parts, canUndo, onAdd, onDrop, onUndo }: TrayProps) {
   }, [dragging]);
 
   function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
-    if (event.button !== 0 || !event.isPrimary) return;
+    // On a Mac, Control and a click open a menu.
+    if (event.button !== 0 || event.ctrlKey || !event.isPrimary) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     press.current = { start: pointOf(event), state: "still" };
   }
 
   function handlePointerMove(event: PointerEvent, part: Part) {
     if (!press.current || !event.isPrimary) return;
+    // The release can go unheard, for example when a menu opens.
+    if (event.buttons === 0) return letGo();
     const { start, state } = press.current;
     const at = pointOf(event);
     if (state === "still" && Math.hypot(at.x - start.x, at.y - start.y) > CLICK_WOBBLE) press.current.state = "dragging";
@@ -56,13 +59,15 @@ export function Tray({ parts, canUndo, onAdd, onDrop, onUndo }: TrayProps) {
   }
 
   function letGo() {
-    if (press.current) press.current.state = "over";
+    if (press.current) press.current.state = "ended";
     setLifted(undefined);
   }
 
   function handleClick(event: MouseEvent, part: Part) {
-    // A drag also ends in a click, which shouldn't add another. Keys click too, with no presses to count.
-    if (press.current && event.detail > 0) return;
+    // A drag also ends in a click, which shouldn't add another. A click from the keyboard has no
+    // detail, and counts unless a part is being dragged.
+    const state = press.current?.state;
+    if (state === "dragging" || (state === "ended" && event.detail > 0)) return;
     onAdd(part);
   }
 
@@ -75,7 +80,7 @@ export function Tray({ parts, canUndo, onAdd, onDrop, onUndo }: TrayProps) {
           onPointerDown={handlePointerDown}
           onPointerMove={(event) => handlePointerMove(event, part)}
           onPointerUp={(event) => handlePointerUp(event, part)}
-          onPointerCancel={letGo}
+          onPointerCancel={(event) => event.isPrimary && letGo()}
           onClick={(event) => handleClick(event, part)}
         >
           <svg viewBox={`-2 0 ${TOY_SIZE + 4} ${TOY_SIZE + 4}`} aria-hidden="true">
