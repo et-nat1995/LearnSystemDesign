@@ -157,7 +157,9 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 
 From 1024px to 1535px, the tray becomes a row above the mat, because three columns would squeeze the mat too far. The inspector is as tall as the mat and scrolls inside, so choosing a Component moves nothing else.
 
-**Course Map:** a full-width mat with Chapters as toys along one path. "Coming soon" Chapters are flat outlines without an edge.
+In a Chapter, the steps sit in a row above the Simulator, beside the link to the Course Map, so the mat keeps its width.
+
+**Course Map:** a full-width mat with Chapters as toys along one path, across from 1024px and down below it. A Chapter toy is up to `--chapter-toy-width` wide and shows a step marker for each step. "Coming soon" Chapters are flat dashed outlines without an edge.
 
 The mat snaps to `--mat-cell`, and Components can use all of it. On a smaller screen it scrolls to any that sit further out. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
 
@@ -178,6 +180,7 @@ The mat snaps to `--mat-cell`, and Components can use all of it. On a smaller sc
 - **Unavailable button:** use `aria-disabled`, not `disabled`, so keyboard focus isn't lost when it becomes unavailable.
 - **Destructive button:** a plain button with `--color-danger-text` text. It always asks for confirmation. An action that can be undone, such as removing a Component, uses a plain button instead.
 - **Field:** flat, `--stroke-control` border in `--color-line-strong`, visible label above, error below in `--color-danger-text`.
+- **Step marker:** a `--step-marker-size` circle holding the step's number. A finished step has an accent fill and a tick. A step that isn't open yet has a dashed border, and its name isn't a link.
 - **Choice group** (mode, theme, text size): plain buttons in a row. The selected one has an accent fill, a tick, and sits pressed down.
 - **Dialog:** page fill, `--radius-panel`, over a flat translucent ink backdrop. Reserve it for confirmations.
 - **Focus:** `outline: 3px solid var(--color-ink); outline-offset: 3px` on every focusable element.

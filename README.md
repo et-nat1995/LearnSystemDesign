@@ -14,7 +14,7 @@ npm install && npm start
 
 | Command | Checks |
 |---|---|
-| `npm test` | The simulation engine |
+| `npm test` | The simulation engine, and that the shipped Warm-up fails |
 | `npm run test:browser` | The app in a real browser. Run `npx playwright install chromium` once first |
 | `npm run check` | Types, the production build, colour contrast and both sets of tests |
 
@@ -27,5 +27,6 @@ npm install && npm start
 | `src/engine` | Simulation rules. No React, browser or clock. Its own `tsconfig.json` leaves out browser types |
 | `src/artwork` | Component drawings, shared by the Simulator and the videos |
 | `src/simulator` | The mat, design editing, playback and readouts. No simulation rules |
-| `src/content` | Course content, separate from app code |
+| `src/course` | The Course Map, moving through a Chapter, and saved progress |
+| `src/content` | Course content, separate from app code. One folder per Chapter, listed in `course.ts` |
 | `src/styles` | Design tokens and shared controls. See the [style guide](docs/design/style-guide.md) |
