@@ -78,8 +78,8 @@ Gabarito was drawn for a learning platform, and Atkinson for low-vision readers.
 |---|---|
 | `--text-3xl` | Chapter title, once per Chapter |
 | `--text-2xl` | Screen title |
-| `--text-xl` | Section heading, readout numbers |
-| `--text-lg` | Subheading, lesson opening paragraph |
+| `--text-xl` | Section heading, Budget |
+| `--text-lg` | Subheading, lesson opening paragraph, live numbers |
 | `--text-body` | Lesson text |
 | `--text-md` | Interface text, buttons, fields |
 | `--text-sm` | Captions and secondary labels; the smallest size allowed |
@@ -98,7 +98,7 @@ Use `--space-1` to `--space-9`, on a 4px base.
 - Inside a control: `--space-2` to `--space-4`
 - Between related items: `--space-3` or `--space-4`
 - Panel padding: `--space-5`, or `--space-4` for panels over the mat, with `--space-3` above and below a row of controls or numbers
-- Around and between panels over the mat: `--space-3`
+- Around and between panels over the mat: `--space-3`; between rows of live numbers: `--space-1`
 - Between paragraphs: `--space-4`; above a section heading: `--space-7`
 - Between major parts of a page: `--space-8` or `--space-9`
 
@@ -164,7 +164,7 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 - **Controls:** the result message has room for two lines, so a new message rarely changes the panel's height.
 - **Clear area:** the part of the mat that no panel's row or column takes up.
 - A panel that is too tall for its place scrolls inside itself. The panels at the top and bottom take at most 30% and 35% of the window's height, so the middle keeps some room.
-- Below 1024px, only the steps, title and note are left, with a message asking for a wider screen. The design is kept.
+- Below 1024px, only the steps panel, title and note are left, with a message asking for a wider screen. The design is kept.
 
 **See-through panels** are for the mat only. They have a `--color-panel` fill, a `--stroke-line` outline in `--color-line-strong` and `--radius-panel`, with no toy edge, blur or shadow. `--panel-opacity` is 90%. Text needs at least 88% to stay readable with a Component or connection behind it, which the contrast script checks. Buttons on a panel keep their solid fill.
 
@@ -173,7 +173,7 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 The mat has no edges, and it pans instead of scrolling:
 
 - Dragging an empty spot moves the mat and its dots with the pointer. There is no zoom.
-- The design starts in the middle of the clear area, and stays there until the Learner moves or adds something.
+- The design starts in the middle of the clear area, and stays there until the Learner pans, or selects, focuses, moves or adds a Component.
 - Panning stops while at least one whole Component is still in the clear area.
 - A Component that is selected, focused, moved or added slides into the clear area over `--motion-move`, only as far as it has to. With reduced motion it jumps.
 - When the window changes size, whatever is in the middle of the clear area stays there. Opening or closing a panel moves nothing, unless it would cover the Component last slid into view.
