@@ -31,6 +31,14 @@ async function dragFrom(page: Page, start: { x: number; y: number }, x: number, 
   await page.mouse.up();
 }
 
+/** Picks a part up from the toolbar and holds it over a point, without letting go. */
+export async function carry(page: Page, name: string, to: { x: number; y: number }) {
+  const box = await boxOf(button(page, name));
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 5 });
+}
+
 /** Clicks a Component. Focusing it first slides it out from behind any panel. */
 export async function choose(page: Page, name: string) {
   await toy(page, name).focus();
