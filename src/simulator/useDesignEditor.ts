@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { connectionProblem, inSentence } from "../engine/rules";
 import type { Connection } from "../engine/simulate";
-import { add, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position } from "./layout";
+import { add, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position, type Spare } from "./layout";
 import { toyElementId } from "./MatToy";
 import { useHistory } from "./useHistory";
 import type { usePlayback } from "./usePlayback";
@@ -13,6 +13,7 @@ export function useDesignEditor(
   initial: Layout,
   { elapsed, status, pause, reset }: ReturnType<typeof usePlayback>,
   matRef: RefObject<HTMLElement | null>,
+  spare: Spare,
 ) {
   const { value: layout, previous, change, undo } = useHistory(initial);
   const { design, positions } = layout;
@@ -44,7 +45,7 @@ export function useDesignEditor(
   }
 
   function addPart(part: Part) {
-    const added = add(layout, part);
+    const added = add(layout, part, spare);
     if (!added) return notify("There's no room left on the mat. Move or remove a component first.");
     edit(added.layout);
     setSelectedId(added.id);
@@ -96,7 +97,7 @@ export function useDesignEditor(
 
   function step(id: string, direction: Position) {
     if (connectingId !== undefined) return;
-    const position = nextFree(layout, id, direction);
+    const position = nextFree(layout, id, direction, spare);
     if (position) moveTo(id, position);
     else notify("There's no room to move it that way. Move another component first.");
   }

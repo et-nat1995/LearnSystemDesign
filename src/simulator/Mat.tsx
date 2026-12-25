@@ -3,7 +3,7 @@ import { FALL_SECONDS, LINE_GAP, MAT_CELL, TOY_AREA, TOY_SIZE, TRAVEL_SECONDS } 
 import { ConnectionLine, DroppedRequest, RequestBead } from "../artwork/Requests";
 import { SNAPSHOTS_PER_SECOND, type Design, type Snapshot } from "../engine/simulate";
 import { beadAges } from "./beads";
-import { MAT_COLUMNS, MAT_ROWS, type Layout, type Position } from "./layout";
+import { MAT_COLUMNS, MAT_ROWS, spareNeeded, type Layout, type Position, type Spare } from "./layout";
 import { MatToy, type ToyActions } from "./MatToy";
 
 const WIDTH = MAT_COLUMNS * MAT_CELL;
@@ -12,6 +12,9 @@ const FALL_DISTANCE = 4 * MAT_CELL;
 
 interface MatProps extends ToyActions {
   ref: Ref<HTMLDivElement>;
+  /** The part of the mat that Components can use, for measuring. */
+  groundRef: Ref<HTMLDivElement>;
+  spare: Spare;
   layout: Layout;
   selectedId: string | undefined;
   snapshots: Snapshot[];
@@ -22,7 +25,8 @@ interface MatProps extends ToyActions {
 }
 
 /** Draws a design and the traffic on it at one moment of a run, and lets it be rearranged. */
-export function Mat({ ref, layout, selectedId, snapshots, current, elapsed, onMove, ...toyActions }: MatProps) {
+export function Mat(props: MatProps) {
+  const { ref, groundRef, spare, layout, selectedId, snapshots, current, elapsed, onMove, ...toyActions } = props;
   const { components, connections } = layout.design;
   const [drag, setDrag] = useState<{ id: string; position: Position }>();
   // An undo can remove a Component while it is held.
@@ -49,81 +53,93 @@ export function Mat({ ref, layout, selectedId, snapshots, current, elapsed, onMo
   const ages = (id: string, count: (snapshot: Snapshot) => number, lifetime: number) =>
     now ? beadAges(snapshots, count, elapsed - connectionsBefore(layout.design, id) * TRAVEL_SECONDS, lifetime) : [];
 
+  // A Component placed on a larger screen keeps its place, and the mat scrolls to it.
+  const needed = spareNeeded(layout);
+  const size = { minWidth: WIDTH + needed.columns * 2 * MAT_CELL, minHeight: HEIGHT + needed.rows * 2 * MAT_CELL };
+
   return (
     <div className="mat" ref={ref} tabIndex={-1}>
-      <svg width={WIDTH} height={HEIGHT} role="group" aria-label="Design">
-        {components.some((c) => c.id === selectedId) && (
-          <g transform={`translate(${corner(selectedId!).x} ${corner(selectedId!).y})`}>
-            <rect className="mat-selection" {...TOY_AREA} />
-          </g>
-        )}
-        {lines.map((line) => (
-          <ConnectionLine key={line.key} from={line.from} to={line.to} />
-        ))}
-        <g className="moving-requests">
-          {lines.map(({ key, source, from, to, passed }) =>
-            ages(source, passed, TRAVEL_SECONDS).map((age) => {
-              const progress = age / TRAVEL_SECONDS;
-              return (
-                <RequestBead
-                  key={`${key}-${(elapsed - age).toFixed(4)}`}
-                  x={from.x + (to.x - from.x) * progress}
-                  y={from.y + (to.y - from.y) * progress}
-                />
-              );
-            }),
-          )}
-        </g>
-        {now && current !== undefined && (
-          <g className="request-counts">
-            {lines.map(({ key, from, to, passed }) => {
-              const before = current === 0 ? 0 : passed(snapshots[current - 1]!);
-              const rate = Math.round((passed(now) - before) * SNAPSHOTS_PER_SECOND);
-              return (
-                <text key={key} x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 - LINE_GAP * 2} textAnchor="middle">
-                  {rate} per second
-                </text>
-              );
-            })}
-          </g>
-        )}
-        {components.map((component) => {
-          const { id, kind } = component;
-          return (
-            <MatToy
-              key={id}
-              component={component}
-              position={positionOf(id)}
-              measured={kind === "client" ? undefined : now?.components[id]}
-              sendsTo={components.filter((c) => connections.some((x) => x.from === id && x.to === c.id)).map((c) => c.name)}
-              selected={id === selectedId}
-              lifted={id === drag?.id}
-              onDrag={(position) => setDrag({ id, position })}
-              onDrop={(position) => {
-                onMove(id, position);
-                setDrag(undefined);
-              }}
-              onDragCancel={() => setDrag(undefined)}
-              {...toyActions}
-            />
-          );
-        })}
-        <g className="moving-requests">
-          {components.map(({ id }) =>
-            ages(id, (snapshot) => snapshot.components[id]!.dropped, FALL_SECONDS).map((age) => {
-              const { x, y } = corner(id);
-              const fallen = (age / FALL_SECONDS) ** 2;
-              return (
-                <DroppedRequest
-                  key={`${id}-${(elapsed - age).toFixed(4)}`}
-                  x={x - LINE_GAP * 2}
-                  y={y + TOY_SIZE / 2 + fallen * FALL_DISTANCE}
-                />
-              );
-            }),
-          )}
-        </g>
-      </svg>
+      <div className="mat-ground" ref={groundRef} style={size}>
+        <svg role="group" aria-label="Design">
+          {/* Keeps the smallest mat in the middle, with the spare cells around it. */}
+          <svg x="50%" y="50%" overflow="visible">
+            <g transform={`translate(${-WIDTH / 2} ${-HEIGHT / 2})`}>
+              {components.some((c) => c.id === selectedId) && (
+                <g transform={`translate(${corner(selectedId!).x} ${corner(selectedId!).y})`}>
+                  <rect className="mat-selection" {...TOY_AREA} />
+                </g>
+              )}
+              {lines.map((line) => (
+                <ConnectionLine key={line.key} from={line.from} to={line.to} />
+              ))}
+              <g className="moving-requests">
+                {lines.map(({ key, source, from, to, passed }) =>
+                  ages(source, passed, TRAVEL_SECONDS).map((age) => {
+                    const progress = age / TRAVEL_SECONDS;
+                    return (
+                      <RequestBead
+                        key={`${key}-${(elapsed - age).toFixed(4)}`}
+                        x={from.x + (to.x - from.x) * progress}
+                        y={from.y + (to.y - from.y) * progress}
+                      />
+                    );
+                  }),
+                )}
+              </g>
+              {now && current !== undefined && (
+                <g className="request-counts">
+                  {lines.map(({ key, from, to, passed }) => {
+                    const before = current === 0 ? 0 : passed(snapshots[current - 1]!);
+                    const rate = Math.round((passed(now) - before) * SNAPSHOTS_PER_SECOND);
+                    return (
+                      <text key={key} x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 - LINE_GAP * 2} textAnchor="middle">
+                        {rate} per second
+                      </text>
+                    );
+                  })}
+                </g>
+              )}
+              {components.map((component) => {
+                const { id, kind } = component;
+                return (
+                  <MatToy
+                    key={id}
+                    component={component}
+                    position={positionOf(id)}
+                    spare={spare}
+                    measured={kind === "client" ? undefined : now?.components[id]}
+                    sendsTo={components.filter((c) => connections.some((x) => x.from === id && x.to === c.id)).map((c) => c.name)}
+                    selected={id === selectedId}
+                    lifted={id === drag?.id}
+                    onDrag={(position) => setDrag({ id, position })}
+                    onDrop={(position) => {
+                      onMove(id, position);
+                      setDrag(undefined);
+                    }}
+                    onDragCancel={() => setDrag(undefined)}
+                    {...toyActions}
+                  />
+                );
+              })}
+              <g className="moving-requests">
+                {components.map(({ id }) =>
+                  ages(id, (snapshot) => snapshot.components[id]!.dropped, FALL_SECONDS).map((age) => {
+                    const { x, y } = corner(id);
+                    const fallen = (age / FALL_SECONDS) ** 2;
+                    return (
+                      <DroppedRequest
+                        key={`${id}-${(elapsed - age).toFixed(4)}`}
+                        x={x - LINE_GAP * 2}
+                        y={y + TOY_SIZE / 2 + fallen * FALL_DISTANCE}
+                      />
+                    );
+                  }),
+                )}
+              </g>
+            </g>
+          </svg>
+        </svg>
+      </div>
     </div>
   );
 }

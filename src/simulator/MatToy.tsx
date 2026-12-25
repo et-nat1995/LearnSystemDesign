@@ -2,7 +2,7 @@ import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { ComponentToy, stateLabels } from "../artwork/ComponentToy";
 import { MAT_CELL, TOY_AREA } from "../artwork/measures";
 import type { Component, ComponentSnapshot } from "../engine/simulate";
-import { keepOnMat, type Position } from "./layout";
+import { keepOnMat, type Position, type Spare } from "./layout";
 
 export interface ToyActions {
   onChoose: (id: string) => void;
@@ -15,6 +15,7 @@ export interface ToyActions {
 interface MatToyProps extends ToyActions {
   component: Component;
   position: Position;
+  spare: Spare;
   measured: ComponentSnapshot | undefined;
   /** Names of the Components it sends requests to. */
   sendsTo: string[];
@@ -34,7 +35,7 @@ const steps: Record<string, Position> = {
 
 /** A Component on the mat that can be chosen, dragged and moved with the keyboard. */
 export function MatToy(props: MatToyProps) {
-  const { component, position, measured, sendsTo, selected, lifted } = props;
+  const { component, position, spare, measured, sendsTo, selected, lifted } = props;
   const { onChoose, onStep, onStartConnect, onRemove, onDrag, onDrop, onDragCancel } = props;
   const { id, kind, name } = component;
   const pressed = useRef<{ x: number; y: number; from: Position }>(undefined);
@@ -52,10 +53,9 @@ export function MatToy(props: MatToyProps) {
     if (!pressed.current) return;
     const { x, y, from } = pressed.current;
     const last = dragged.current ?? from;
-    const next = keepOnMat({
-      column: from.column + Math.round((event.clientX - x) / MAT_CELL),
-      row: from.row + Math.round((event.clientY - y) / MAT_CELL),
-    });
+    const column = from.column + Math.round((event.clientX - x) / MAT_CELL);
+    const row = from.row + Math.round((event.clientY - y) / MAT_CELL);
+    const next = keepOnMat({ column, row }, spare);
     if (next.column === last.column && next.row === last.row) return;
     dragged.current = next;
     onDrag(next);

@@ -159,7 +159,7 @@ From 1024px to 1535px, the tray becomes a row above the mat, because three colum
 
 **Course Map:** a full-width mat with Chapters as toys along one path. "Coming soon" Chapters are flat outlines without an edge.
 
-The mat snaps to `--mat-cell`. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
+The mat snaps to `--mat-cell`, and Components can use all of it. On a smaller screen it scrolls to any that sit further out. A Component is `--toy-size` square, which is four cells, with at least two free cells between neighbours. In the tray it is `--toy-size-small`. Stack elements with `--layer-*` only.
 
 ## Components on the mat
 

@@ -10,13 +10,16 @@ import type { Scenario } from "./scenario";
 import { Tray } from "./Tray";
 import { useDesignEditor } from "./useDesignEditor";
 import { usePlayback } from "./usePlayback";
+import { useSpare } from "./useSpare";
 import "./simulator.css";
 
 export function Simulator({ scenario }: { scenario: Scenario }) {
   const { traffic } = scenario;
   const matRef = useRef<HTMLDivElement>(null);
+  const groundRef = useRef<HTMLDivElement>(null);
+  const spare = useSpare(groundRef);
   const playback = usePlayback(traffic.seconds);
-  const editor = useDesignEditor(scenario, playback, matRef);
+  const editor = useDesignEditor(scenario, playback, matRef, spare);
   const { elapsed, status, play, pause, reset } = playback;
   const { layout, selected, notice } = editor;
   const { design } = layout;
@@ -45,6 +48,8 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
         <Tray parts={scenario.parts} canUndo={editor.canUndo} onAdd={editor.addPart} onUndo={editor.undoLast} />
         <Mat
           ref={matRef}
+          groundRef={groundRef}
+          spare={spare}
           layout={layout}
           selectedId={selected?.id}
           snapshots={snapshots}

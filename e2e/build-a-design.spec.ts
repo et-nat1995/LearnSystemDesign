@@ -201,3 +201,21 @@ test("components stay put while one is being connected", async ({ page }) => {
   await toy(page, "Database").click();
   await expect(message(page)).toContainText("Put a server between them");
 });
+
+test("components can use the whole mat on a large screen, and stay reachable on a smaller one", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1200 });
+  const database = toy(page, "Database");
+  const before = (await database.boundingBox())!;
+
+  await drag(page, database, 120, 336);
+  const moved = (await database.boundingBox())!;
+  expect(moved.x).toBeCloseTo(before.x + 120, 0);
+  expect(moved.y).toBeCloseTo(before.y + 336, 0);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await database.click();
+  await expect(inspector(page)).toContainText("Database");
+  const mat = (await page.locator(".mat").boundingBox())!;
+  const shown = (await database.boundingBox())!;
+  expect(shown.y + shown.height).toBeLessThanOrEqual(mat.y + mat.height);
+});
