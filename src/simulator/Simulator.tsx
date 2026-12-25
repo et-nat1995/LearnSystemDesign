@@ -15,7 +15,6 @@ import type { Scenario } from "./scenario";
 import { Tray } from "./Tray";
 import { useDesignEditor } from "./useDesignEditor";
 import { usePlayback } from "./usePlayback";
-import { useSpare } from "./useSpare";
 import "./simulator.css";
 
 interface SimulatorProps {
@@ -33,10 +32,8 @@ interface SimulatorProps {
 export function Simulator({ scenario, challenge }: SimulatorProps) {
   const { traffic } = scenario;
   const matRef = useRef<HTMLDivElement>(null);
-  const groundRef = useRef<HTMLDivElement>(null);
-  const spare = useSpare(groundRef);
   const playback = usePlayback(traffic.seconds);
-  const editor = useDesignEditor(scenario, playback, matRef, spare);
+  const editor = useDesignEditor(scenario, playback, matRef);
   const { elapsed, status, play, pause, reset } = playback;
   const { layout, selected, notice } = editor;
   const { design } = layout;
@@ -65,7 +62,7 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
   }
 
   return (
-    <section className="simulator" aria-label="Simulator" onKeyDown={editor.handleKeyDown}>
+    <section className="simulator" aria-label="Simulator">
       {challenge && (
         <ChallengeBrief
           rules={challenge.rules}
@@ -84,8 +81,7 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
         <Tray parts={scenario.parts} canUndo={editor.canUndo} onAdd={editor.addPart} onUndo={editor.undoLast} />
         <Mat
           ref={matRef}
-          groundRef={groundRef}
-          spare={spare}
+          view={editor.view}
           layout={layout}
           selectedId={selected?.id}
           snapshots={snapshots}
@@ -93,6 +89,7 @@ export function Simulator({ scenario, challenge }: SimulatorProps) {
           elapsed={elapsed}
           onChoose={editor.choose}
           onMove={editor.moveTo}
+          onDismiss={editor.dismiss}
           onStep={editor.step}
           onStartConnect={editor.startConnecting}
           onRemove={editor.removeComponent}

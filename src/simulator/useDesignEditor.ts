@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { connectionProblem, inSentence } from "../engine/rules";
 import type { Connection } from "../engine/simulate";
-import { add, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position, type Spare } from "./layout";
+import { add, placeNear, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position } from "./layout";
 import { toyElementId } from "./MatToy";
 import { useHistory } from "./useHistory";
 import type { usePlayback } from "./usePlayback";
+import { useView } from "./useView";
 
 const NOTICE_SECONDS = 3;
 
@@ -13,10 +14,10 @@ export function useDesignEditor(
   initial: Layout,
   { elapsed, status, pause, reset }: ReturnType<typeof usePlayback>,
   matRef: RefObject<HTMLElement | null>,
-  spare: Spare,
 ) {
   const { value: layout, previous, change, undo } = useHistory(initial);
   const { design, positions } = layout;
+  const view = useView(matRef, layout);
   const [selectedId, setSelectedId] = useState<string>();
   const [connectingId, setConnectingId] = useState<string>();
   const [notice, setNotice] = useState<{ text: string; at: number }>();
@@ -28,9 +29,16 @@ export function useDesignEditor(
     shown.current = layout;
   }, [layout, matRef]);
 
+  const selected = design.components.find((c) => c.id === selectedId);
   const componentOf = (id: string) => design.components.find((c) => c.id === id)!;
   const nameOf = (id: string) => inSentence(componentOf(id).name);
   const notify = (text: string) => setNotice({ text, at: elapsed });
+
+  /** Selects a Component and slides it into view. */
+  function select(id: string, position = positions[id]!) {
+    setSelectedId(id);
+    view.slideTo(position);
+  }
 
   function edit(next: Layout) {
     change(next);
@@ -45,10 +53,10 @@ export function useDesignEditor(
   }
 
   function addPart(part: Part) {
-    const added = add(layout, part, spare);
-    if (!added) return notify("There's no room left on the mat. Move or remove a component first.");
+    const position = view.freeSpot(placeNear(layout, part));
+    const added = add(layout, part, position);
     edit(added.layout);
-    setSelectedId(added.id);
+    select(added.id, position);
     notify(`Added ${inSentence(added.name)}.`);
   }
 
@@ -60,7 +68,7 @@ export function useDesignEditor(
 
   function startConnecting(id: string) {
     pause();
-    setSelectedId(id);
+    select(id);
     setConnectingId(id);
     notify(`Choose a component for ${nameOf(id)} to send requests to, or press Escape to cancel.`);
     document.getElementById(toyElementId(id))?.focus();
@@ -71,9 +79,16 @@ export function useDesignEditor(
     setNotice(undefined);
   }
 
+  /** Backs out of one thing at a time: first a connection being made, then the selection. */
+  function dismiss() {
+    if (connectingId !== undefined) cancelConnecting();
+    else setSelectedId(undefined);
+  }
+
   /** Selects a Component, or connects to it if a connection has been started. */
   function choose(id: string) {
-    if (connectingId === undefined) return setSelectedId(id);
+    if (connectingId === undefined) return select(id);
+    view.slideTo(positions[id]!);
     const connection = { from: connectingId, to: id };
     const refusal = connectionProblem(design, connection);
     setConnectingId(undefined);
@@ -88,18 +103,17 @@ export function useDesignEditor(
 
   function moveTo(id: string, position: Position) {
     if (connectingId !== undefined) return;
-    setSelectedId(id);
     const { column, row } = positions[id]!;
+    const free = fits(layout, position, id);
+    select(id, free ? position : positions[id]);
     if (position.column === column && position.row === row) return;
-    if (!fits(layout, position, id)) return notify("Leave some space between components.");
+    if (!free) return notify("Leave some space between components.");
     edit(move(layout, id, position));
   }
 
   function step(id: string, direction: Position) {
     if (connectingId !== undefined) return;
-    const position = nextFree(layout, id, direction, spare);
-    if (position) moveTo(id, position);
-    else notify("There's no room to move it that way. Move another component first.");
+    moveTo(id, nextFree(layout, id, direction));
   }
 
   function undoLast() {
@@ -110,18 +124,29 @@ export function useDesignEditor(
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === "Escape" && connectingId !== undefined) cancelConnecting();
+    if (event.key === "Escape") {
+      // The details are about to close, and focus may be in them.
+      if (connectingId === undefined && selected) document.getElementById(toyElementId(selected.id))?.focus();
+      dismiss();
+    }
     if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
       event.preventDefault();
       undoLast();
     }
   }
 
+  // Clicking plain text leaves nothing focused, so this listens to the whole page.
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
   // Time stands still unless a run is playing, so only then does a notice run out.
   const lasts = status === "finished" ? 0 : NOTICE_SECONDS;
   return {
     layout,
-    selected: design.components.find((c) => c.id === selectedId),
+    view,
+    selected,
     connecting: connectingId !== undefined,
     /** What the last change did, or why it was refused. */
     notice: notice && elapsed - notice.at <= lasts ? notice.text : undefined,
@@ -130,11 +155,11 @@ export function useDesignEditor(
     removeComponent,
     startConnecting,
     cancelConnecting,
+    dismiss,
     choose,
     removeConnection,
     moveTo,
     step,
     undoLast,
-    handleKeyDown,
   };
 }

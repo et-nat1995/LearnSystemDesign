@@ -81,6 +81,7 @@ test("hints appear one at a time, until there are no more", async ({ page }) => 
 });
 
 test("beating the challenge earns stars, and a worse result later doesn't take them away", async ({ page }) => {
+  test.slow(); // three full runs, which can take over 30 seconds in CI
   const chapter = page.getByRole("link", { name: /Scaling and load balancing/ });
   await button(page, "Show a hint").click();
   await balance(page, 4);

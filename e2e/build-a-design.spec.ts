@@ -1,17 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { button, connect, message, toy } from "./simulator";
+import { boxOf, button, connect, drag, message, panBy, toy } from "./simulator";
 
 const inspector = (page: Page) => page.getByRole("region", { name: "Details" });
 const cost = (page: Page) => page.getByRole("group", { name: "Total cost" });
-
-async function drag(page: Page, target: Locator, x: number, y: number) {
-  const box = (await target.boundingBox())!;
-  const start = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x + x, start.y + y, { steps: 5 });
-  await page.mouse.up();
-}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
@@ -196,17 +187,15 @@ test("components stay put while one is being connected", async ({ page }) => {
 test("components can use the whole mat on a large screen, and stay reachable on a smaller one", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1300 });
   const database = toy(page, "Database");
-  const before = (await database.boundingBox())!;
+  const before = await boxOf(database);
 
   await drag(page, database, 120, 336);
-  const moved = (await database.boundingBox())!;
+  const moved = await boxOf(database);
   expect(moved.x).toBeCloseTo(before.x + 120, 0);
   expect(moved.y).toBeCloseTo(before.y + 336, 0);
 
   await page.setViewportSize({ width: 1280, height: 800 });
+  await panBy(page, -120, -200);
   await database.click();
   await expect(inspector(page)).toContainText("Database");
-  const mat = (await page.locator(".mat").boundingBox())!;
-  const shown = (await database.boundingBox())!;
-  expect(shown.y + shown.height).toBeLessThanOrEqual(mat.y + mat.height);
 });
