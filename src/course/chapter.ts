@@ -1,3 +1,4 @@
+import type { Challenge } from "../engine/challenge";
 import type { Component } from "../engine/simulate";
 import type { Scenario } from "../simulator/scenario";
 
@@ -7,12 +8,22 @@ export interface Step {
   id: string;
   name: string;
   warmUp?: WarmUp;
+  challenge?: ChallengeStep;
 }
 
 export interface WarmUp {
   /** Tells the Learner that failing is expected. */
   note: string;
   scenario: Scenario;
+}
+
+export interface ChallengeStep {
+  /** Sets the scene and says how to win. */
+  note: string;
+  scenario: Scenario;
+  rules: Challenge;
+  /** Shown one at a time, from a nudge to nearly the answer. */
+  hints: string[];
 }
 
 export interface Chapter {
