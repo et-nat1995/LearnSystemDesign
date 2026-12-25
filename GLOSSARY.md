@@ -12,6 +12,10 @@ _Avoid_: User, student, player
 A self-contained unit of the course covering one system design topic: a Warm-up, reading and video, a Challenge, then a Defence.
 _Avoid_: Module, unit, course
 
+**Step**:
+One of the four parts of a Chapter, taken in order. It is finished when the Learner moves on from it, beaten or not.
+_Avoid_: Stage, lesson, page
+
 **Simulator**:
 The interactive space where a Learner places Components, sends traffic through them and watches how the system behaves.
 _Avoid_: Sandbox, playground, diagram editor

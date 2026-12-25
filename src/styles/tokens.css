@@ -96,6 +96,7 @@
   --control-lg: 56px;
   --icon-md: 20px;
   --icon-lg: 24px;
+  --step-marker-size: 28px;
 
   /* Layout */
   --page-max: 1200px;
@@ -109,6 +110,7 @@
   --mat-cell: 24px;
   --toy-size: 96px;
   --toy-size-small: 32px;
+  --chapter-toy-width: 300px;
 
   /* Layers */
   --layer-mat: 0;
