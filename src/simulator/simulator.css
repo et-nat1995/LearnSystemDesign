@@ -34,7 +34,7 @@
 
 .run-message { min-height: calc(2em * var(--leading-ui)); text-align: center; }
 .run-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
-.mat-key { font-size: var(--text-sm); color: var(--color-ink-soft); text-align: center; }
+.mat-key { font-size: var(--text-sm); color: var(--color-ink-soft); }
 
 .request-counts { display: none; }
 .request-counts text {

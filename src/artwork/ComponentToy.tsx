@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 import type { Component, LoadState } from "../engine/simulate";
+import { TOY_SIZE } from "./measures";
 import { outline } from "./strokes";
 
 /*
  * Component artwork shared by the Simulator and the videos (ADR-0001).
  * Draws inside any <svg>, needs only tokens.css, and holds no state or motion.
  */
-
-export const TOY_SIZE = 96; // --toy-size: the drawings are plotted on this grid
 
 export const stateLabels: Record<LoadState, string> = {
   calm: "Calm",

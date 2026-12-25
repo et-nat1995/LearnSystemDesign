@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { simulate, SNAPSHOTS_PER_SECOND } from "../engine/simulate";
 import { REQUESTS_PER_BEAD } from "./beads";
 import { Mat } from "./Mat";
-import { describeRun } from "./describeRun";
+import { describeEnd, describeMoment } from "./describeRun";
 import type { Scenario } from "./scenario";
 import { usePlayback } from "./usePlayback";
 import "./simulator.css";
@@ -16,6 +16,9 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
     status === "ready" ? undefined : Math.min(Math.floor(elapsed * SNAPSHOTS_PER_SECOND), snapshots.length - 1);
   const now = current === undefined ? undefined : snapshots[current];
 
+  let message = scenario.intro;
+  if (now) message = status === "finished" ? describeEnd(design, now) : describeMoment(design, now);
+
   return (
     <section className="simulator" aria-label="Simulator">
       <div className="readouts">
@@ -25,8 +28,9 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
         <Readout label="Total cost" value={`$${whole(totalCost)}`} />
       </div>
       <Mat scenario={scenario} snapshots={snapshots} current={current} elapsed={elapsed} />
+      <p className="mat-key moving-requests">Each bead stands for {REQUESTS_PER_BEAD} requests.</p>
       <p className="run-message" role="status">
-        {describeRun(design, now, status)}
+        {message}
       </p>
       <div className="run-controls">
         {status === "running" ? (
@@ -42,7 +46,6 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
           Reset
         </button>
       </div>
-      <p className="mat-key moving-requests">Each bead stands for {REQUESTS_PER_BEAD} requests.</p>
     </section>
   );
 }

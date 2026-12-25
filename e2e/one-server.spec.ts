@@ -31,6 +31,21 @@ test("the server fails once traffic passes its capacity", async ({ page }) => {
   await expect(button(page, "Run again")).toBeVisible();
 });
 
+test("requests reach the server before any travel on to the database", async ({ page }) => {
+  const server = await mat(page).getByText("Server").boundingBox();
+  const furthestBead = async () => {
+    const boxes = await page.getByTestId("bead").evaluateAll((beads) => beads.map((b) => b.getBoundingClientRect().x));
+    return Math.max(...boxes);
+  };
+
+  await button(page, "Run traffic").click();
+  await page.clock.runFor(1_000);
+  expect(await furthestBead()).toBeLessThan(server!.x);
+
+  await page.clock.runFor(2_000);
+  expect(await furthestBead()).toBeGreaterThan(server!.x);
+});
+
 test("a run can be paused, resumed and reset", async ({ page }) => {
   const traffic = readout(page, "Traffic");
 

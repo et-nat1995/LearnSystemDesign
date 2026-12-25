@@ -121,6 +121,8 @@
   --motion-press: 90ms;
   --motion-move: 220ms;
   --motion-celebrate: 600ms;
+  --motion-travel: 1200ms;
+  --motion-fall: 700ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
   --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
@@ -184,5 +186,7 @@
     --motion-press: 0ms;
     --motion-move: 0ms;
     --motion-celebrate: 0ms;
+    --motion-travel: 0ms;
+    --motion-fall: 0ms;
   }
 }

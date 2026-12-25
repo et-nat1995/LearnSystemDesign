@@ -14,11 +14,11 @@ export function usePlayback(seconds: number) {
   useEffect(() => {
     if (!playing || finished) return;
     let last: number | undefined;
-    let frame = requestAnimationFrame(function step(now) {
-      const passed = Math.min((now - (last ?? now)) / 1000, LONGEST_STEP_SECONDS);
+    let frame = requestAnimationFrame(function draw(now) {
+      const step = Math.min((now - (last ?? now)) / 1000, LONGEST_STEP_SECONDS);
       last = now;
-      setElapsed((before) => Math.min(before + passed, seconds));
-      frame = requestAnimationFrame(step);
+      setElapsed((before) => Math.min(before + step, seconds));
+      frame = requestAnimationFrame(draw);
     });
     return () => cancelAnimationFrame(frame);
   }, [playing, finished, seconds]);

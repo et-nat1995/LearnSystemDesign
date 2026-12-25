@@ -2,6 +2,8 @@ import type { Scenario } from "../simulator/scenario";
 
 /** Traffic climbs past what a single server can handle. */
 export const oneServer: Scenario = {
+  title: "One server, rising traffic",
+  intro: "Traffic starts gently, then keeps climbing. Run it and watch what happens.",
   design: {
     components: [
       { id: "clients", kind: "client", name: "Clients" },

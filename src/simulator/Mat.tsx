@@ -1,16 +1,13 @@
-import { ComponentToy, stateLabels, TOY_SIZE } from "../artwork/ComponentToy";
+import { ComponentToy, stateLabels } from "../artwork/ComponentToy";
+import { FALL_SECONDS, LINE_GAP, MAT_CELL, TOY_SIZE, TRAVEL_SECONDS } from "../artwork/measures";
 import { ConnectionLine, DroppedRequest, RequestBead } from "../artwork/Requests";
-import { SNAPSHOTS_PER_SECOND, type Snapshot } from "../engine/simulate";
+import { SNAPSHOTS_PER_SECOND, type Design, type Snapshot } from "../engine/simulate";
 import { beadAges } from "./beads";
 import type { Scenario } from "./scenario";
 
-const CELL = 24; // --mat-cell
-const WIDTH = 36 * CELL;
-const HEIGHT = 12 * CELL;
-const LINE_GAP = 8;
-const TRAVEL_SECONDS = 1.2;
-const FALL_SECONDS = 0.7;
-const FALL_DISTANCE = 4 * CELL;
+const WIDTH = 36 * MAT_CELL;
+const HEIGHT = 12 * MAT_CELL;
+const FALL_DISTANCE = 4 * MAT_CELL;
 
 interface MatProps {
   scenario: Scenario;
@@ -26,20 +23,23 @@ export function Mat({ scenario, snapshots, current, elapsed }: MatProps) {
   const now = current === undefined ? undefined : snapshots[current];
   const corner = (id: string) => {
     const { column, row } = scenario.positions[id]!;
-    return { x: column * CELL, y: row * CELL };
+    return { x: column * MAT_CELL, y: row * MAT_CELL };
   };
   const lines = connections.map(({ from, to }, i) => {
     const start = corner(from);
     const end = corner(to);
     return {
       key: `${from}-${to}`,
+      source: from,
       from: { x: start.x + TOY_SIZE + LINE_GAP, y: start.y + TOY_SIZE / 2 },
       to: { x: end.x - LINE_GAP, y: end.y + TOY_SIZE / 2 },
       passed: (snapshot: Snapshot) => snapshot.passed[i]!,
     };
   });
-  const ages = (count: (snapshot: Snapshot) => number, lifetime: number) =>
-    now ? beadAges(snapshots, count, elapsed, lifetime) : [];
+  // The engine moves traffic instantly. Beads take time to travel, so what
+  // happens at a Component is drawn once the beads that caused it get there.
+  const ages = (id: string, count: (snapshot: Snapshot) => number, lifetime: number) =>
+    now ? beadAges(snapshots, count, elapsed - connectionsBefore(scenario.design, id) * TRAVEL_SECONDS, lifetime) : [];
 
   const description = components
     .map(({ id, kind, name }) => (now && kind !== "client" ? `${name}: ${stateLabels[now.components[id]!.state]}` : name))
@@ -52,8 +52,8 @@ export function Mat({ scenario, snapshots, current, elapsed }: MatProps) {
           <ConnectionLine key={line.key} from={line.from} to={line.to} />
         ))}
         <g className="moving-requests">
-          {lines.map(({ key, from, to, passed }) =>
-            ages(passed, TRAVEL_SECONDS).map((age) => {
+          {lines.map(({ key, source, from, to, passed }) =>
+            ages(source, passed, TRAVEL_SECONDS).map((age) => {
               const progress = age / TRAVEL_SECONDS;
               return (
                 <RequestBead
@@ -93,7 +93,7 @@ export function Mat({ scenario, snapshots, current, elapsed }: MatProps) {
         })}
         <g className="moving-requests">
           {components.map(({ id }) =>
-            ages((snapshot) => snapshot.components[id]!.dropped, FALL_SECONDS).map((age) => {
+            ages(id, (snapshot) => snapshot.components[id]!.dropped, FALL_SECONDS).map((age) => {
               const { x, y } = corner(id);
               const fallen = (age / FALL_SECONDS) ** 2;
               return (
@@ -109,4 +109,9 @@ export function Mat({ scenario, snapshots, current, elapsed }: MatProps) {
       </svg>
     </div>
   );
+}
+
+/** How many connections a request crosses to reach a Component, by the longest way. */
+function connectionsBefore(design: Design, id: string): number {
+  return Math.max(0, ...design.connections.filter((c) => c.to === id).map((c) => 1 + connectionsBefore(design, c.from)));
 }
