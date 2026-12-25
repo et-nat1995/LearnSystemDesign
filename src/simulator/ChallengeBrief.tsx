@@ -23,7 +23,7 @@ export function ChallengeBrief({ rules, bestStars, traffic, result }: ChallengeB
 
   return (
     <div className="brief">
-      <Group label="Expected traffic">
+      <Group label="Expected traffic" className="brief-traffic">
         <p>{describeTraffic(traffic)}</p>
       </Group>
       <Group label="Targets">
@@ -68,10 +68,17 @@ export function ChallengeBrief({ rules, bestStars, traffic, result }: ChallengeB
   );
 }
 
+interface GroupProps {
+  label: string;
+  shown?: string;
+  className?: string;
+  children: ReactNode;
+}
+
 /** Shows its label, or other words in its place. */
-function Group({ label, shown = label, children }: { label: string; shown?: string; children: ReactNode }) {
+function Group({ label, shown = label, className, children }: GroupProps) {
   return (
-    <div role="group" aria-label={label}>
+    <div className={className} role="group" aria-label={label}>
       <p className="brief-label">{shown}</p>
       {children}
     </div>

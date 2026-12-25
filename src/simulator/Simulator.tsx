@@ -8,6 +8,7 @@ import { ChallengeBrief } from "./ChallengeBrief";
 import { describeScore } from "./describeChallenge";
 import { describeEnd, describeMoment } from "./describeRun";
 import { dollars, whole } from "./format";
+import { GoalPanel } from "./GoalPanel";
 import { Hints } from "./Hints";
 import { Inspector } from "./Inspector";
 import { Mat } from "./Mat";
@@ -67,10 +68,7 @@ export function Simulator({ scenario, note, challenge }: SimulatorProps) {
 
   return (
     <section className="simulator" aria-label="Simulator">
-      <section className="panel goal" aria-label="Goal">
-        <h1 tabIndex={-1}>{scenario.title}</h1>
-        <p>{note}</p>
-        <p className="wider-screen">The simulator needs a wider screen. Open it on a laptop to run this design.</p>
+      <GoalPanel title={scenario.title} note={note}>
         {challenge && (
           <>
             <ChallengeBrief
@@ -82,7 +80,7 @@ export function Simulator({ scenario, note, challenge }: SimulatorProps) {
             <Hints hints={challenge.hints} />
           </>
         )}
-      </section>
+      </GoalPanel>
       <div className="panel readouts">
         <Readout label="Traffic" value={now && `${whole(now.requestsPerSecond)} per second`} />
         <Readout label="Response time" value={now && `${whole(now.responseTimeMs)} ms`} />
