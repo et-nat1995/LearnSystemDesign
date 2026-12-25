@@ -5,6 +5,8 @@ export const toy = (page: Page, name: string) =>
   page.getByRole("group", { name: "Design" }).getByRole("button", { name: new RegExp(`^${name}(:|$)`) });
 export const message = (page: Page) => page.getByRole("status");
 
+/** The offer to continue, which sits beside the result message rather than in the top left panel. */
+export const nextOffer = (page: Page) => page.locator(".controls").getByRole("button", { name: /^Continue to the / });
 export const mat = (page: Page) => page.locator(".mat");
 /** The part of the mat that no panel covers. */
 export const clearArea = (page: Page) => page.locator(".clear-area");
