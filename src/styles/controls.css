@@ -43,3 +43,5 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.text-link { display: inline-flex; align-items: center; min-height: var(--control-md); color: var(--accent-text); }

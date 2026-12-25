@@ -1,0 +1,64 @@
+.step-marker { border-style: dashed; }
+
+.step-marker {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--step-marker-size);
+  height: var(--step-marker-size);
+  border: var(--stroke-control) solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font: var(--weight-strong) var(--text-sm)/1 var(--font-display);
+}
+.step-marker-finished { border-color: var(--accent-edge); background: var(--accent); color: var(--color-on-bright); }
+.step-marker svg { width: var(--icon-md); fill: none; stroke: currentColor; stroke-width: var(--stroke-control); stroke-linecap: round; stroke-linejoin: round; }
+
+/* The Course Map: a path runs behind the toys, down on small screens and across on large ones */
+.course-map {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-7) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: radial-gradient(circle, var(--color-mat-dot) 1.5px, transparent 2px) center / var(--mat-cell) var(--mat-cell) var(--color-mat);
+  list-style: none;
+}
+.course-map li { position: relative; width: 100%; max-width: var(--chapter-toy-width); }
+.course-map li + li::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  height: var(--space-8);
+  border-left: var(--stroke-toy) solid var(--color-ink);
+}
+@media (min-width: 1024px) {
+  .course-map { flex-direction: row; justify-content: center; }
+  .course-map li + li::before { bottom: 50%; left: auto; right: 100%; width: var(--space-8); height: 0; border-left: 0; border-top: var(--stroke-toy) solid var(--color-ink); }
+}
+
+.chapter-toy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--stroke-toy) solid var(--color-outline);
+  border-radius: var(--radius-toy);
+  background: var(--color-page);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 var(--edge-rest) 0 var(--color-outline);
+  transition: transform var(--motion-press), box-shadow var(--motion-press);
+}
+a.chapter-toy:hover { background: var(--color-surface); }
+a.chapter-toy:active { transform: translateY(var(--edge-rest)); box-shadow: none; }
+.chapter-toy > svg { width: var(--toy-size); height: var(--toy-size); }
+.chapter-toy-soon { border: var(--stroke-toy) dashed var(--color-line-strong); background: none; color: var(--color-ink-soft); box-shadow: none; }
+.chapter-progress { display: flex; gap: var(--space-2); }
+.chapter-action { color: var(--accent-text); font-weight: var(--weight-strong); text-decoration: underline; }
