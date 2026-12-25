@@ -79,7 +79,7 @@ Gabarito was drawn for a learning platform, and Atkinson for low-vision readers.
 | `--text-3xl` | Chapter title, once per Chapter |
 | `--text-2xl` | Screen title |
 | `--text-xl` | Section heading, Budget |
-| `--text-lg` | Subheading, lesson opening paragraph, live numbers, folded goal title |
+| `--text-lg` | Subheading, lesson opening paragraph, live numbers, title and Budget of the folded goal |
 | `--text-body` | Lesson text |
 | `--text-md` | Interface text, buttons, fields |
 | `--text-sm` | Captions and secondary labels; the smallest size allowed |
