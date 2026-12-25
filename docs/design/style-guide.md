@@ -52,7 +52,7 @@ One filled accent button per view. Links are `--accent-text` and always underlin
 |---|---|---|---|
 | `calm` | Load up to 70% of capacity | Smile | Calm |
 | `busy` | Above 70%, up to 100% | Flat mouth, one sweat drop | Busy |
-| `overloaded` | Above 100%, queue building | Open mouth, sweat drops | Overloaded |
+| `overloaded` | Above 100%, or a queue still waiting | Open mouth, sweat drops | Overloaded |
 | `failing` | Queue full, requests dropped | Crosses for eyes | Dropping requests |
 
 State colour appears in the gauge and badge only. `--state-*` is a fill; `--state-*-text` is for words on the page or a surface. Target results use `calm` for met and `overloaded` for missed, with a tick or cross.
@@ -185,6 +185,7 @@ Motion shows cause and effect: a press, a move, traffic flowing, a result.
 
 - Pressing uses `--motion-press`. Moving and opening use `--motion-move` with `--ease-out`.
 - `--motion-celebrate` with `--ease-bounce` is for one moment only: Stars landing after a beaten Challenge.
+- `--motion-travel` is how long a bead takes to cross a connection, and `--motion-fall` how long a dropped request takes to fall. Drawing code copies both in `src/artwork/measures.ts`, along with the sizes it calculates with.
 - Content appears in place, without entrance animation.
 - With reduced motion, the tokens drop to zero. Travelling beads are replaced by a live request count on each connection, and faces change without shaking.
 

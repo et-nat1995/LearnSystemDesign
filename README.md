@@ -22,7 +22,7 @@ npm install && npm start
 
 | Folder | Holds |
 |---|---|
-| `src/engine` | Simulation rules. No React, browser or clock, enforced by its own `tsconfig.json` |
+| `src/engine` | Simulation rules. No React, browser or clock. Its own `tsconfig.json` leaves out browser types |
 | `src/artwork` | Component drawings, shared by the Simulator and the videos |
 | `src/simulator` | The mat, playback and readouts. No simulation rules |
 | `src/content` | Course content, separate from app code |

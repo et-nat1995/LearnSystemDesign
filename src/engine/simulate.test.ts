@@ -69,6 +69,26 @@ describe("load states", () => {
   });
 });
 
+describe("a server catching up after a burst", () => {
+  it("stays overloaded until its queue is empty", () => {
+    // 100 are waiting after 2 seconds. At 50 per second it clears 50 more than arrive.
+    const burst: Traffic = {
+      seconds: 6,
+      rates: [
+        { second: 0, requestsPerSecond: 150 },
+        { second: 1.9, requestsPerSecond: 150 },
+        { second: 2, requestsPerSecond: 50 },
+      ],
+    };
+    const { snapshots } = simulate(design, burst);
+    const serverAt = (second: number) => snapshots.find((s) => s.second === second)!.components.server!;
+
+    expect(serverAt(3).waiting).toBeGreaterThan(0);
+    expect(serverAt(3).state).toBe("overloaded");
+    expect(serverAt(5)).toMatchObject({ state: "calm", waiting: 0 });
+  });
+});
+
 describe("a run", () => {
   it("adds up the cost of every component", () => {
     expect(simulate(design, steady(60)).totalCost).toBe(140);

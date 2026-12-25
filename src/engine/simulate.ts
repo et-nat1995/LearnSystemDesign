@@ -109,7 +109,7 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
         droppedNow += result.dropped;
         const load = (arrived * SNAPSHOTS_PER_SECOND) / component.capacity;
         states[component.id] = {
-          state: loadState(load, result.dropped),
+          state: loadState(load, result.waiting, result.dropped),
           load,
           waiting: result.waiting,
           dropped: droppedSoFar,
@@ -153,9 +153,9 @@ function work(component: WorkingComponent, arrived: number, alreadyWaiting: numb
   return { finished, waiting, dropped: left - waiting };
 }
 
-function loadState(load: number, droppedNow: number): LoadState {
+function loadState(load: number, waiting: number, droppedNow: number): LoadState {
   if (droppedNow > 0) return "failing";
-  if (load > 1) return "overloaded";
+  if (load > 1 || waiting > 0) return "overloaded";
   return load > 0.7 ? "busy" : "calm";
 }
 
@@ -172,12 +172,12 @@ function rateAt({ rates }: Traffic, second: number): number {
 /** Average time along the paths a request can take, starting from the clients. */
 function responseTime(design: Design, components: Component[], delays: Map<string, number>): number {
   const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
-  const from = new Map<string, number>();
+  const onward = new Map<string, number>();
   for (const { id } of components.toReversed()) {
-    const next = design.connections.filter((c) => c.from === id).map((c) => from.get(c.to) ?? 0);
-    from.set(id, (delays.get(id) ?? 0) + average(next));
+    const next = design.connections.filter((c) => c.from === id).map((c) => onward.get(c.to) ?? 0);
+    onward.set(id, (delays.get(id) ?? 0) + average(next));
   }
-  return average(components.filter((c) => c.kind === "client").map((c) => from.get(c.id) ?? 0));
+  return average(components.filter((c) => c.kind === "client").map((c) => onward.get(c.id) ?? 0));
 }
 
 /** Components sorted so that each comes after everything that sends it traffic. */
