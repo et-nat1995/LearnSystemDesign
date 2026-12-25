@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
+import type { StarCount } from "../engine/challenge";
 
 /** What is saved in the browser. When its shape changes, raise the version and migrate older data in `read`. */
 export interface Progress {
-  version: 1;
+  version: 2;
   /** Ids of finished steps, by Chapter id. */
   finished: Record<string, string[]>;
+  /** The most Stars earned in a Challenge, by Chapter id. */
+  stars: Record<string, StarCount>;
 }
 
 const KEY = "progress";
 /** Holds saved data this version can't read, so that starting afresh doesn't destroy it. */
 const UNREADABLE_KEY = "progress-unreadable";
 
-const nothingFinished: Progress = { version: 1, finished: {} };
+const nothingFinished: Progress = { version: 2, finished: {}, stars: {} };
 
 /** The Learner's progress, saved as it changes and kept in step with other tabs. */
 export function useProgress() {
@@ -23,19 +26,28 @@ export function useProgress() {
     return () => window.removeEventListener("storage", update);
   }, []);
 
+  function change(next: Progress) {
+    setProgress(next);
+    save(next);
+  }
+
   return {
     progress,
     finish(chapterId: string, stepId: string) {
       const before = finishedIn(progress, chapterId);
       if (before.includes(stepId)) return;
-      const next = { ...progress, finished: { ...progress.finished, [chapterId]: [...before, stepId] } };
-      setProgress(next);
-      save(next);
+      change({ ...progress, finished: { ...progress.finished, [chapterId]: [...before, stepId] } });
+    },
+    /** Keeps the Stars unless an earlier result was as good or better. */
+    earn(chapterId: string, stars: StarCount) {
+      if (stars <= bestStarsIn(progress, chapterId)) return;
+      change({ ...progress, stars: { ...progress.stars, [chapterId]: stars } });
     },
   };
 }
 
 export const finishedIn = ({ finished }: Progress, chapterId: string): string[] => finished[chapterId] ?? [];
+export const bestStarsIn = ({ stars }: Progress, chapterId: string): StarCount => stars[chapterId] ?? 0;
 
 function load(): Progress {
   try {
@@ -58,11 +70,18 @@ function save(progress: Progress) {
 /** Understands saved data, or returns nothing if it can't. */
 function read(saved: string | null): Progress | undefined {
   try {
-    const value = JSON.parse(saved ?? "null") as Partial<Progress> | null;
+    const value = JSON.parse(saved ?? "null") as { version?: unknown; finished?: unknown; stars?: unknown } | null;
     const { version, finished } = value ?? {};
-    if (version !== 1 || typeof finished !== "object" || finished === null) return undefined;
-    return Object.values(finished).every(Array.isArray) ? { version, finished } : undefined;
+    // Version 1 came before Stars.
+    const stars = version === 1 ? {} : value?.stars;
+    if ((version !== 1 && version !== 2) || !isRecord(finished) || !isRecord(stars)) return undefined;
+    if (!Object.values(finished).every(Array.isArray)) return undefined;
+    if (!Object.values(stars).every((count) => [1, 2, 3].includes(count as number))) return undefined;
+    return { version: 2, finished: finished as Progress["finished"], stars: stars as Progress["stars"] };
   } catch {
     return undefined;
   }
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
