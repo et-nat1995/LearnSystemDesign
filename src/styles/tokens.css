@@ -22,6 +22,10 @@
   --color-mat: light-dark(#ffdfc0, #3b2549);
   --color-mat-dot: light-dark(#e9bc92, #5a3f6c);
 
+  /* Panels that float over the mat. Below 88%, small text falls short of 4.5:1 */
+  --panel-opacity: 90%;
+  --color-panel: color-mix(in srgb, var(--color-surface) var(--panel-opacity), transparent);
+
   /* Drawn artwork: identical in both modes, except the outline */
   --color-outline: light-dark(#2b1736, #140a1b);
   --color-on-bright: #2b1736;
