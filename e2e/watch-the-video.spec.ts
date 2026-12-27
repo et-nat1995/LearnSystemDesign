@@ -1,10 +1,25 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { script } from "../src/content/scaling-and-load-balancing/video/script";
 
-test("the video plays with captions that match its script", async ({ page }) => {
+const chapterVideo = (page: Page) => page.getByLabel("Video: from one server to several");
+const spoken = script.flatMap((scene) => scene.lines.map((line) => line.text));
+
+const play = (video: Locator) =>
+  video.evaluate((element: HTMLVideoElement) => {
+    // Muted, because browsers may refuse to start sound without a click.
+    element.muted = true;
+    return element.play();
+  });
+const read = (video: Locator, property: "currentTime" | "duration") =>
+  video.evaluate((element: HTMLVideoElement, name) => element[name], property);
+
+test.beforeEach(async ({ page }) => {
   await page.goto("/#/scaling-and-load-balancing/warm-up");
   await page.getByRole("button", { name: "Continue to the reading and video" }).first().click();
-  const video = page.getByLabel("Video: one server running out of room");
+});
+
+test("the lesson has a video of 2 to 3 minutes, with captions that match its script", async ({ page }) => {
+  const video = chapterVideo(page);
   await expect(video).toBeVisible();
 
   // If the words differ, the script was edited without running `npm run video`.
@@ -12,16 +27,34 @@ test("the video plays with captions that match its script", async ({ page }) => 
     video.evaluate((element: HTMLVideoElement) =>
       [...(element.textTracks[0]?.cues ?? [])].map((cue) => ({ text: (cue as VTTCue).getCueAsHTML().textContent, end: cue.endTime })),
     );
-  await expect.poll(async () => (await captions()).map((cue) => cue.text)).toEqual(script.lines.map((line) => line.text));
+  await expect.poll(async () => (await captions()).map((cue) => cue.text)).toEqual(spoken);
   await expect(video).toHaveJSProperty("textTracks.0.mode", "showing");
 
   const lastCaptionEnds = (await captions()).at(-1)!.end;
-  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.duration)).toBeGreaterThanOrEqual(lastCaptionEnds);
+  await expect.poll(() => read(video, "duration")).toBeGreaterThanOrEqual(lastCaptionEnds);
+  expect(await read(video, "duration")).toBeGreaterThanOrEqual(120);
+  expect(await read(video, "duration")).toBeLessThanOrEqual(180);
+});
 
-  // Muted, because browsers may refuse to start sound without a click.
-  await video.evaluate((element: HTMLVideoElement) => {
-    element.muted = true;
-    return element.play();
-  });
-  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.5);
+test("the video can be paused, seeked and replayed", async ({ page }) => {
+  const video = chapterVideo(page);
+  await expect(video).toHaveAttribute("controls");
+  await play(video);
+  await expect.poll(() => read(video, "currentTime")).toBeGreaterThan(0.5);
+
+  await video.evaluate((element: HTMLVideoElement) => element.pause());
+  await expect(video).toHaveJSProperty("paused", true);
+
+  const nearTheEnd = (await read(video, "duration")) - 1;
+  await video.evaluate((element: HTMLVideoElement, second) => {
+    element.currentTime = second;
+  }, nearTheEnd);
+  await expect(video).toHaveJSProperty("seeking", false);
+  expect(await read(video, "currentTime")).toBeCloseTo(nearTheEnd, 0);
+
+  await play(video);
+  await expect(video).toHaveJSProperty("ended", true);
+  await play(video);
+  await expect(video).toHaveJSProperty("ended", false);
+  expect(await read(video, "currentTime")).toBeLessThan(10);
 });
