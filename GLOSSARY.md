@@ -16,6 +16,10 @@ _Avoid_: Module, unit, course
 One of the four parts of a Chapter, taken in order. It is finished when the Learner moves on from it, beaten or not.
 _Avoid_: Stage, lesson, page
 
+**Lesson**:
+The illustrated reading in a Chapter that explains why the Warm-up failed and what to do about it.
+_Avoid_: Article, theory
+
 **Simulator**:
 The interactive space where a Learner places Components, sends traffic through them and watches how the system behaves.
 _Avoid_: Sandbox, playground, diagram editor

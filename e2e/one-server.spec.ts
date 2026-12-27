@@ -51,7 +51,7 @@ test("a finished warm-up offers the next step, which is reachable by keyboard an
   }
   await expect(next).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reading and video");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Why one server wasn't enough");
 });
 
 test("the next step's offer goes away on a design change", async ({ page }) => {

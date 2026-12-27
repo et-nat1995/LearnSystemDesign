@@ -45,7 +45,7 @@ const bodies: Record<Component["kind"], { faceY: number; shape: ReactNode; detai
   },
 };
 
-interface ComponentToyProps {
+export interface ComponentToyProps {
   kind: Component["kind"];
   name?: string;
   x: number;
