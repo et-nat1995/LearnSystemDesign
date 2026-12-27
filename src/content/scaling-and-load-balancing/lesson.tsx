@@ -62,7 +62,7 @@ function WhatWentWrong() {
         src={video}
         captions={captions}
         title="one server running out of room"
-        caption="The warm-up again, in 15 seconds. Watch the number waiting: requests are dropped only once it stops growing."
+        caption="The warm-up again. Watch the number waiting: requests are dropped only once it stops growing."
       />
       <Passage
         terms={{

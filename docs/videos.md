@@ -4,7 +4,7 @@ Each video is made on your own computer from a script in the repo. The finished 
 
 ## Change a video
 
-1. Edit `src/content/scaling-and-load-balancing/video/script.ts`. Each line is read aloud and becomes one caption. `showing` is the second of the Warm-up's run on screen as the line begins.
+1. Edit `src/content/scaling-and-load-balancing/video/script.ts`. Each line is read aloud and becomes one caption. `showing` is the second of the Warm-up's run on screen as the line begins, and has to be later than the line before.
 2. Run `npx playwright install chromium` if you haven't before. The animation is drawn in that browser.
 3. Run the command below. It takes about a minute, plus a one-time download of the voice model (326 MB, kept in `.cache/`).
 4. Watch the result in the app, then commit the script, `video.webm` and `captions.vtt` together.
@@ -13,7 +13,7 @@ Each video is made on your own computer from a script in the repo. The finished 
 npm run video
 ```
 
-A browser test fails if the script and the captions have different words, which means the command wasn't run after an edit.
+A browser test fails if the script and the captions have different words, which means the command wasn't run after an edit. It can't notice a changed `showing` or voice, so run the command after those too.
 
 ## The voice
 

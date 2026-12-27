@@ -5,6 +5,7 @@ import { ConnectionLine } from "../artwork/Requests";
 import { warmUp } from "../content/scaling-and-load-balancing/warm-up";
 import { simulate, SNAPSHOTS_PER_SECOND } from "../engine/simulate";
 import { FallingRequests, linesOf, MovingRequests } from "../simulator/Traffic";
+import { whole } from "../simulator/format";
 import { runSecondAt, type Cue } from "./script";
 
 export type VideoProps = {
@@ -30,7 +31,7 @@ const lines = linesOf(design, cornerOf);
 /** The Warm-up's run, paced to fit the narration. */
 export function Video({ cues, recordings }: VideoProps) {
   const { fps, width, height } = useVideoConfig();
-  const elapsed = Math.min(runSecondAt(cues, useCurrentFrame() / fps), traffic.seconds);
+  const elapsed = runSecondAt(cues, useCurrentFrame() / fps, traffic.seconds);
   const now = snapshots[Math.min(Math.floor(elapsed * SNAPSHOTS_PER_SECOND), snapshots.length - 1)]!;
   const moment = { design, snapshots, elapsed };
 
@@ -51,8 +52,8 @@ export function Video({ cues, recordings }: VideoProps) {
           <Reading above="server">{`${roundToTen(now.components.server!.waiting)} waiting`}</Reading>
         </svg>
       </div>
-      {cues.map(({ start, text }, i) => (
-        <Sequence key={text} from={Math.round(start * fps)}>
+      {cues.map(({ start }, i) => (
+        <Sequence key={recordings[i]} from={Math.round(start * fps)}>
           <Html5Audio src={staticFile(recordings[i]!)} />
         </Sequence>
       ))}
@@ -75,4 +76,4 @@ function Reading({ above, children }: { above: string; children: string }) {
 }
 
 /** Steadier to read than a number whose last digit changes ten times a second. */
-const roundToTen = (value: number) => (Math.round(value / 10) * 10).toLocaleString("en");
+const roundToTen = (value: number) => whole(Math.round(value / 10) * 10);

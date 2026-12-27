@@ -10,7 +10,10 @@ export interface VideoScript {
 
 export interface ScriptLine {
   text: string;
-  /** The second of the simulated run on screen as the line begins. The run slows down or speeds up to fit. */
+  /**
+   * The second of the simulated run on screen as the line begins, later than
+   * the line before it. The run slows down or speeds up to fit.
+   */
   showing: number;
 }
 
@@ -27,6 +30,10 @@ const ENDING_SECONDS = 2;
 
 /** Places each line after the one before it, given how long each takes to say. */
 export function cuesFor({ lines }: VideoScript, spokenSeconds: number[]): Cue[] {
+  if (lines.length === 0) throw new Error("The script has no lines.");
+  const early = lines.find((line, i) => i > 0 && line.showing <= lines[i - 1]!.showing);
+  if (early) throw new Error(`"${early.text}" has to show a later moment than the line before it.`);
+
   let start = PAUSE_SECONDS;
   return lines.map((line, i) => {
     const end = start + spokenSeconds[i]!;
@@ -36,23 +43,28 @@ export function cuesFor({ lines }: VideoScript, spokenSeconds: number[]): Cue[] 
   });
 }
 
-export const videoSeconds = (cues: Cue[]) => (cues.at(-1)?.end ?? 0) + ENDING_SECONDS;
+export const videoSeconds = (cues: Cue[]) => cues.at(-1)!.end + ENDING_SECONDS;
 
-/** The second of the run to show at a moment of the video. */
-export function runSecondAt(cues: Cue[], second: number): number {
+/** The second of a run lasting `runSeconds` to show at a moment of the video. */
+export function runSecondAt(cues: Cue[], second: number, runSeconds: number): number {
   const next = cues.findIndex((cue) => cue.start > second);
   if (next === 0) return cues[0]!.showing;
   const from = cues.at(next === -1 ? -1 : next - 1)!;
   const to = cues[next];
-  // After the last line begins there is nothing to keep up with, so the run plays in real time.
-  const speed = to ? (to.showing - from.showing) / (to.start - from.start) : 1;
+  // The last line plays in real time, or slower if the run would end before the video does.
+  const speed = to
+    ? (to.showing - from.showing) / (to.start - from.start)
+    : Math.min(1, (runSeconds - from.showing) / (videoSeconds(cues) - from.start));
   return from.showing + (second - from.start) * speed;
 }
 
 /** The captions file, in the format browsers read. */
 export function toWebVtt(cues: Cue[]): string {
-  const blocks = cues.map(({ start, end, text }) => `${timestamp(start)} --> ${timestamp(end)}\n${text}\n`);
+  const blocks = cues.map(({ start, end, text }) => `${timestamp(start)} --> ${timestamp(end)}\n${escaped(text)}\n`);
   return ["WEBVTT\n", ...blocks].join("\n");
 }
+
+/** Browsers read these two as the start of a tag or a special character. */
+const escaped = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 
 const timestamp = (seconds: number) => new Date(Math.round(seconds * 1000)).toISOString().slice(11, 23);

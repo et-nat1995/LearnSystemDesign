@@ -14,7 +14,8 @@ const nothingYet: VideoProps = { cues: [], recordings: [] };
 document.documentElement.dataset.mode = "light";
 
 function Root() {
-  // Text drawn before its font arrives would be rendered in the wrong one.
+  // Text drawn before its font arrives would be rendered in the wrong one. Copies
+  // --weight-strong and --font-display, so change them together.
   const [font] = useState(() => delayRender("Loading the display font"));
   useEffect(() => {
     document.fonts.load('650 1rem "Gabarito Variable"').then(() => continueRender(font), cancelRender);
