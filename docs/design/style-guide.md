@@ -149,6 +149,11 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 | 240       |  up to --measure       |  240        |
 ```
 
+- **Aside:** each definition or source starts level with the passage it supports. Moved inline, it follows that passage on a `--color-surface` panel.
+- **Opening paragraph:** the first one of the lesson only, in `--text-lg`.
+- **Pictures:** still Components on a `--color-surface` panel with `--radius-panel`, never on a mat, because they can't be played with. A caption below says what to notice.
+- **Picture direction:** a design runs across when its panel has at least 520px inside, and down when it has less, so that its labels stay readable.
+
 **Simulator:** the mat fills the window and everything else floats over it in panels. The page never scrolls. The Warm-up and the Challenge share one layout.
 
 ```
