@@ -13,6 +13,10 @@ export const lesson: Lesson = {
     <>
       <WhatWentWrong />
       <WhenToAddServers />
+      <WhatALoadBalancerDoes />
+      <WhatTheyCost />
+      <WhatTheSimulatorSimplifies />
+      <BeforeTheChallenge />
     </>
   ),
 };
@@ -119,6 +123,175 @@ function WhenToAddServers() {
           not the loss of a server: the one left would be back at 160%. Where failure is costly, teams add one or two
           servers beyond what the traffic needs.
         </p>
+      </Passage>
+    </Section>
+  );
+}
+
+function WhatALoadBalancerDoes() {
+  return (
+    <Section title="What a load balancer does">
+      <Passage
+        terms={{ "Load balancer": "A component that receives every request and passes each one to one of several servers." }}
+        sources={[sources.frontendBalancing]}
+      >
+        <p>
+          A second server doesn't help if nobody sends it anything. Clients know one address, and it leads to the first
+          server.
+        </p>
+        <p>
+          A <dfn>load balancer</dfn> takes over that address and shares the requests between the servers behind it.
+          Clients don't know how many servers there are, so you can add or remove one without telling them.
+        </p>
+      </Passage>
+      <Diagram
+        groups={[
+          [{ kind: "client", name: "Clients" }],
+          [{ kind: "load-balancer", name: "Load balancer", load: 0.16 }],
+          [
+            { kind: "server", name: "Server", state: "busy", load: 0.8 },
+            { kind: "server", name: "Server 2", state: "busy", load: 0.8 },
+          ],
+          [{ kind: "database", name: "Database", load: 0.4 }],
+        ]}
+        description="Clients send requests to a load balancer, which shares them between two servers. Both servers are busy but keeping up, and they use the same database."
+        caption="The warm-up's traffic, shared between two servers. Every request is answered, in 55 ms."
+      />
+      <Passage
+        terms={{
+          "Round robin": "Giving each server the next request in turn.",
+          "Least connections": "Giving the next request to the server with the fewest in progress.",
+        }}
+        sources={[sources.nginxBalancing]}
+      >
+        <p>
+          The simplest way to share is <dfn>round robin</dfn>: first server, second server, first again. It works well when
+          requests take about the same time. When some take much longer, <dfn>least connections</dfn> is fairer, because a
+          server stuck on slow work gets less of the new work.
+        </p>
+      </Passage>
+      <Passage
+        terms={{ "Health check": "A regular test of whether a server can still answer." }}
+        sources={[sources.elasticBalancing]}
+      >
+        <p>
+          A load balancer can also run a <dfn>health check</dfn> on each server. When a server stops answering, the load
+          balancer sends requests only to the healthy ones until it recovers.
+        </p>
+      </Passage>
+    </Section>
+  );
+}
+
+function WhatTheyCost() {
+  return (
+    <Section title="What they cost">
+      <Passage sources={[sources.balancerPricing]}>
+        <p>
+          <strong>Money.</strong> In the simulator, the warm-up's first design costs 140. A load balancer and a second
+          server bring it to 220. Cloud load balancers are priced in a similar way: you pay for every
+          hour one runs, busy or not, plus an amount for the traffic it handles.
+        </p>
+        <p>
+          <strong>Time.</strong> Each request makes one more stop. Here that adds 5 ms.
+        </p>
+      </Passage>
+      <Diagram
+        groups={[
+          [{ kind: "client", name: "Clients" }],
+          [{ kind: "load-balancer", name: "Load balancer", load: 0.16 }],
+          [{ kind: "server", name: "Server", state: "failing", load: 1.6 }],
+          [{ kind: "database", name: "Database", load: 0.25 }],
+        ]}
+        description="Clients send requests to a load balancer with only one server behind it. The server is still dropping requests."
+        caption="A load balancer adds no capacity of its own. With one server behind it, you pay 30 more and drop just as many requests."
+      />
+      <Passage
+        terms={{ Stateless: "Keeping nothing between requests that another server would need." }}
+        sources={[sources.processes]}
+      >
+        <p>
+          <strong>Changes to your code.</strong> A client's next request may reach a different server. If you keep
+          sessions or uploaded files on one server, the others can't see them. Servers that share traffic should
+          be <dfn>stateless</dfn>, with anything worth keeping in a database or another shared store.
+        </p>
+      </Passage>
+      <Passage
+        terms={{ "Single point of failure": "A part that takes the whole system down when it fails." }}
+        sources={[sources.elasticBalancing, sources.scalingPartitioning]}
+      >
+        <p>
+          <strong>New weak spots.</strong> Every request now goes through the load balancer, so a lone one is
+          a <dfn>single point of failure</dfn>. Real setups run more than one, often in separate data centres.
+        </p>
+        <p>
+          The servers also share one database. Add enough of them and the database becomes the next bottleneck, and a
+          database is much harder to scale out.
+        </p>
+      </Passage>
+    </Section>
+  );
+}
+
+function WhatTheSimulatorSimplifies() {
+  return (
+    <Section title="What the simulator simplifies">
+      <Passage sources={[sources.handlingOverload, sources.loadShedding]}>
+        <p>The simulator keeps the ideas and leaves out much of the mess. In real systems:</p>
+        <ul>
+          <li>
+            <strong>Requests differ.</strong> Some need far more work than others. Here they all cost the same.
+          </li>
+          <li>
+            <strong>Servers slow down before they are full.</strong> Here a server runs at full speed right up to its
+            capacity.
+          </li>
+          <li>
+            <strong>Traffic is never shared perfectly.</strong> Here every server gets exactly the same amount.
+          </li>
+        </ul>
+      </Passage>
+      <Diagram
+        groups={[
+          [{ kind: "load-balancer", name: "Load balancer", load: 0.16 }],
+          [
+            { kind: "server", name: "Server", state: "calm", load: 0.5 },
+            { kind: "server", name: "Server 2", state: "overloaded", load: 1.1 },
+          ],
+        ]}
+        description="A load balancer with two servers behind it. One server is calm and the other is overloaded."
+        caption="What can happen outside the simulator: one server gets the slow requests and struggles while the other has room."
+      />
+      <Passage sources={[sources.cascadingFailures, sources.autoscaling]}>
+        <ul>
+          <li>
+            <strong>Clients try again.</strong> When requests fail, retries add even more traffic, which can keep a
+            struggling system down. Here each request is sent once.
+          </li>
+          <li>
+            <strong>Servers crash, and new ones take time to start.</strong> Here every component works from the first
+            second to the last.
+          </li>
+          <li>
+            <strong>Prices and capacities vary.</strong> The numbers here are made up to be easy to compare. Measure your
+            own system with a load test before you rely on any.
+          </li>
+        </ul>
+      </Passage>
+    </Section>
+  );
+}
+
+function BeforeTheChallenge() {
+  return (
+    <Section title="Before the challenge">
+      <Passage>
+        <p>Three questions will help with the next design, and with most real ones:</p>
+        <ul>
+          <li>Which component is the bottleneck?</li>
+          <li>Does traffic pass its capacity for a moment, or does it stay there?</li>
+          <li>What does the fix cost, and where does the next bottleneck appear?</li>
+        </ul>
       </Passage>
     </Section>
   );
