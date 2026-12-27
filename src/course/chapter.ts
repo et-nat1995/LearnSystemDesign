@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import type { Challenge } from "../engine/challenge";
 import type { Component } from "../engine/simulate";
 import type { Scenario } from "../simulator/scenario";
@@ -8,6 +9,7 @@ export interface Step {
   id: string;
   name: string;
   warmUp?: WarmUp;
+  lesson?: Lesson;
   challenge?: ChallengeStep;
 }
 
@@ -15,6 +17,13 @@ export interface WarmUp {
   /** Tells the Learner that failing is expected. */
   note: string;
   scenario: Scenario;
+}
+
+/** Reading that explains what the Learner has just seen. */
+export interface Lesson {
+  title: string;
+  /** The lesson's sections, in order. */
+  Text: ComponentType;
 }
 
 export interface ChallengeStep {

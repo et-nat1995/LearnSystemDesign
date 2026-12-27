@@ -1,5 +1,6 @@
 import type { StarCount } from "../engine/challenge";
 import { Simulator } from "../simulator/Simulator";
+import "../lesson/lesson.css";
 import { nextStep, type Chapter, type Step } from "./chapter";
 import { StepNav } from "./StepNav";
 import { MAP_ADDRESS } from "./useAddress";
@@ -15,7 +16,7 @@ interface ChapterScreenProps {
 
 /** One step of a Chapter, with the way to the others. */
 export function ChapterScreen({ chapter, step, finished, bestStars, onStars, onFinish }: ChapterScreenProps) {
-  const { warmUp, challenge } = step;
+  const { warmUp, lesson, challenge } = step;
   const played = warmUp ?? challenge;
   const next = nextStep(chapter, step);
   const mapLink = (
@@ -48,15 +49,21 @@ export function ChapterScreen({ chapter, step, finished, bestStars, onStars, onF
   }
 
   return (
-    <main className="screen screen-rail">
+    <main className={lesson ? "screen screen-rail screen-lesson" : "screen screen-rail"}>
       <header className="chapter-header">
         {mapLink}
         <p>{chapter.title}</p>
       </header>
       {steps}
       <div className="step">
-        <h1 tabIndex={-1}>{step.name}</h1>
-        <p className="step-note">This step isn't built yet. You can move on, and come back once it's ready.</p>
+        <h1 tabIndex={-1}>{lesson?.title ?? step.name}</h1>
+        {lesson ? (
+          <div className="lesson">
+            <lesson.Text />
+          </div>
+        ) : (
+          <p className="step-note">This step isn't built yet. You can move on, and come back once it's ready.</p>
+        )}
         <button className="button button-main" onClick={onFinish}>
           {finishLabel}
         </button>
