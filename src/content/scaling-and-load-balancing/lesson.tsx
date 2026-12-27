@@ -4,7 +4,7 @@ import { Passage, Section } from "../../lesson/Section";
 import * as sources from "./sources";
 
 /*
- * Every number about the Simulator is checked in warm-up.test.ts. If the
+ * The Simulator's results quoted here are checked in warm-up.test.ts. If the
  * Warm-up or the parts change, that test says which numbers to correct here.
  */
 export const lesson: Lesson = {
@@ -66,8 +66,8 @@ function WhatWentWrong() {
           have a <dfn>timeout</dfn>. An answer that arrives after it is no use to anyone.
         </p>
         <p>
-          The database stayed calm throughout. The server was the <dfn>bottleneck</dfn>, so a faster database would have
-          changed nothing.
+          The database stayed calm throughout. The server was the <dfn>bottleneck</dfn>, so a database with more
+          capacity would have saved none of the dropped requests.
         </p>
       </Passage>
     </Section>
@@ -115,13 +115,14 @@ function WhenToAddServers() {
         sources={[sources.cascadingFailures, sources.autoscaling]}
       >
         <p>
-          To work out how many servers you need, divide the highest traffic you expect by the capacity of one server, then
-          round up. For the warm-up, 800 ÷ 500 is 1.6, so two servers.
+          To work out how many servers you need, divide the traffic you expect to last by the capacity of one server, then
+          round up. For the warm-up, 800 ÷ 500 is 1.6, so two servers. A brief peak above that can wait in
+          the queues, as long as they empty soon enough for you.
         </p>
         <p>
           Rounding up leaves two servers at 80% each. That spare 20% is <dfn>headroom</dfn>. It covers a small spike, but
-          not the loss of a server: the one left would be back at 160%. Where failure is costly, teams add one or two
-          servers beyond what the traffic needs.
+          not the loss of a server: the one left would be back at 160%. Where failure is costly, teams run more
+          than the traffic needs, so that the rest can cope when some are lost.
         </p>
       </Passage>
     </Section>
@@ -188,9 +189,9 @@ function WhatTheyCost() {
     <Section title="What they cost">
       <Passage sources={[sources.balancerPricing]}>
         <p>
-          <strong>Money.</strong> In the simulator, the warm-up's first design costs 140. A load balancer and a second
-          server bring it to 220. Cloud load balancers are priced in a similar way: you pay for every
-          hour one runs, busy or not, plus an amount for the traffic it handles.
+          <strong>Money.</strong> In the simulator, a server costs 50 and a load balancer 30. Adding one of each takes the
+          warm-up's design from 140 to 220. Real prices build up over time. AWS, for example, charges for every
+          hour a load balancer runs, busy or not, plus an amount for the traffic it handles.
         </p>
         <p>
           <strong>Time.</strong> Each request makes one more stop. Here that adds 5 ms.
@@ -226,7 +227,7 @@ function WhatTheyCost() {
         </p>
         <p>
           The servers also share one database. Add enough of them and the database becomes the next bottleneck, and a
-          database is much harder to scale out.
+          database is harder to scale out, because its data has to be split up or kept in step between machines.
         </p>
       </Passage>
     </Section>
@@ -243,11 +244,11 @@ function WhatTheSimulatorSimplifies() {
             <strong>Requests differ.</strong> Some need far more work than others. Here they all cost the same.
           </li>
           <li>
-            <strong>Servers slow down before they are full.</strong> Here a server runs at full speed right up to its
-            capacity.
+            <strong>Servers slow down under strain.</strong> Past their limit they can finish less than before. Here a server
+            keeps finishing 500 requests a second, however many are waiting.
           </li>
           <li>
-            <strong>Traffic is never shared perfectly.</strong> Here every server gets exactly the same amount.
+            <strong>Traffic is rarely shared perfectly.</strong> Here every server gets exactly the same amount.
           </li>
         </ul>
       </Passage>
@@ -265,16 +266,16 @@ function WhatTheSimulatorSimplifies() {
       <Passage sources={[sources.cascadingFailures, sources.autoscaling]}>
         <ul>
           <li>
-            <strong>Clients try again.</strong> When requests fail, retries add even more traffic, which can keep a
-            struggling system down. Here each request is sent once.
+            <strong>Clients give up and try again.</strong> Retries add even more traffic, which can keep a struggling system
+            down. Here each request is sent once, and even a very late answer counts as a success.
           </li>
           <li>
             <strong>Servers crash, and new ones take time to start.</strong> Here every component works from the first
             second to the last.
           </li>
           <li>
-            <strong>Prices and capacities vary.</strong> The numbers here are made up to be easy to compare. Measure your
-            own system with a load test before you rely on any.
+            <strong>Prices and capacities vary.</strong> The numbers here are made up to be easy to compare. To learn what your
+            own servers can take, send them more and more test traffic until they struggle.
           </li>
         </ul>
       </Passage>

@@ -1,15 +1,8 @@
-import { ComponentToy } from "../artwork/ComponentToy";
-import { LINE_GAP, TOY_SIZE } from "../artwork/measures";
+import { ComponentToy, type ComponentToyProps } from "../artwork/ComponentToy";
+import { LINE_GAP, TOY_AREA, TOY_SIZE } from "../artwork/measures";
 import { ConnectionLine } from "../artwork/Requests";
-import type { Component, LoadState } from "../engine/simulate";
 
-export interface DiagramToy {
-  kind: Component["kind"];
-  name: string;
-  state?: LoadState;
-  /** Share of capacity in use. Leave out to draw no gauge or state label. */
-  load?: number;
-}
+type DiagramToy = Pick<ComponentToyProps, "kind" | "state" | "load"> & { name: string };
 
 interface DiagramProps {
   /** Groups of Components in the order requests reach them. Each one connects to all of the next group. */
@@ -22,8 +15,8 @@ interface DiagramProps {
 // Distances between the same corner of neighbouring toys, and the room their labels need.
 const ACROSS = 152;
 const BESIDE = 140;
-const SIDE_ROOM = 20;
-const LABELLED_HEIGHT = TOY_SIZE + 72;
+const SIDE_ROOM = -TOY_AREA.x;
+const LABELLED_HEIGHT = TOY_AREA.y + TOY_AREA.height;
 const ROW_GAP = 40;
 
 /**

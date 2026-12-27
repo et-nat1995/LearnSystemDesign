@@ -12,13 +12,13 @@
   flex-direction: column;
   gap: var(--space-3);
   max-width: var(--measure);
-  padding: var(--space-4);
-  border-radius: var(--radius-control);
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
   background: var(--color-surface);
   color: var(--color-ink-soft);
   font: var(--weight-regular) var(--text-sm)/var(--leading-ui) var(--font-ui);
 }
-.passage-notes dl, .passage-notes ul { display: flex; flex-direction: column; gap: var(--space-2); }
+.passage-notes dl, .passage-notes ul { display: flex; flex-direction: column; gap: var(--space-3); }
 .passage-notes ul { padding: 0; list-style: none; }
 .passage-notes dt { color: var(--color-ink); font-weight: var(--weight-strong); }
 .passage-notes a { color: var(--accent-text); }

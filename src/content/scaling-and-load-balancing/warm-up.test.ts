@@ -47,10 +47,14 @@ describe("the numbers the lesson quotes", () => {
     expect(Math.round(end.sent)).toBe(10170);
     expect(end.components.database!.load).toBeCloseTo(0.25);
     expect(totalCost).toBe(140);
+    expect([server.cost, loadBalancer.cost]).toEqual([50, 30]);
   });
 
   it("a load balancer with two servers answers everything in 55 ms", () => {
     const { slowest, totalCost, end } = run(balanced(["server", "server-2"]));
+
+    expect(end.components["load-balancer"]!.load).toBeCloseTo(0.16);
+    expect(end.components.database!.load).toBeCloseTo(0.4);
 
     expect(end.failed).toBe(0);
     expect(slowest).toBe(55);
