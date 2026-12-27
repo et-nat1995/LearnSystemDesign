@@ -1,7 +1,11 @@
 import type { Lesson } from "../../course/chapter";
 import { Diagram } from "../../lesson/Diagram";
+import { LessonVideo } from "../../lesson/LessonVideo";
 import { Passage, Section } from "../../lesson/Section";
 import * as sources from "./sources";
+// A small file would otherwise be written into the page, where browsers may refuse it as captions.
+import captions from "./video/captions.vtt?no-inline";
+import video from "./video/video.webm";
 
 /*
  * The Simulator's results quoted here are checked in warm-up.test.ts. If the
@@ -54,6 +58,12 @@ function WhatWentWrong() {
           server started to drop requests. By the end, 2,135 of 10,170 had failed.
         </p>
       </Passage>
+      <LessonVideo
+        src={video}
+        captions={captions}
+        title="one server running out of room"
+        caption="The warm-up again, in 15 seconds. Watch the number waiting: requests are dropped only once it stops growing."
+      />
       <Passage
         terms={{
           Timeout: "How long a client waits for an answer before it gives up.",

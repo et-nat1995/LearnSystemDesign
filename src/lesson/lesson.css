@@ -24,7 +24,8 @@
 .passage-notes a { color: var(--accent-text); }
 
 /* A long design is drawn twice, and the width of the frame decides which one shows */
-.diagram { max-width: var(--measure); margin: 0; font-size: var(--text-body); }
+.diagram, .lesson-video { max-width: var(--measure); margin: 0; }
+.diagram { font-size: var(--text-body); }
 .diagram-frame { container-type: inline-size; padding: var(--space-5); border-radius: var(--radius-panel); background: var(--color-surface); }
 .diagram svg { display: block; width: 100%; margin-inline: auto; overflow: visible; }
 .diagram .diagram-across { display: none; }
@@ -32,12 +33,13 @@
   .diagram .diagram-across { display: block; }
   .diagram .diagram-down { display: none; }
 }
-.diagram figcaption { margin-top: var(--space-3); color: var(--color-ink-soft); font: var(--weight-regular) var(--text-sm)/var(--leading-ui) var(--font-ui); }
+.lesson-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-panel); }
+.diagram figcaption, .lesson-video figcaption { margin-top: var(--space-3); color: var(--color-ink-soft); font: var(--weight-regular) var(--text-sm)/var(--leading-ui) var(--font-ui); }
 
 @media (min-width: 1024px) {
   .screen-rail.screen-lesson { grid-template-columns: var(--rail-width) minmax(0, 1fr); }
   .passage { grid-template-columns: minmax(0, var(--measure)) var(--aside-width); column-gap: var(--grid-gutter); }
   .passage-notes { padding: 0; background: none; }
   /* The same width as the text beside the notes */
-  .diagram { width: calc(100% - var(--aside-width) - var(--grid-gutter)); }
+  .diagram, .lesson-video { width: calc(100% - var(--aside-width) - var(--grid-gutter)); }
 }
