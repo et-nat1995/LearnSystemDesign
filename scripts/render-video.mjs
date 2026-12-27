@@ -17,7 +17,7 @@ const working = path(".cache/narration");
 mkdirSync(working, { recursive: true });
 
 console.log("Reading the script aloud. The first time, this downloads the voice model (326 MB).");
-const narration = await narrate(script.lines.map((line) => line.text));
+const narration = await narrate(script.flatMap((scene) => scene.lines.map((line) => line.text)));
 const recordings = narration.map(({ wav }, i) => {
   const name = `line-${i + 1}.wav`;
   writeFileSync(`${working}/${name}`, wav);
@@ -38,10 +38,13 @@ await renderMedia({
   ...browser,
   // Open formats, which every current browser plays.
   codec: "vp9",
-  crf: 32,
+  // The flat artwork stays sharp at this quality, and every render adds a copy to git.
+  crf: 42,
+  audioBitrate: "96k",
   outputLocation: `${output}/video.webm`,
+  onProgress: ({ progress }) => process.stdout.write(`\r${Math.floor(progress * 100)}%`),
 });
 
 // Last, so that a failed render never leaves new captions beside an old video.
 writeFileSync(`${output}/captions.vtt`, toWebVtt(cues));
-console.log(`Wrote video.webm and captions.vtt to ${output}`);
+console.log(`\nWrote video.webm and captions.vtt to ${output}`);

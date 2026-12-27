@@ -12,6 +12,8 @@ const FPS = 30;
 const nothingYet: VideoProps = { cues: [], recordings: [] };
 
 document.documentElement.dataset.mode = "light";
+// Labels are then 42px in the finished frame, at the scale that Video draws with.
+document.documentElement.dataset.textSize = "x-large";
 
 function Root() {
   // Text drawn before its font arrives would be rendered in the wrong one. Copies

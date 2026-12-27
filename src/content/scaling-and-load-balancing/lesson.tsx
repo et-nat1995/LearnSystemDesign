@@ -19,6 +19,7 @@ export const lesson: Lesson = {
       <WhenToAddServers />
       <WhatALoadBalancerDoes />
       <WhatTheyCost />
+      <SeeItMove />
       <WhatTheSimulatorSimplifies />
       <BeforeTheChallenge />
     </>
@@ -58,12 +59,6 @@ function WhatWentWrong() {
           server started to drop requests. By the end, 2,135 of 10,170 had failed.
         </p>
       </Passage>
-      <LessonVideo
-        src={video}
-        captions={captions}
-        title="one server running out of room"
-        caption="The warm-up again. Watch the number waiting: requests are dropped only once it stops growing."
-      />
       <Passage
         terms={{
           Timeout: "How long a client waits for an answer before it gives up.",
@@ -240,6 +235,19 @@ function WhatTheyCost() {
           database is harder to scale out, because its data has to be split up or kept in step between machines.
         </p>
       </Passage>
+    </Section>
+  );
+}
+
+function SeeItMove() {
+  return (
+    <Section title="See it all in motion">
+      <LessonVideo
+        src={video}
+        captions={captions}
+        title="from one server to several"
+        caption="The warm-up's traffic climbs more slowly here, to leave time to explain. Watch where requests wait, and where they're dropped."
+      />
     </Section>
   );
 }

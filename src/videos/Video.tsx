@@ -2,11 +2,11 @@ import { Html5Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } fro
 import { ComponentToy } from "../artwork/ComponentToy";
 import { MAT_CELL, TOY_SIZE } from "../artwork/measures";
 import { ConnectionLine } from "../artwork/Requests";
-import { warmUp } from "../content/scaling-and-load-balancing/warm-up";
-import { simulate, SNAPSHOTS_PER_SECOND } from "../engine/simulate";
+import { scenes, type SceneId } from "../content/scaling-and-load-balancing/video/scenes";
+import { simulate, SNAPSHOTS_PER_SECOND, type Component, type Snapshot } from "../engine/simulate";
 import { FallingRequests, linesOf, MovingRequests } from "../simulator/Traffic";
 import { whole } from "../simulator/format";
-import { runSecondAt, type Cue } from "./script";
+import { momentAt, type Cue, type LiveNumbers } from "./script";
 
 export type VideoProps = {
   cues: Cue[];
@@ -14,26 +14,33 @@ export type VideoProps = {
   recordings: string[];
 };
 
-/** Within the guide's 2 to 3 times, and enough for labels of at least 40px. */
-const SCALE = 2.5;
-const { design, traffic } = warmUp;
-const { snapshots } = simulate(design, traffic);
+/** The least the style guide allows, so that two servers fit above the captions. */
+const SCALE = 2;
 
-// In whole cells. The row leaves the bottom of the frame clear for captions.
-const positions: Record<string, { column: number; row: number }> = {
-  clients: { column: 3, row: 5 },
-  server: { column: 14, row: 5 },
-  database: { column: 25, row: 5 },
-};
-const cornerOf = (id: string) => ({ x: positions[id]!.column * MAT_CELL, y: positions[id]!.row * MAT_CELL });
-const lines = linesOf(design, cornerOf);
+const stages = Object.fromEntries(
+  Object.entries(scenes).map(([id, { design, positions, traffic }]) => {
+    const cornerOf = (component: string) => {
+      const { column, row } = positions[component]!;
+      return { x: column * MAT_CELL, y: row * MAT_CELL };
+    };
+    return [id, { design, cornerOf, lines: linesOf(design, cornerOf), snapshots: simulate(design, traffic).snapshots }];
+  }),
+) as Record<SceneId, Stage>;
 
-/** The Warm-up's run, paced to fit the narration. */
+interface Stage {
+  design: (typeof scenes)[SceneId]["design"];
+  cornerOf: (component: string) => { x: number; y: number };
+  lines: ReturnType<typeof linesOf>;
+  snapshots: Snapshot[];
+}
+
+/** Runs of the script's designs, paced to fit the narration. */
 export function Video({ cues, recordings }: VideoProps) {
   const { fps, width, height } = useVideoConfig();
-  const elapsed = runSecondAt(cues, useCurrentFrame() / fps, traffic.seconds);
-  const now = snapshots[Math.min(Math.floor(elapsed * SNAPSHOTS_PER_SECOND), snapshots.length - 1)]!;
-  const moment = { design, snapshots, elapsed };
+  const { scene, numbers, runSecond } = momentAt(cues, useCurrentFrame() / fps);
+  const { design, cornerOf, lines, snapshots } = stages[scene as SceneId];
+  const now = snapshots[Math.floor(runSecond * SNAPSHOTS_PER_SECOND)]!;
+  const moment = { design, snapshots, elapsed: runSecond };
 
   return (
     <>
@@ -43,13 +50,18 @@ export function Video({ cues, recordings }: VideoProps) {
             <ConnectionLine key={key} from={from} to={to} />
           ))}
           <MovingRequests {...moment} lines={lines} />
-          {design.components.map(({ id, kind, name }) => {
+          {design.components.map((component) => {
+            const { id, kind, name } = component;
             const measured = kind === "client" ? undefined : now.components[id];
-            return <ComponentToy key={id} {...cornerOf(id)} kind={kind} name={name} state={measured?.state} load={measured?.load} />;
+            const { x, y } = cornerOf(id);
+            return (
+              <g key={id}>
+                <ComponentToy x={x} y={y} kind={kind} name={name} state={measured?.state} load={measured?.load} />
+                {numbers[id] && <NumberAbove x={x} y={y}>{reading(numbers[id], component, now)}</NumberAbove>}
+              </g>
+            );
           })}
           <FallingRequests {...moment} cornerOf={cornerOf} />
-          <Reading above="clients">{`${roundToTen(now.requestsPerSecond)} per second`}</Reading>
-          <Reading above="server">{`${roundToTen(now.components.server!.waiting)} waiting`}</Reading>
         </svg>
       </div>
       {cues.map(({ start }, i) => (
@@ -61,12 +73,27 @@ export function Video({ cues, recordings }: VideoProps) {
   );
 }
 
-function Reading({ above, children }: { above: string; children: string }) {
-  const { x, y } = cornerOf(above);
+function reading(number: LiveNumbers[string], component: Component, now: Snapshot): string {
+  const { load, waiting, dropped } = now.components[component.id]!;
+  switch (number) {
+    case "traffic":
+      return `${roundToTen(component.kind === "client" ? now.requestsPerSecond : load * component.capacity)} per second`;
+    case "waiting":
+      return `${roundToTen(waiting)} waiting`;
+    case "dropped":
+      return `${roundToTen(dropped)} dropped`;
+    case "response time":
+      // Exact while it's short, where rounding would hide the few milliseconds a load balancer adds.
+      return `${now.responseTimeMs < 100 ? whole(now.responseTimeMs) : roundToTen(now.responseTimeMs)} ms to answer`;
+  }
+}
+
+/** A live number above a Component, whose top left corner is at `x` and `y`. */
+function NumberAbove({ x, y, children }: { x: number; y: number; children: string }) {
   return (
     <text
       x={x + TOY_SIZE / 2}
-      y={y - MAT_CELL}
+      y={y - MAT_CELL / 2}
       textAnchor="middle"
       style={{ font: "var(--weight-strong) var(--text-md) var(--font-display)", fill: "var(--color-ink)", fontVariantNumeric: "tabular-nums" }}
     >

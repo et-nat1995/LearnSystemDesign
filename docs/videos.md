@@ -4,16 +4,19 @@ Each video is made on your own computer from a script in the repo. The finished 
 
 ## Change a video
 
-1. Edit `src/content/scaling-and-load-balancing/video/script.ts`. Each line is read aloud and becomes one caption. `showing` is the second of the Warm-up's run on screen as the line begins, and has to be later than the line before.
-2. Run `npx playwright install chromium` if you haven't before. The animation is drawn in that browser.
-3. Run the command below. It takes about a minute, plus a one-time download of the voice model (326 MB, kept in `.cache/`).
-4. Watch the result in the app, then commit the script, `video.webm` and `captions.vtt` together.
+1. Edit the files in `src/content/scaling-and-load-balancing/video`:
+   - `script.ts` holds the words, scene by scene. Each line is read aloud and becomes one caption. A scene starts `from` a second of its simulated run, and `numbers` picks the live numbers above the Components. The run plays in real time, unless a line has a `showing`: the second of the run to reach as that line begins, later than any before it in the scene.
+   - `scenes.ts` holds the design and traffic of each scene.
+2. Run `npm test`. `scenes.test.ts` checks that the runs do what the narration says. Update it if you change what a scene claims.
+3. Run `npx playwright install chromium` if you haven't before. The animation is drawn in that browser.
+4. Run the command below. It takes about 10 minutes, plus a one-time download of the voice model (326 MB, kept in `.cache/`).
+5. Watch the result in the app, then commit the script, `video.webm` and `captions.vtt` together. Each render adds about 10 MB to the git history, so settle the words first.
 
 ```bash
 npm run video
 ```
 
-A browser test fails if the script and the captions have different words, which means the command wasn't run after an edit. It can't notice a changed `showing` or voice, so run the command after those too.
+A browser test fails if the script and the captions have different words, which means the command wasn't run after an edit. It can't notice a changed scene, moment, number or voice, so run the command after those too.
 
 ## The voice
 
