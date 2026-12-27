@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p src/engine/tsconfig.json",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "video": "node scripts/render-video.mjs",
     "check": "npm run build && node scripts/check-contrast.mjs && npm test && npm run test:browser"
   },
   "dependencies": {
@@ -18,13 +19,21 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "@playwright/test": "^1.66.1",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/renderer": "4.0.551",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "kokoro-js": "^1.2.1",
+    "remotion": "4.0.551",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "onnxruntime-node": false
   }
 }
