@@ -1,14 +1,12 @@
 import { useRef, useState, type PointerEvent, type Ref } from "react";
-import { FALL_SECONDS, LINE_GAP, MAT_CELL, TOY_AREA, TOY_SIZE, TRAVEL_SECONDS } from "../artwork/measures";
-import { ConnectionLine, DroppedRequest, RequestBead } from "../artwork/Requests";
-import { SNAPSHOTS_PER_SECOND, type Design, type Snapshot } from "../engine/simulate";
-import { beadAges } from "./beads";
+import { LINE_GAP, MAT_CELL, TOY_AREA } from "../artwork/measures";
+import { ConnectionLine } from "../artwork/Requests";
+import { SNAPSHOTS_PER_SECOND, type Snapshot } from "../engine/simulate";
 import type { Layout, Position } from "./layout";
 import { MatToy, type ToyActions } from "./MatToy";
+import { FallingRequests, linesOf, MovingRequests } from "./Traffic";
 import type { useView } from "./useView";
 import { CLICK_WOBBLE, type Point } from "./view";
-
-const FALL_DISTANCE = 4 * MAT_CELL;
 
 interface MatProps extends ToyActions {
   ref: Ref<HTMLDivElement>;
@@ -62,21 +60,7 @@ export function Mat(props: MatProps) {
     const { column, row } = positionOf(id);
     return { x: column * MAT_CELL, y: row * MAT_CELL };
   };
-  const lines = connections.map(({ from, to }, i) => {
-    const start = corner(from);
-    const end = corner(to);
-    return {
-      key: `${from}-${to}`,
-      source: from,
-      from: { x: start.x + TOY_SIZE + LINE_GAP, y: start.y + TOY_SIZE / 2 },
-      to: { x: end.x - LINE_GAP, y: end.y + TOY_SIZE / 2 },
-      passed: (snapshot: Snapshot) => snapshot.passed[i]!,
-    };
-  });
-  // The engine moves traffic instantly. Beads take time to travel, so what
-  // happens at a Component is drawn once the beads that caused it get there.
-  const ages = (id: string, count: (snapshot: Snapshot) => number, lifetime: number) =>
-    now ? beadAges(snapshots, count, elapsed - connectionsBefore(layout.design, id) * TRAVEL_SECONDS, lifetime) : [];
+  const lines = linesOf(layout.design, corner);
 
   return (
     <div
@@ -99,20 +83,7 @@ export function Mat(props: MatProps) {
           {lines.map((line) => (
             <ConnectionLine key={line.key} from={line.from} to={line.to} />
           ))}
-          <g className="moving-requests">
-            {lines.map(({ key, source, from, to, passed }) =>
-              ages(source, passed, TRAVEL_SECONDS).map((age) => {
-                const progress = age / TRAVEL_SECONDS;
-                return (
-                  <RequestBead
-                    key={`${key}-${(elapsed - age).toFixed(4)}`}
-                    x={from.x + (to.x - from.x) * progress}
-                    y={from.y + (to.y - from.y) * progress}
-                  />
-                );
-              }),
-            )}
-          </g>
+          {now && <MovingRequests design={layout.design} snapshots={snapshots} elapsed={elapsed} lines={lines} />}
           {now && current !== undefined && (
             <g className="request-counts">
               {lines.map(({ key, from, to, passed }) => {
@@ -149,28 +120,9 @@ export function Mat(props: MatProps) {
               />
             );
           })}
-          <g className="moving-requests">
-            {components.map(({ id }) =>
-              ages(id, (snapshot) => snapshot.components[id]!.dropped, FALL_SECONDS).map((age) => {
-                const { x, y } = corner(id);
-                const fallen = (age / FALL_SECONDS) ** 2;
-                return (
-                  <DroppedRequest
-                    key={`${id}-${(elapsed - age).toFixed(4)}`}
-                    x={x - LINE_GAP * 2}
-                    y={y + TOY_SIZE / 2 + fallen * FALL_DISTANCE}
-                  />
-                );
-              }),
-            )}
-          </g>
+          {now && <FallingRequests design={layout.design} snapshots={snapshots} elapsed={elapsed} cornerOf={corner} />}
         </g>
       </svg>
     </div>
   );
-}
-
-/** How many connections a request crosses to reach a Component, by the longest way. */
-function connectionsBefore(design: Design, id: string): number {
-  return Math.max(0, ...design.connections.filter((c) => c.to === id).map((c) => 1 + connectionsBefore(design, c.from)));
 }

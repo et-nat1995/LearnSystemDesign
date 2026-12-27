@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:03.700
+At first, the server answers every request.
+
+00:00:04.100 --> 00:00:08.650
+Then traffic climbs past its capacity, and requests wait in a queue.
+
+00:00:09.050 --> 00:00:12.950
+Once the queue is full, the server has to drop requests.

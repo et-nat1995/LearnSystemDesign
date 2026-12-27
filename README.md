@@ -20,14 +20,19 @@ npm install && npm start
 
 `main` only accepts pull requests. GitHub Actions runs `npm run check` on each one, and it must pass before you can merge.
 
+## Change a video
+
+Edit the script in the Chapter's `video` folder, then run `npm run video`. [`docs/videos.md`](docs/videos.md) explains how it works and which licences apply.
+
 ## Where things live
 
 | Folder | Holds |
 |---|---|
 | `src/engine` | Simulation rules and Challenge scoring. No React, browser or clock. Its own `tsconfig.json` leaves out browser types |
 | `src/artwork` | Component and Star drawings, shared by the Simulator and the videos |
-| `src/simulator` | The full-screen mat and the panels over it, design editing, playback, readouts, and a Challenge's goal, result and hints. No simulation rules |
+| `src/simulator` | The full-screen mat and the panels over it, design editing, playback, readouts, moving requests (which the videos also use), and a Challenge's goal, result and hints. No simulation rules |
 | `src/course` | The Course Map, moving through a Chapter, and saved progress |
-| `src/lesson` | How a lesson is laid out: sections, definitions, sources and still pictures of designs |
+| `src/lesson` | How a lesson is laid out: sections, definitions, sources, videos and still pictures of designs |
+| `src/videos` | The Remotion animation that a video is rendered from. The app never loads it, only the finished files |
 | `src/content` | Course content, separate from app code. One folder per Chapter, listed in `course.ts` |
 | `src/styles` | Design tokens and shared controls. See the [style guide](docs/design/style-guide.md) |

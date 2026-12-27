@@ -43,6 +43,6 @@ for (const [screen, width] of [
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    for (const picture of await page.getByRole("figure").all()) await expect(picture.getByRole("img")).toHaveCount(1);
+    for (const picture of await page.locator(".diagram").all()) await expect(picture.getByRole("img")).toHaveCount(1);
   });
 }
