@@ -14,7 +14,7 @@ npm install && npm start
 
 | Command | Checks |
 |---|---|
-| `npm test` | The simulation engine, the calculations for panning the mat, that the shipped Warm-up fails with the numbers the lesson quotes, and that the shipped Challenge can be beaten at three Stars |
+| `npm test` | The simulation engine, the calculations for panning the mat, that the shipped Warm-up fails with the numbers the lesson quotes, that the video's runs match its narration, and that the shipped Challenge can be beaten at three Stars |
 | `npm run test:browser` | The app in a real browser. Run `npx playwright install chromium` once first |
 | `npm run check` | Types, the production build, colour contrast and both sets of tests |
 
@@ -22,7 +22,7 @@ npm install && npm start
 
 ## Change a video
 
-Edit the script in the Chapter's `video` folder, then run `npm run video`. [`docs/videos.md`](docs/videos.md) explains how it works and which licences apply.
+Edit the script or scenes in the Chapter's `video` folder, then run `npm run video`. [`docs/videos.md`](docs/videos.md) explains how it works and which licences apply.
 
 ## Where things live
 

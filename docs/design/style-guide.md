@@ -228,8 +228,8 @@ Motion shows cause and effect: a press, a move, traffic flowing, a result.
 
 - Render at 1920 by 1080 in light mode with the `bubblegum` theme, importing the same tokens and artwork as the app.
 - Set the action on the mat, filling the frame. Draw Components at 2 to 3 times `--toy-size`.
-- Use text of at least 40px, and keep the bottom 160px clear for captions.
-- Above a Component, show the one or two live numbers that the narration talks about, in `--font-display`. Round them to tens so they can be read.
+- Use the `x-large` text size, with no text under 40px in the frame, and keep the bottom 160px clear for captions.
+- Above a Component, show the one or two live numbers that the narration talks about, in `--font-display`. Round them to tens so they can be read, except times under 100 ms.
 - In a lesson, a video has `--radius-panel`, the browser's own controls and captions that start switched on. It never starts by itself. A caption below says what to notice.
 - Show one idea at a time, and hold each new label for at least 2 seconds.
 
