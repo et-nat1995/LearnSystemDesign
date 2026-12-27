@@ -25,9 +25,8 @@ test("the warm-up says it is meant to fail, and can be passed without beating it
   await expect(step(page, "Challenge")).toHaveCount(0);
 
   await continueTo(page, "reading and video");
-  await expect(heading(page)).toHaveText("Reading and video");
+  await expect(heading(page)).toHaveText("Why one server wasn't enough");
   await expect(heading(page)).toBeFocused();
-  await expect(page.getByText("isn't built yet")).toBeVisible();
   await expect(step(page, "Warm-up")).toHaveAccessibleName(/Finished/);
 });
 
@@ -59,7 +58,7 @@ test("finished steps can be revisited, and finishing the last one completes the 
   // Looking back doesn't change where the course continues.
   await page.getByRole("link", { name: "Course map" }).click();
   await chapter(page).click();
-  await expect(heading(page)).toHaveText("Reading and video");
+  await expect(heading(page)).toHaveText("Why one server wasn't enough");
   await step(page, "Warm-up").click();
 
   await continueTo(page, "reading and video");
