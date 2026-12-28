@@ -17,7 +17,7 @@ interface ChapterScreenProps {
   /** What the Learner beat this Chapter's Challenge with. */
   design: Layout | undefined;
   defence: Defence;
-  onDefend: (changes: Partial<Defence>) => void;
+  onDefend: (defence: Defence) => void;
   onFinish: () => void;
 }
 
@@ -56,61 +56,54 @@ export function ChapterScreen(props: ChapterScreenProps) {
     );
   }
 
-  if (step.defence) {
-    const challengeStep = chapter.steps.find((s) => s.challenge);
-    return (
-      <main className="screen screen-defence">
-        <header className="chapter-header">
-          {mapLink}
-          <p>{chapter.title}</p>
-        </header>
-        {steps}
-        <div className="step">
-          <h1 tabIndex={-1}>{step.defence.title}</h1>
-          {design ? (
-            <DefenceWriter step={step.defence} design={design} defence={defence} onChange={onDefend} />
-          ) : (
-            <>
-              <p className="step-note">
-                This step is about the design you beat the challenge with, and there isn't one saved yet. Beat the
-                challenge, then come back to defend it.
-              </p>
-              {challengeStep && (
-                <a className="text-link" href={addressOf(chapter.id, challengeStep.id)}>
-                  Go to the challenge
-                </a>
-              )}
-            </>
-          )}
-          {/* Until the defence is submitted, submitting it is the main action. */}
-          <button className={defence.submitted ? "button button-main" : "button"} onClick={onFinish}>
-            {finishLabel}
-          </button>
-        </div>
-      </main>
-    );
-  }
+  let className = "screen screen-rail";
+  if (lesson) className += " screen-lesson";
+  if (step.defence) className = "screen screen-defence";
+  // Until a Defence is submitted, submitting it is the main action.
+  const finishIsMain = !step.defence || defence.submitted;
 
   return (
-    <main className={lesson ? "screen screen-rail screen-lesson" : "screen screen-rail"}>
+    <main className={className}>
       <header className="chapter-header">
         {mapLink}
         <p>{chapter.title}</p>
       </header>
       {steps}
       <div className="step">
-        <h1 tabIndex={-1}>{lesson?.title ?? step.name}</h1>
-        {lesson ? (
+        <h1 tabIndex={-1}>{(lesson ?? step.defence)?.title ?? step.name}</h1>
+        {lesson && (
           <div className="lesson">
             <lesson.Text />
           </div>
-        ) : (
+        )}
+        {step.defence && design && (
+          <DefenceWriter step={step.defence} design={design} defence={defence} onChange={onDefend} />
+        )}
+        {step.defence && !design && <NothingToDefend chapter={chapter} />}
+        {!lesson && !step.defence && (
           <p className="step-note">This step isn't built yet. You can move on, and come back once it's ready.</p>
         )}
-        <button className="button button-main" onClick={onFinish}>
+        <button className={finishIsMain ? "button button-main" : "button"} onClick={onFinish}>
           {finishLabel}
         </button>
       </div>
     </main>
+  );
+}
+
+function NothingToDefend({ chapter }: { chapter: Chapter }) {
+  const challengeStep = chapter.steps.find((s) => s.challenge);
+  return (
+    <>
+      <p className="step-note">
+        This step is about the design you beat the challenge with, and there isn't one saved yet. Beat the challenge,
+        then come back to defend it.
+      </p>
+      {challengeStep && (
+        <a className="text-link" href={addressOf(chapter.id, challengeStep.id)}>
+          Go to the challenge
+        </a>
+      )}
+    </>
   );
 }

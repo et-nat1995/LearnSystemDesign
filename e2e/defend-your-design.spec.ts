@@ -76,7 +76,7 @@ test("a challenge beaten before designs were saved can be beaten again to defend
   await page.evaluate(() =>
     localStorage.setItem(
       "progress",
-      '{"version":2,"finished":{"scaling-and-load-balancing":["warm-up","reading","challenge"]},"stars":{"scaling-and-load-balancing":2}}',
+      '{"version":2,"finished":{"scaling-and-load-balancing":["warm-up","reading","challenge"]},"stars":{"scaling-and-load-balancing":3}}',
     ),
   );
   await page.reload();
@@ -85,8 +85,16 @@ test("a challenge beaten before designs were saved can be beaten again to defend
   await balance(page, 4);
   await run(page);
   await nextOffer(page).click();
+  await expect(design(page)).toHaveAccessibleName(/4 servers/);
 
-  await expect(design(page)).toBeVisible();
+  // Worth no more than the saved stars, but better than the saved design.
+  await page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Challenge" }).click();
+  await balance(page, 3);
+  await run(page);
+  await nextOffer(page).click();
+  await expect(design(page)).toHaveAccessibleName(/3 servers/);
+  await page.getByRole("link", { name: "Course map" }).click();
+  await expect(page.getByRole("link", { name: /Scaling and load balancing/ })).toContainText("3 of 3 stars");
 });
 
 for (const [screen, width] of [

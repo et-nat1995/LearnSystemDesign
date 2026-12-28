@@ -30,7 +30,7 @@ export function App() {
       onBeaten={(stars, layout) => earn(chapter.id, stars, layout)}
       design={designIn(progress, chapter.id)}
       defence={defenceIn(progress, chapter.id)}
-      onDefend={(changes) => defend(chapter.id, changes)}
+      onDefend={(defence) => defend(chapter.id, defence)}
       onFinish={() => {
         finish(chapter.id, step.id);
         goTo(next ? addressOf(chapter.id, next.id) : MAP_ADDRESS);

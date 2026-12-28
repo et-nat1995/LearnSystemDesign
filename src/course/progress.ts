@@ -9,10 +9,15 @@ export interface Progress {
   finished: Record<string, string[]>;
   /** The most Stars earned in a Challenge, by Chapter id. */
   stars: Record<string, StarCount>;
-  /** The design that first earned the most Stars, by Chapter id. Missing if it was beaten before designs were saved. */
-  designs: Record<string, Layout>;
+  /** The best design that beat the Challenge, by Chapter id. Missing if it was beaten before designs were saved. */
+  designs: Record<string, WinningDesign>;
   /** By Chapter id. */
   defences: Record<string, Defence>;
+}
+
+export interface WinningDesign extends Layout {
+  /** What this design earned. An older result, saved without its design, can have earned more. */
+  stars: StarCount;
 }
 
 /** What the Learner wrote to justify their design, and how they marked it. */
@@ -56,7 +61,7 @@ export function useProgress() {
     },
     /** Keeps the Stars and the design, unless an earlier result was as good or better. */
     earn(chapterId: string, stars: StarCount, design: Layout) {
-      const isKept = (saved: Progress) => stars <= bestStarsIn(saved, chapterId) && designIn(saved, chapterId);
+      const isKept = (saved: Progress) => stars <= (designIn(saved, chapterId)?.stars ?? 0);
       if (isKept(progress)) return;
       const latest = loadSaved() ?? progress;
       if (isKept(latest)) return setProgress(latest);
@@ -64,13 +69,12 @@ export function useProgress() {
       change({
         ...latest,
         stars: { ...latest.stars, [chapterId]: best },
-        designs: { ...latest.designs, [chapterId]: design },
+        designs: { ...latest.designs, [chapterId]: { ...design, stars } },
       });
     },
-    /** Saves changes to a Defence, as they are made. */
-    defend(chapterId: string, changes: Partial<Defence>) {
+    /** Saves a Defence, as it is written and marked. */
+    defend(chapterId: string, defence: Defence) {
       const latest = loadSaved() ?? progress;
-      const defence = { ...defenceIn(latest, chapterId), ...changes };
       change({ ...latest, defences: { ...latest.defences, [chapterId]: defence } });
     },
   };
@@ -78,7 +82,7 @@ export function useProgress() {
 
 export const finishedIn = ({ finished }: Progress, chapterId: string): string[] => finished[chapterId] ?? [];
 export const bestStarsIn = ({ stars }: Progress, chapterId: string): StarCount => stars[chapterId] ?? 0;
-export const designIn = ({ designs }: Progress, chapterId: string): Layout | undefined => designs[chapterId];
+export const designIn = ({ designs }: Progress, chapterId: string): WinningDesign | undefined => designs[chapterId];
 export const defenceIn = ({ defences }: Progress, chapterId: string): Defence =>
   defences[chapterId] ?? { text: "", submitted: false, covered: [] };
 
@@ -113,8 +117,8 @@ function read(saved: string | null): Progress | undefined {
       ...value,
     } as Record<string, unknown>;
     if (!isRecordOf(finished, (ids) => Array.isArray(ids))) return undefined;
-    if (!isRecordOf(stars, (count) => [1, 2, 3].includes(count as number))) return undefined;
-    if (!isRecordOf(designs, isLayout) || !isRecordOf(defences, isDefence)) return undefined;
+    if (!isRecordOf(stars, isEarned)) return undefined;
+    if (!isRecordOf(designs, (design) => isLayout(design) && isEarned((design as WinningDesign).stars)) || !isRecordOf(defences, isDefence)) return undefined;
     return { version: 3, finished, stars, designs, defences } as Progress;
   } catch {
     return undefined;
@@ -125,6 +129,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isRecordOf = (value: unknown, isValid: (entry: unknown) => boolean) =>
   isRecord(value) && Object.values(value).every(isValid);
+const isEarned = (stars: unknown) => [1, 2, 3].includes(stars as number);
 const isDefence = (value: unknown) =>
   isRecord(value) &&
   typeof value.text === "string" &&

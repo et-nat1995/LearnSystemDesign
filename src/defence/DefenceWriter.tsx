@@ -9,8 +9,8 @@ interface DefenceWriterProps {
   step: DefenceStep;
   design: Layout;
   defence: Defence;
-  /** Called with every change, so that nothing the Learner writes is lost. */
-  onChange: (changes: Partial<Defence>) => void;
+  /** Called with the whole Defence at every change, so that nothing the Learner writes is lost. */
+  onChange: (defence: Defence) => void;
 }
 
 /** Where the Learner justifies their design. Submitting it reveals the model answer and the checklist. */
@@ -30,7 +30,7 @@ export function DefenceWriter({ step, design, defence, onChange }: DefenceWriter
   function submit() {
     if (isEmpty) return;
     justSubmitted.current = true;
-    onChange({ submitted: true });
+    onChange({ ...defence, submitted: true });
   }
 
   return (
@@ -51,7 +51,7 @@ export function DefenceWriter({ step, design, defence, onChange }: DefenceWriter
               rows={7}
               aria-describedby="defence-help"
               value={text}
-              onChange={(event) => onChange({ text: event.target.value })}
+              onChange={(event) => onChange({ ...defence, text: event.target.value })}
             />
             <p id="defence-help" className="field-help">
               {submitted
@@ -84,6 +84,7 @@ export function DefenceWriter({ step, design, defence, onChange }: DefenceWriter
                   checked={covered.includes(point.id)}
                   onChange={(event) =>
                     onChange({
+                      ...defence,
                       covered: event.target.checked
                         ? [...covered, point.id]
                         : covered.filter((id) => id !== point.id),
