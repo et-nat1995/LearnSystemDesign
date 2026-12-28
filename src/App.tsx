@@ -27,7 +27,7 @@ export function App() {
       step={step}
       finished={finished}
       bestStars={bestStarsIn(progress, chapter.id)}
-      onStars={(stars) => earn(chapter.id, stars)}
+      onBeaten={(stars, layout) => earn(chapter.id, stars, layout)}
       onFinish={() => {
         finish(chapter.id, step.id);
         goTo(next ? addressOf(chapter.id, next.id) : MAP_ADDRESS);

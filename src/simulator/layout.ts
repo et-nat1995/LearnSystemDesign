@@ -1,4 +1,4 @@
-import type { Connection, Design, WorkingComponent } from "../engine/simulate";
+import type { Component, Connection, Design, WorkingComponent } from "../engine/simulate";
 
 /** The top left of a Component, in mat cells. The mat has no edges, so either can be negative. */
 export interface Position {
@@ -96,4 +96,26 @@ export function nextFree(layout: Layout, id: string, step: Position): Position {
     row += step.row;
   } while (!fits(layout, { column, row }, id));
   return { column, row };
+}
+
+const kinds: Component["kind"][] = ["client", "server", "load-balancer", "database"];
+
+/** Whether saved data holds a layout that can be drawn and priced. */
+export function isLayout(value: unknown): value is Layout {
+  const { design, positions } = (value ?? {}) as Partial<Layout>;
+  if (!Array.isArray(design?.components) || !Array.isArray(design.connections) || !positions) return false;
+  const { components, connections } = design as Design;
+  const exists = (id: string) => components.some((c) => c.id === id);
+  return (
+    components.length > 0 &&
+    components.every(
+      (c) =>
+        kinds.includes(c?.kind) &&
+        typeof c.name === "string" &&
+        (c.kind === "client" || Number.isFinite(c.cost)) &&
+        Number.isFinite(positions[c.id]?.column) &&
+        Number.isFinite(positions[c.id]?.row),
+    ) &&
+    connections.every((c) => exists(c?.from) && exists(c?.to))
+  );
 }

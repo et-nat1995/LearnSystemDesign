@@ -12,6 +12,7 @@ import { GoalPanel } from "./GoalPanel";
 import { Hints } from "./Hints";
 import { Inspector } from "./Inspector";
 import { Mat } from "./Mat";
+import type { Layout } from "./layout";
 import type { Scenario } from "./scenario";
 import { Tray } from "./Tray";
 import { useDesignEditor } from "./useDesignEditor";
@@ -27,8 +28,8 @@ interface SimulatorProps {
     rules: Challenge;
     hints: string[];
     bestStars: StarCount;
-    /** Called when a run beats the Challenge, even if an earlier one did better. */
-    onStars: (stars: StarCount) => void;
+    /** Called with the design when a run beats the Challenge, even if an earlier one did better. */
+    onBeaten: (stars: StarCount, layout: Layout) => void;
   };
   /** Offered with the result of a run that finishes this step. Does the same as the button that moves on. */
   next?: { label: string; onContinue: () => void };
@@ -57,10 +58,10 @@ export function Simulator({ scenario, note, challenge, next }: SimulatorProps) {
 
   const result = challenge && run && status === "finished" ? score(run, challenge.rules) : undefined;
   const stars = result?.stars ?? 0;
-  const onStars = challenge?.onStars;
+  const onBeaten = challenge?.onBeaten;
   useEffect(() => {
-    if (stars > 0) onStars?.(stars);
-  }, [stars, onStars]);
+    if (stars > 0) onBeaten?.(stars, layout);
+  }, [stars, layout, onBeaten]);
   // Any change to the design, a new run or a reset leaves "finished", so the offer goes with it.
   const offersNext = status === "finished" && (!challenge || stars > 0);
 

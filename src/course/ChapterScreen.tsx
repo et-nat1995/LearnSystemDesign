@@ -1,4 +1,5 @@
 import type { StarCount } from "../engine/challenge";
+import type { Layout } from "../simulator/layout";
 import { Simulator } from "../simulator/Simulator";
 import "../lesson/lesson.css";
 import { nextStep, type Chapter, type Step } from "./chapter";
@@ -10,12 +11,12 @@ interface ChapterScreenProps {
   step: Step;
   finished: string[];
   bestStars: StarCount;
-  onStars: (stars: StarCount) => void;
+  onBeaten: (stars: StarCount, layout: Layout) => void;
   onFinish: () => void;
 }
 
 /** One step of a Chapter, with the way to the others. */
-export function ChapterScreen({ chapter, step, finished, bestStars, onStars, onFinish }: ChapterScreenProps) {
+export function ChapterScreen({ chapter, step, finished, bestStars, onBeaten, onFinish }: ChapterScreenProps) {
   const { warmUp, lesson, challenge } = step;
   const played = warmUp ?? challenge;
   const next = nextStep(chapter, step);
@@ -41,7 +42,7 @@ export function ChapterScreen({ chapter, step, finished, bestStars, onStars, onF
         <Simulator
           scenario={played.scenario}
           note={played.note}
-          challenge={challenge && { rules: challenge.rules, hints: challenge.hints, bestStars, onStars }}
+          challenge={challenge && { rules: challenge.rules, hints: challenge.hints, bestStars, onBeaten }}
           next={{ label: finishLabel, onContinue: onFinish }}
         />
       </main>

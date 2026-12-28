@@ -99,6 +99,7 @@ for (const [problem, saved] of [
   ["isn't valid", "{"],
   ["has an unknown version", '{"version":99,"finished":{}}'],
   ["has the wrong shape", '{"version":1,"finished":{"scaling-and-load-balancing":1}}'],
+  ["has a design that can't be drawn", '{"version":3,"finished":{},"stars":{},"designs":{"scaling-and-load-balancing":{}},"defences":{}}'],
   ["has an impossible number of stars", '{"version":2,"finished":{},"stars":{"scaling-and-load-balancing":4}}'],
 ]) {
   test(`saved progress that ${problem} is set aside, not lost`, async ({ page }) => {
