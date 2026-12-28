@@ -53,7 +53,7 @@ test("a beaten challenge offers the next step, which finishes this one and opens
   await expect(button(page, "Run again")).toBeFocused();
   await next.click();
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Defence");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Defend your design");
   await expect(page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Challenge" })).toHaveAccessibleName(/Finished/);
 });
 
