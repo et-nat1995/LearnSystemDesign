@@ -45,3 +45,39 @@
 }
 
 .text-link { display: inline-flex; align-items: center; min-height: var(--control-md); color: var(--accent-text); }
+
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field label { font: var(--weight-strong) var(--text-md)/var(--leading-ui) var(--font-display); }
+.field textarea {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--stroke-control) solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  color: var(--color-ink);
+  resize: vertical;
+}
+.field-help { color: var(--color-ink-soft); font-size: var(--text-sm); }
+
+input[type="checkbox"] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  margin: 0;
+  border: var(--stroke-control) solid var(--color-line-strong);
+  border-radius: var(--radius-inline);
+  background: var(--color-page);
+  appearance: none;
+}
+input[type="checkbox"]:checked { border-color: var(--accent-edge); background: var(--accent); }
+/* A tick, made from two sides of a turned box */
+input[type="checkbox"]:checked::before {
+  content: "";
+  width: 35%;
+  height: 65%;
+  border: solid var(--color-on-bright);
+  border-width: 0 var(--stroke-toy) var(--stroke-toy) 0;
+  transform: translateY(-10%) rotate(45deg);
+}
