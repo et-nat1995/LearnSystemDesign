@@ -3,12 +3,12 @@ import { chapters, comingSoon } from "./content/course";
 import { ChapterScreen } from "./course/ChapterScreen";
 import { isOpen, nextStep } from "./course/chapter";
 import { CourseMap } from "./course/CourseMap";
-import { bestStarsIn, finishedIn, useProgress } from "./course/progress";
+import { bestStarsIn, defenceIn, designIn, finishedIn, useProgress } from "./course/progress";
 import { addressOf, goTo, MAP_ADDRESS, useAddress } from "./course/useAddress";
 import "./course/course.css";
 
 export function App() {
-  const { progress, finish, earn } = useProgress();
+  const { progress, finish, earn, defend } = useProgress();
   const { chapterId, stepId } = useAddress();
   const chapter = chapters.find((c) => c.id === chapterId);
   const finished = finishedIn(progress, chapterId ?? "");
@@ -28,6 +28,9 @@ export function App() {
       finished={finished}
       bestStars={bestStarsIn(progress, chapter.id)}
       onBeaten={(stars, layout) => earn(chapter.id, stars, layout)}
+      design={designIn(progress, chapter.id)}
+      defence={defenceIn(progress, chapter.id)}
+      onDefend={(changes) => defend(chapter.id, changes)}
       onFinish={() => {
         finish(chapter.id, step.id);
         goTo(next ? addressOf(chapter.id, next.id) : MAP_ADDRESS);

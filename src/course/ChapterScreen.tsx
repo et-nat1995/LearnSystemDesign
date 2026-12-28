@@ -1,10 +1,12 @@
 import type { StarCount } from "../engine/challenge";
+import { DefenceWriter } from "../defence/DefenceWriter";
 import type { Layout } from "../simulator/layout";
 import { Simulator } from "../simulator/Simulator";
 import "../lesson/lesson.css";
 import { nextStep, type Chapter, type Step } from "./chapter";
+import type { Defence } from "./progress";
 import { StepNav } from "./StepNav";
-import { MAP_ADDRESS } from "./useAddress";
+import { addressOf, MAP_ADDRESS } from "./useAddress";
 
 interface ChapterScreenProps {
   chapter: Chapter;
@@ -12,11 +14,16 @@ interface ChapterScreenProps {
   finished: string[];
   bestStars: StarCount;
   onBeaten: (stars: StarCount, layout: Layout) => void;
+  /** What the Learner beat this Chapter's Challenge with. */
+  design: Layout | undefined;
+  defence: Defence;
+  onDefend: (changes: Partial<Defence>) => void;
   onFinish: () => void;
 }
 
 /** One step of a Chapter, with the way to the others. */
-export function ChapterScreen({ chapter, step, finished, bestStars, onBeaten, onFinish }: ChapterScreenProps) {
+export function ChapterScreen(props: ChapterScreenProps) {
+  const { chapter, step, finished, bestStars, onBeaten, design, defence, onDefend, onFinish } = props;
   const { warmUp, lesson, challenge } = step;
   const played = warmUp ?? challenge;
   const next = nextStep(chapter, step);
@@ -45,6 +52,41 @@ export function ChapterScreen({ chapter, step, finished, bestStars, onBeaten, on
           challenge={challenge && { rules: challenge.rules, hints: challenge.hints, bestStars, onBeaten }}
           next={{ label: finishLabel, onContinue: onFinish }}
         />
+      </main>
+    );
+  }
+
+  if (step.defence) {
+    const challengeStep = chapter.steps.find((s) => s.challenge);
+    return (
+      <main className="screen screen-defence">
+        <header className="chapter-header">
+          {mapLink}
+          <p>{chapter.title}</p>
+        </header>
+        {steps}
+        <div className="step">
+          <h1 tabIndex={-1}>{step.defence.title}</h1>
+          {design ? (
+            <DefenceWriter step={step.defence} design={design} defence={defence} onChange={onDefend} />
+          ) : (
+            <>
+              <p className="step-note">
+                This step is about the design you beat the challenge with, and there isn't one saved yet. Beat the
+                challenge, then come back to defend it.
+              </p>
+              {challengeStep && (
+                <a className="text-link" href={addressOf(chapter.id, challengeStep.id)}>
+                  Go to the challenge
+                </a>
+              )}
+            </>
+          )}
+          {/* Until the defence is submitted, submitting it is the main action. */}
+          <button className={defence.submitted ? "button button-main" : "button"} onClick={onFinish}>
+            {finishLabel}
+          </button>
+        </div>
       </main>
     );
   }
