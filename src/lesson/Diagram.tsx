@@ -1,5 +1,5 @@
 import { ComponentToy, type ComponentToyProps } from "../artwork/ComponentToy";
-import { LINE_GAP, TOY_AREA, TOY_SIZE } from "../artwork/measures";
+import { LINE_GAP, NAMED_HEIGHT, TOY_AREA, TOY_SIZE } from "../artwork/measures";
 import { ConnectionLine } from "../artwork/Requests";
 
 type DiagramToy = Pick<ComponentToyProps, "kind" | "state" | "load"> & { name: string };
@@ -84,4 +84,4 @@ function Drawing({ groups, description, direction }: DrawingProps) {
 }
 
 /** Where a line can leave the underside of a toy without crossing its labels. */
-const bottomOf = ({ load }: DiagramToy) => (load === undefined ? TOY_SIZE + 32 : LABELLED_HEIGHT);
+const bottomOf = ({ load }: DiagramToy) => (load === undefined ? NAMED_HEIGHT : LABELLED_HEIGHT);

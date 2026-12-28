@@ -98,7 +98,8 @@ export function nextFree(layout: Layout, id: string, step: Position): Position {
   return { column, row };
 }
 
-const kinds: Component["kind"][] = ["client", "server", "load-balancer", "database"];
+// A record, so that leaving out a new kind is a type error.
+const kinds: Record<Component["kind"], true> = { client: true, server: true, "load-balancer": true, database: true };
 
 /** Whether saved data holds a layout that can be drawn and priced. */
 export function isLayout(value: unknown): value is Layout {
@@ -110,7 +111,7 @@ export function isLayout(value: unknown): value is Layout {
     components.length > 0 &&
     components.every(
       (c) =>
-        kinds.includes(c?.kind) &&
+        Object.hasOwn(kinds, c?.kind) &&
         typeof c.name === "string" &&
         (c.kind === "client" || Number.isFinite(c.cost)) &&
         Number.isFinite(positions[c.id]?.column) &&

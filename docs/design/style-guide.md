@@ -79,7 +79,7 @@ Gabarito was drawn for a learning platform, and Atkinson for low-vision readers.
 | `--text-3xl` | Chapter title, once per Chapter |
 | `--text-2xl` | Screen title |
 | `--text-xl` | Section heading, Budget |
-| `--text-lg` | Subheading, lesson opening paragraph, live numbers, title and Budget of the folded goal |
+| `--text-lg` | Subheading, lesson opening paragraph, the Defence's question, live numbers, title and Budget of the folded goal |
 | `--text-body` | Lesson text |
 | `--text-md` | Interface text, buttons, fields |
 | `--text-sm` | Captions and secondary labels; the smallest size allowed |
@@ -163,7 +163,7 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 | checklist, up to --measure                       |
 ```
 
-- **Design:** a still picture, laid out as the Learner left it. It stays in view beside a long Defence. It shrinks to fit, so its labels can fall below `--text-sm`; the caption says in full-size text what it's made of and what it costs.
+- **Design:** a still picture, laid out as the Learner left it. It stays in view beside a long Defence. It shrinks to fit its column and 60% of the window's height, so its labels can fall below `--text-sm`; the caption says in full-size text what it's made of and what it costs.
 - **Model answer and checklist:** missing, not greyed out, until the Defence is submitted. Submitting moves focus to the model answer's heading.
 - **Main button:** "Submit defence", then "Finish the chapter" once it's submitted.
 

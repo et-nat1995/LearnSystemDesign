@@ -1,13 +1,10 @@
 import { ComponentToy } from "../artwork/ComponentToy";
-import { LINE_GAP, MAT_CELL, TOY_AREA, TOY_SIZE } from "../artwork/measures";
+import { LINE_GAP, MAT_CELL, NAMED_HEIGHT, TOY_AREA } from "../artwork/measures";
 import { ConnectionLine } from "../artwork/Requests";
 import { totalCost, type Component, type Design } from "../engine/simulate";
 import { dollars } from "../simulator/format";
 import type { Layout } from "../simulator/layout";
 import { linesOf } from "../simulator/Traffic";
-
-/** From the top of a toy to just below its name. */
-const NAMED_HEIGHT = TOY_SIZE + 32;
 
 /** A still picture of a design, laid out as the Learner left it. */
 export function DesignPicture({ layout: { design, positions } }: { layout: Layout }) {
@@ -41,15 +38,16 @@ export function DesignPicture({ layout: { design, positions } }: { layout: Layou
   );
 }
 
-const kinds: [Component["kind"], one: string, many: string][] = [
-  ["load-balancer", "load balancer", "load balancers"],
-  ["server", "server", "servers"],
-  ["database", "database", "databases"],
-];
+/** In the order requests reach them. Clients aren't part of what the Learner chose. */
+const partNames: Record<Exclude<Component["kind"], "client">, [one: string, many: string]> = {
+  "load-balancer": ["load balancer", "load balancers"],
+  server: ["server", "servers"],
+  database: ["database", "databases"],
+};
 
 /** Such as "1 load balancer, 3 servers and 1 database". */
 function countParts({ components }: Design): string {
-  const counted = kinds.flatMap(([kind, one, many]) => {
+  const counted = Object.entries(partNames).flatMap(([kind, [one, many]]) => {
     const count = components.filter((c) => c.kind === kind).length;
     return count > 0 ? [`${count} ${count === 1 ? one : many}`] : [];
   });
