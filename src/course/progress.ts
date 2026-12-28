@@ -1,20 +1,39 @@
 import { useEffect, useState } from "react";
 import type { StarCount } from "../engine/challenge";
+import { isLayout, type Layout } from "../simulator/layout";
 
 /** What is saved in the browser. When its shape changes, raise the version and migrate older data in `read`. */
 export interface Progress {
-  version: 2;
+  version: 3;
   /** Ids of finished steps, by Chapter id. */
   finished: Record<string, string[]>;
   /** The most Stars earned in a Challenge, by Chapter id. */
   stars: Record<string, StarCount>;
+  /** The best design that beat the Challenge, by Chapter id. Missing if it was beaten before designs were saved. */
+  designs: Record<string, WinningDesign>;
+  /** By Chapter id. */
+  defences: Record<string, Defence>;
+}
+
+export interface WinningDesign extends Layout {
+  /** What this design earned. An older result, saved without its design, can have earned more. */
+  stars: StarCount;
+}
+
+/** What the Learner wrote to justify their design, and how they marked it. */
+export interface Defence {
+  text: string;
+  /** Whether it has been submitted, which reveals the model answer for good. */
+  submitted: boolean;
+  /** Ids of the checklist points the Learner says it covers. */
+  covered: string[];
 }
 
 const KEY = "progress";
 /** Holds saved data this version can't read, so that starting afresh doesn't destroy it. */
 const UNREADABLE_KEY = "progress-unreadable";
 
-const nothingFinished: Progress = { version: 2, finished: {}, stars: {} };
+const nothingFinished: Progress = { version: 3, finished: {}, stars: {}, designs: {}, defences: {} };
 
 /** The Learner's progress, saved as it changes and kept in step with other tabs. */
 export function useProgress() {
@@ -40,18 +59,32 @@ export function useProgress() {
       if (before.includes(stepId)) return setProgress(latest);
       change({ ...latest, finished: { ...latest.finished, [chapterId]: [...before, stepId] } });
     },
-    /** Keeps the Stars unless an earlier result was as good or better. */
-    earn(chapterId: string, stars: StarCount) {
-      if (stars <= bestStarsIn(progress, chapterId)) return;
+    /** Keeps the Stars and the design, unless an earlier result was as good or better. */
+    earn(chapterId: string, stars: StarCount, design: Layout) {
+      const isKept = (saved: Progress) => stars <= (designIn(saved, chapterId)?.stars ?? 0);
+      if (isKept(progress)) return;
       const latest = loadSaved() ?? progress;
-      if (stars <= bestStarsIn(latest, chapterId)) return setProgress(latest);
-      change({ ...latest, stars: { ...latest.stars, [chapterId]: stars } });
+      if (isKept(latest)) return setProgress(latest);
+      const best = Math.max(stars, bestStarsIn(latest, chapterId)) as StarCount;
+      change({
+        ...latest,
+        stars: { ...latest.stars, [chapterId]: best },
+        designs: { ...latest.designs, [chapterId]: { ...design, stars } },
+      });
+    },
+    /** Saves a Defence, as it is written and marked. */
+    defend(chapterId: string, defence: Defence) {
+      const latest = loadSaved() ?? progress;
+      change({ ...latest, defences: { ...latest.defences, [chapterId]: defence } });
     },
   };
 }
 
 export const finishedIn = ({ finished }: Progress, chapterId: string): string[] => finished[chapterId] ?? [];
 export const bestStarsIn = ({ stars }: Progress, chapterId: string): StarCount => stars[chapterId] ?? 0;
+export const designIn = ({ designs }: Progress, chapterId: string): WinningDesign | undefined => designs[chapterId];
+export const defenceIn = ({ defences }: Progress, chapterId: string): Defence =>
+  defences[chapterId] ?? { text: "", submitted: false, covered: [] };
 
 /** Returns nothing if there is no saved progress, or it can't be read. */
 function loadSaved(): Progress | undefined {
@@ -75,14 +108,18 @@ function save(progress: Progress) {
 /** Understands saved data, or returns nothing if it can't. */
 function read(saved: string | null): Progress | undefined {
   try {
-    const value = JSON.parse(saved ?? "null") as { version?: unknown; finished?: unknown; stars?: unknown } | null;
-    const { version, finished } = value ?? {};
-    // Version 1 came before Stars.
-    const stars = version === 1 ? {} : value?.stars;
-    if ((version !== 1 && version !== 2) || !isRecord(finished) || !isRecord(stars)) return undefined;
-    if (!Object.values(finished).every(Array.isArray)) return undefined;
-    if (!Object.values(stars).every((count) => [1, 2, 3].includes(count as number))) return undefined;
-    return { version: 2, finished: finished as Progress["finished"], stars: stars as Progress["stars"] };
+    const value: unknown = JSON.parse(saved ?? "null");
+    if (!isRecord(value) || ![1, 2, 3].includes(value.version as number)) return undefined;
+    // Version 1 came before Stars, and version 2 before designs and Defences. Older data gets empty ones.
+    const { finished, stars, designs, defences } = {
+      ...(value.version === 1 && { stars: {} }),
+      ...(value.version !== 3 && { designs: {}, defences: {} }),
+      ...value,
+    } as Record<string, unknown>;
+    if (!isRecordOf(finished, (ids) => Array.isArray(ids))) return undefined;
+    if (!isRecordOf(stars, isEarned)) return undefined;
+    if (!isRecordOf(designs, (design) => isLayout(design) && isEarned((design as WinningDesign).stars)) || !isRecordOf(defences, isDefence)) return undefined;
+    return { version: 3, finished, stars, designs, defences } as Progress;
   } catch {
     return undefined;
   }
@@ -90,3 +127,11 @@ function read(saved: string | null): Progress | undefined {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+const isRecordOf = (value: unknown, isValid: (entry: unknown) => boolean) =>
+  isRecord(value) && Object.values(value).every(isValid);
+const isEarned = (stars: unknown) => [1, 2, 3].includes(stars as number);
+const isDefence = (value: unknown) =>
+  isRecord(value) &&
+  typeof value.text === "string" &&
+  typeof value.submitted === "boolean" &&
+  Array.isArray(value.covered);

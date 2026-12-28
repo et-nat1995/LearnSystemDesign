@@ -1,37 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { button, connect, message, nextOffer, toy } from "./simulator";
+import { addServer, balance, button, message, nextOffer, openChallenge, run } from "./simulator";
 
 const targets = (page: Page) => page.getByRole("group", { name: "Targets" });
 const budget = (page: Page) => page.getByRole("group", { name: "Budget" });
 const stars = (page: Page) => page.getByRole("group", { name: "Stars" });
-
-async function openChallenge(page: Page) {
-  await page.goto("/#/scaling-and-load-balancing/warm-up");
-  await button(page, "Continue to the reading and video").click();
-  await button(page, "Continue to the challenge").click();
-}
-
-/** Turns the first design into this many servers behind a load balancer. */
-async function balance(page: Page, servers: number) {
-  await toy(page, "Clients").click();
-  await button(page, "Disconnect the clients from the server").click();
-  await button(page, "Add load balancer").click();
-  await connect(page, "Clients", "Load balancer");
-  await connect(page, "Load balancer", "Server");
-  for (let i = 2; i <= servers; i++) await addServer(page, i);
-}
-
-async function addServer(page: Page, number: number) {
-  await button(page, "Add server").click();
-  await connect(page, "Load balancer", `Server ${number}`);
-  await connect(page, `Server ${number}`, "Database");
-}
-
-async function run(page: Page) {
-  await button(page, "Run traffic").click();
-  await page.clock.runFor(25_000);
-  await expect(button(page, "Run again")).toBeVisible();
-}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
@@ -81,7 +53,7 @@ test("a beaten challenge offers the next step, which finishes this one and opens
   await expect(button(page, "Run again")).toBeFocused();
   await next.click();
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Defence");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Defend your design");
   await expect(page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Challenge" })).toHaveAccessibleName(/Finished/);
 });
 

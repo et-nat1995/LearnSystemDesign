@@ -11,6 +11,7 @@ export interface Step {
   warmUp?: WarmUp;
   lesson?: Lesson;
   challenge?: ChallengeStep;
+  defence?: DefenceStep;
 }
 
 export interface WarmUp {
@@ -33,6 +34,18 @@ export interface ChallengeStep {
   rules: Challenge;
   /** Shown one at a time, from a nudge to nearly the answer. */
   hints: string[];
+}
+
+/** Asks the Learner to justify the design that beat this Chapter's Challenge. */
+export interface DefenceStep {
+  title: string;
+  question: string;
+  /** Smaller questions that help to answer it. */
+  prompts: string[];
+  /** Shown only once the Learner has submitted their own. */
+  ModelAnswer: ComponentType;
+  /** What a good Defence covers. The ids are saved, so they must never change. */
+  checklist: { id: string; text: string }[];
 }
 
 export interface Chapter {
