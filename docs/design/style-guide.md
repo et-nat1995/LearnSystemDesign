@@ -154,6 +154,19 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 - **Pictures:** still Components on a `--color-surface` panel with `--radius-panel`, never on a mat, because they can't be played with. A caption below says what to notice.
 - **Picture direction:** a design runs across when its panel has at least 520px inside, and down when it has less, so that its labels stay readable.
 
+**Defence:** the steps run across the top, to leave room for writing beside the design. Below 1024px the design comes first, then the writing.
+
+```
+| question, field, Submit |  picture of the design |
+| 5 parts                 |  7 parts               |
+| model answer            |  aside                 |
+| checklist, up to --measure                       |
+```
+
+- **Design:** a still picture, laid out as the Learner left it. It stays in view beside a long Defence. It shrinks to fit, so its labels can fall below `--text-sm`; the caption says in full-size text what it's made of and what it costs.
+- **Model answer and checklist:** missing, not greyed out, until the Defence is submitted. Submitting moves focus to the model answer's heading.
+- **Main button:** "Submit defence", then "Finish the chapter" once it's submitted.
+
 **Simulator:** the mat fills the window and everything else floats over it in panels. The page never scrolls. The Warm-up and the Challenge share one layout.
 
 ```
@@ -207,6 +220,7 @@ Components snap to `--mat-cell`. A Component is `--toy-size` square, which is fo
 - **Unavailable button:** use `aria-disabled`, not `disabled`, so keyboard focus isn't lost when it becomes unavailable.
 - **Destructive button:** a plain button with `--color-danger-text` text. It always asks for confirmation. An action that can be undone, such as removing a Component, uses a plain button instead.
 - **Field:** flat, `--stroke-control` border in `--color-line-strong`, visible label above, error below in `--color-danger-text`.
+- **Checkbox:** `--icon-lg` with `--radius-inline`. Ticked, it has an accent fill and a tick. Its label sits beside it and can be pressed too.
 - **Step marker:** a `--step-marker-size` circle holding the step's number. A finished step has an accent fill and a tick. A step that isn't open yet has a dashed border, and its name isn't a link.
 - **Stars:** `--icon-lg`, always three in a row or list. An earned Star has a `--color-star` fill and a `--color-outline` outline; an unearned one is an empty `--color-line-strong` outline. The number is always in text beside them.
 - **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value. The Budget's says "Within budget" or how far over it is.
