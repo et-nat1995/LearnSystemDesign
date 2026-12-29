@@ -60,7 +60,7 @@ State colour appears in the gauge and badge only. `--state-*` is a fill; `--stat
 
 ### Modes and themes
 
-- **Modes:** system (default), light, dark. Set `data-mode` on `<html>`, or omit it to follow the system.
+- **Modes:** system (default), light, dark. Set `data-mode` on `<html>`. Any other value, or none, follows the system.
 - **Themes:** `bubblegum` (default), `grape`, `sky`, `plain`. Set `data-theme` on `<html>`. A theme changes the four `--accent*` tokens and nothing else. Keep new themes clear of green, yellow and red, which belong to load states.
 
 ## Typography
@@ -142,7 +142,7 @@ CSS media queries can't read custom properties, so write `640px` and `1024px` li
 
 The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters and `--page-margin` margins.
 
-**Lesson:** left-aligned, with the reading column capped at `--measure`. Definitions and citations sit in the aside, beside the text they support. Below 1024px they move inline.
+**Lesson:** left-aligned, with the reading column capped at `--measure`. The page grows with that column instead of stopping at `--page-max`, so the line width setting makes a difference wherever the window has room. Definitions and citations sit in the aside, beside the text they support. Below 1024px they move inline.
 
 ```
 | step rail |  reading column        |  aside      |
@@ -224,7 +224,8 @@ Components snap to `--mat-cell`. A Component is `--toy-size` square, which is fo
 - **Step marker:** a `--step-marker-size` circle holding the step's number. A finished step has an accent fill and a tick. A step that isn't open yet has a dashed border, and its name isn't a link.
 - **Stars:** `--icon-lg`, always three in a row or list. An earned Star has a `--color-star` fill and a `--color-outline` outline; an unearned one is an empty `--color-line-strong` outline. The number is always in text beside them.
 - **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value. The Budget's says "Within budget" or how far over it is.
-- **Choice group** (mode, theme, text size): plain buttons in a row. The selected one has an accent fill, a tick, and sits pressed down.
+- **Choice group** (mode, theme, text size): plain buttons in a row. The selected one has an accent fill, a tick, and sits pressed down. They are radio buttons underneath, so arrow keys move between them.
+- **Settings:** a quiet button beside the "Course map" link, or beside the Course Map's title. It opens one panel, `--settings-width` wide, at the top right over any screen. It has a page fill, a `--stroke-control` outline and `--radius-panel`, with no backdrop, so each change shows on the screen behind it. Escape, "Close" or a press outside closes it.
 - **Dialog:** page fill, `--radius-panel`, over a flat translucent ink backdrop. Reserve it for confirmations.
 - **Focus:** `outline: 3px solid var(--color-ink); outline-offset: 3px` on every focusable element.
 

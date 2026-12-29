@@ -35,5 +35,6 @@ Edit the script or scenes in the Chapter's `video` folder, then run `npm run vid
 | `src/lesson` | How a lesson is laid out: sections, definitions, sources, videos and still pictures of designs |
 | `src/defence` | Writing a Defence beside a picture of the winning design, then the model answer and checklist |
 | `src/videos` | The Remotion animation that a video is rendered from. The app never loads it, only the finished files |
+| `src/settings` | The panel for changing the look, and the saved choices. `tokens.css` holds what each choice does |
 | `src/content` | Course content, separate from app code. One folder per Chapter, listed in `course.ts` |
 | `src/styles` | Design tokens and shared controls. See the [style guide](docs/design/style-guide.md) |
