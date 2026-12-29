@@ -71,6 +71,9 @@ addOnPanel(TEXT, ["color-ink", "color-ink-soft", "accent-text", "state-calm-text
 const panelOpacity = Number(base["panel-opacity"]?.match(/^(\d+)%$/)?.[1]) / 100;
 if (!(panelOpacity <= 1)) throw new Error("--panel-opacity must be a percentage up to 100%");
 
+// An accent control stands out by its edge in light mode, and by its fill in dark mode.
+const accentShape = { light: "accent-edge", dark: "accent" };
+
 let failures = 0;
 let checks = 0;
 for (const [theme, overrides] of Object.entries(themes)) {
@@ -84,6 +87,7 @@ for (const [theme, overrides] of Object.entries(themes)) {
         console.error(`FAIL ${theme}/${mode}: --${fg} on ${name} is ${ratio.toFixed(2)}, needs ${min}`);
       }
     };
+    for (const bg of ["color-page", "color-surface", "color-mat"]) check(accentShape[mode], resolve(bg, mode, vars), `--${bg}`, GRAPHIC);
     for (const [fg, bg, min] of pairs) check(fg, resolve(bg, mode, vars), `--${bg}`, min);
     for (const [fg, behind, min] of panelPairs) {
       const background = through(resolve("color-surface", mode, vars), resolve(behind, mode, vars), panelOpacity);

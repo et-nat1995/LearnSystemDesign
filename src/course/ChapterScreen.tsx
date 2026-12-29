@@ -1,6 +1,7 @@
 import type { StarCount } from "../engine/challenge";
 import { DefenceWriter } from "../defence/DefenceWriter";
 import type { Layout } from "../simulator/layout";
+import { SettingsButton } from "../settings/SettingsPanel";
 import { Simulator } from "../simulator/Simulator";
 import "../lesson/lesson.css";
 import { nextStep, type Chapter, type Step } from "./chapter";
@@ -29,10 +30,13 @@ export function ChapterScreen(props: ChapterScreenProps) {
   const { warmUp, lesson, challenge } = step;
   const played = warmUp ?? challenge;
   const next = nextStep(chapter, step);
-  const mapLink = (
-    <a className="text-link" href={MAP_ADDRESS}>
-      Course map
-    </a>
+  const mapAndSettings = (
+    <>
+      <a className="text-link" href={MAP_ADDRESS}>
+        Course map
+      </a>
+      <SettingsButton />
+    </>
   );
   const steps = <StepNav chapter={chapter} current={step} finished={finished} />;
   const finishLabel = next ? `Continue to the ${next.name.toLowerCase()}` : "Finish the chapter";
@@ -41,7 +45,7 @@ export function ChapterScreen(props: ChapterScreenProps) {
     return (
       <main className="screen screen-play">
         <div className="panel way-around">
-          {mapLink}
+          {mapAndSettings}
           {steps}
           {/* The Simulator already has a main button. */}
           <button className="button" onClick={onFinish}>
@@ -68,7 +72,7 @@ export function ChapterScreen(props: ChapterScreenProps) {
   return (
     <main className={className}>
       <header className="chapter-header">
-        {mapLink}
+        {mapAndSettings}
         <p>{chapter.title}</p>
       </header>
       {steps}

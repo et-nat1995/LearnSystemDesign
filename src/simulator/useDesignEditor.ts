@@ -140,6 +140,8 @@ export function useDesignEditor(
   }
 
   function handleKeyDown(event: KeyboardEvent) {
+    // The settings are open over the Simulator, so keys are meant for them.
+    if (document.querySelector(":popover-open")) return;
     if (event.key === "Escape") {
       // The details are about to close, and focus may be in them.
       if (connectingId === undefined && selected) document.getElementById(toyElementId(selected.id))?.focus();

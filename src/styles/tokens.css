@@ -106,11 +106,12 @@
   --page-max: 1200px;
   --page-margin: 16px;
   --grid-gutter: 24px;
-  --measure: 66ch;
+  --measure: 50ch;
   --rail-width: 240px;
   --aside-width: 240px;
   --panel-width: 280px; /* 320px from 1280px */
   --panel-width-folded: 240px;
+  --settings-width: 480px;
   --mat-cell: 24px;
   --toy-size: 96px;
   --toy-size-small: 32px;
@@ -134,7 +135,7 @@
   --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-/* Modes: omit data-mode to follow the system */
+/* Modes: any other data-mode, or none, follows the system */
 [data-mode="light"] { color-scheme: light; }
 [data-mode="dark"] { color-scheme: dark; }
 
@@ -174,8 +175,8 @@
   --font-reading: "OpenDyslexic", var(--font-ui);
   --leading-reading: 1.8;
 }
-[data-width="narrow"] { --measure: 54ch; }
-[data-width="wide"] { --measure: 78ch; }
+[data-width="narrow"] { --measure: 42ch; }
+[data-width="wide"] { --measure: 60ch; }
 
 @media (min-width: 640px) {
   :root {
