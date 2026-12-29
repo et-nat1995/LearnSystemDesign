@@ -84,3 +84,12 @@ export async function run(page: Page) {
   await page.clock.runFor(25_000);
   await expect(button(page, "Run again")).toBeVisible();
 }
+
+/** Beats the Challenge with four servers, and moves on to the Defence. */
+export async function beatTheChallenge(page: Page) {
+  await page.clock.install();
+  await openChallenge(page);
+  await balance(page, 4);
+  await run(page);
+  await nextOffer(page).click();
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { StarCount } from "../engine/challenge";
 import { isLayout, type Layout } from "../simulator/layout";
 
-/** What is saved in the browser. When its shape changes, raise the version and migrate older data in `read`. */
+/** What is saved in the browser. When its shape changes, raise the version and migrate older data in `readProgress`. */
 export interface Progress {
   version: 3;
   /** Ids of finished steps, by Chapter id. */
@@ -58,6 +58,7 @@ export function useProgress() {
 
   return {
     progress,
+    latestProgress,
     /** False once a change couldn't be saved, until one can. */
     isSaved,
     finish(chapterId: string, stepId: string) {
@@ -84,9 +85,23 @@ export function useProgress() {
       const latest = latestProgress();
       change({ ...latest, defences: { ...latest.defences, [chapterId]: defence } });
     },
+    /** Swaps everything for an imported backup. */
+    replace: change,
+    /** Starts the course over, including the designs left in the Simulator. */
+    reset() {
+      change(nothingFinished);
+      try {
+        sessionStorage.clear(); // Holds only those designs.
+      } catch {
+        // The browser blocks storage, so no designs were kept.
+      }
+    },
   };
 }
 
+/** Every part of the progress but the version is a record, so parts added later count too. */
+export const hasProgress = ({ version: _, ...parts }: Progress) =>
+  Object.values(parts).some((part) => Object.keys(part).length > 0);
 export const finishedIn = ({ finished }: Progress, chapterId: string): string[] => finished[chapterId] ?? [];
 export const bestStarsIn = ({ stars }: Progress, chapterId: string): StarCount => stars[chapterId] ?? 0;
 export const designIn = ({ designs }: Progress, chapterId: string): WinningDesign | undefined => designs[chapterId];
@@ -96,7 +111,7 @@ export const defenceIn = ({ defences }: Progress, chapterId: string): Defence =>
 /** Returns nothing if there is no saved progress, or it can't be read. */
 function loadSaved(): Progress | undefined {
   try {
-    return read(localStorage.getItem(KEY));
+    return readProgress(localStorage.getItem(KEY));
   } catch {
     return undefined; // The browser blocks storage.
   }
@@ -106,7 +121,7 @@ function loadSaved(): Progress | undefined {
 function save(progress: Progress): boolean {
   try {
     const before = localStorage.getItem(KEY);
-    if (before !== null && !read(before)) localStorage.setItem(UNREADABLE_KEY, before);
+    if (before !== null && !readProgress(before)) localStorage.setItem(UNREADABLE_KEY, before);
     localStorage.setItem(KEY, JSON.stringify(progress));
     return true;
   } catch {
@@ -114,8 +129,8 @@ function save(progress: Progress): boolean {
   }
 }
 
-/** Understands saved data, or returns nothing if it can't. */
-function read(saved: string | null): Progress | undefined {
+/** Understands saved or exported data, or returns nothing if it can't. */
+export function readProgress(saved: string | null): Progress | undefined {
   try {
     const value: unknown = JSON.parse(saved ?? "null");
     if (!isRecord(value) || ![1, 2, 3].includes(value.version as number)) return undefined;
