@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { ComponentToy, stateLabels } from "../artwork/ComponentToy";
-import { MAT_CELL, TOY_AREA } from "../artwork/measures";
+import { TOY_AREA } from "../artwork/measures";
 import type { Component, ComponentSnapshot } from "../engine/simulate";
 import type { Position } from "./layout";
 import { cellNear, cornerOf, type Pan } from "./view";
@@ -41,6 +41,7 @@ export function MatToy(props: MatToyProps) {
   const { component, position, pan, measured, sendsTo, selected, lifted } = props;
   const { onChoose, onStep, onStartConnect, onRemove, onFocus, onDrag, onDrop, onDragCancel } = props;
   const { id, kind, name } = component;
+  const { x: left, y: top } = cornerOf(position);
   /** What to subtract from the pointer to get the Component's corner, and the position it started at. */
   const pressed = useRef<{ x: number; y: number; from: Position }>(undefined);
   /** Where the last press has dragged it to, if it moved. */
@@ -109,7 +110,7 @@ export function MatToy(props: MatToyProps) {
       onClick={() => !dragged.current && onChoose(id)}
       onKeyDown={handleKeyDown}
     >
-      <g transform={`translate(${position.column * MAT_CELL} ${position.row * MAT_CELL})`}>
+      <g transform={`translate(${left} ${top})`}>
         <rect className="mat-toy-ring" {...TOY_AREA} />
         <ComponentToy
           kind={kind}
