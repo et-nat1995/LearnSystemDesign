@@ -1,18 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { balance, button, nextOffer, openChallenge, removeServer, run } from "./simulator";
+import { balance, beatTheChallenge, button, nextOffer, openChallenge, removeServer, run } from "./simulator";
 
 const design = (page: Page) => page.getByRole("img", { name: /^Your design/ });
 const field = (page: Page) => page.getByRole("textbox", { name: "Your defence" });
 const modelAnswer = (page: Page) => page.getByRole("region", { name: "Model answer" });
 const checklist = (page: Page) => page.getByRole("group", { name: "Checklist" });
-
-async function beatTheChallenge(page: Page) {
-  await page.clock.install();
-  await openChallenge(page);
-  await balance(page, 4);
-  await run(page);
-  await nextOffer(page).click();
-}
 
 test("a defence is written beside the design, then marked against the model answer, and kept", async ({ page }) => {
   await beatTheChallenge(page);
