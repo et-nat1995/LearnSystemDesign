@@ -58,6 +58,7 @@ export function useProgress() {
 
   return {
     progress,
+    latestProgress,
     /** False once a change couldn't be saved, until one can. */
     isSaved,
     finish(chapterId: string, stepId: string) {

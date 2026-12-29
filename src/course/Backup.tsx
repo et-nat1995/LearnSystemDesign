@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { hasProgress, readProgress, type Progress } from "./progress";
 
 interface BackupProps {
-  progress: Progress;
+  /** Reads what is saved, because this page can miss an update from another tab. */
+  latestProgress: () => Progress;
   /** False while the browser refuses to save. */
   isSaved: boolean;
   onImport: (progress: Progress) => void;
@@ -10,7 +11,7 @@ interface BackupProps {
 }
 
 /** Where the Learner exports their progress to a file, imports it again, or starts over. */
-export function Backup({ progress, isSaved, onImport, onReset }: BackupProps) {
+export function Backup({ latestProgress, isSaved, onImport, onReset }: BackupProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [asking, setAsking] = useState<{ toImport: Progress } | "reset">();
   const [result, setResult] = useState<{ text: string; isError?: boolean }>();
@@ -18,7 +19,7 @@ export function Backup({ progress, isSaved, onImport, onReset }: BackupProps) {
   function exportProgress() {
     setResult(undefined);
     const link = document.createElement("a");
-    link.href = `data:application/json,${encodeURIComponent(JSON.stringify(progress))}`;
+    link.href = `data:application/json,${encodeURIComponent(JSON.stringify(latestProgress()))}`;
     link.download = "learn-system-design-progress.json";
     link.click();
   }
@@ -34,7 +35,7 @@ export function Backup({ progress, isSaved, onImport, onReset }: BackupProps) {
       const problem = "This file isn't a progress backup that the course can read. Your progress hasn't changed.";
       return setResult({ text: `${problem} Try a file you exported from here.`, isError: true });
     }
-    if (hasProgress(progress)) setAsking({ toImport });
+    if (hasProgress(latestProgress())) setAsking({ toImport });
     else importProgress(toImport);
   }
 
@@ -59,10 +60,11 @@ export function Backup({ progress, isSaved, onImport, onReset }: BackupProps) {
       </p>
       {!isSaved && (
         <p className="field-error" role="alert">
-          Your browser can't save your progress, so it will be lost when you close this page. Export it to keep it.
+          Your browser can't save changes to your progress, so they will be lost when you close this page. Export your
+          progress to keep a copy.
         </p>
       )}
-      <div className="backup-actions">
+      <div className="button-row">
         <button className="button" onClick={exportProgress}>
           Export progress
         </button>
@@ -128,7 +130,7 @@ function Confirmation({ question, warning, action, onAnswer }: ConfirmationProps
       <form method="dialog">
         <h2 id="confirmation-title">{question}</h2>
         <p id="confirmation-warning">{warning} You can't undo this. To keep a copy, cancel and export it first.</p>
-        <div className="backup-actions">
+        <div className="button-row">
           <button className="button">Cancel</button>
           <button className="button button-danger" value="confirm">
             {action}

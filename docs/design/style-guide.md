@@ -227,7 +227,7 @@ Components snap to `--mat-cell`. A Component is `--toy-size` square, which is fo
 - **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value. The Budget's says "Within budget" or how far over it is.
 - **Choice group** (every setting): plain buttons in a row, with `--space-6` at each side to leave room for the tick. The selected one has an accent fill, a tick, and sits pressed down. They are radio buttons underneath, so arrow keys move between them.
 - **Settings:** a quiet button beside the "Course map" link, or beside the Course Map's title. It opens one panel, `--settings-width` wide, at the top right over any screen. It has a page fill, a `--stroke-control` outline and `--radius-panel`, with no backdrop, so each change shows on the screen behind it. Escape, "Close" or a press outside closes it.
-- **Dialog:** page fill, `--radius-panel`, up to `--dialog-width` wide, over the flat `--color-backdrop`. Reserve it for confirmations. It asks a question, says what will be lost, then offers "Cancel", which has focus first, and a destructive button that names the action.
+- **Dialog:** page fill, a `--stroke-control` outline and `--radius-panel`, up to `--dialog-width` wide, over the flat `--color-backdrop`. Reserve it for confirmations. It asks a question, says what will be lost, then offers "Cancel", which has focus first, and a destructive button that names the action.
 - **Focus:** `outline: 3px solid var(--color-ink); outline-offset: 3px` on every focusable element.
 
 ## Motion

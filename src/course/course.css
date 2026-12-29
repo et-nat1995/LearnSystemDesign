@@ -113,18 +113,5 @@ a.chapter-toy:active { transform: translateY(var(--edge-rest)); box-shadow: none
 .chapter-action { color: var(--accent-text); font-weight: var(--weight-strong); text-decoration: underline; }
 
 /* Below the Course Map */
-.backup { display: flex; flex-direction: column; align-items: start; gap: var(--space-3); }
+.backup { display: flex; flex-direction: column; align-items: start; gap: var(--space-3); margin-top: var(--space-7); }
 .backup > p { max-width: var(--measure); }
-.backup-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-
-.dialog {
-  width: var(--dialog-width);
-  max-width: calc(100vw - 2 * var(--space-3));
-  padding: var(--space-5);
-  border: var(--stroke-control) solid var(--color-line-strong);
-  border-radius: var(--radius-panel);
-  background: var(--color-page);
-  color: var(--color-ink);
-}
-.dialog::backdrop { background: var(--color-backdrop); }
-.dialog form { display: flex; flex-direction: column; gap: var(--space-4); }

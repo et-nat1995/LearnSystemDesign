@@ -9,7 +9,7 @@ import { addressOf, goTo, MAP_ADDRESS, useAddress } from "./course/useAddress";
 import "./course/course.css";
 
 export function App() {
-  const { progress, isSaved, finish, earn, defend, replace, reset } = useProgress();
+  const { progress, latestProgress, isSaved, finish, earn, defend, replace, reset } = useProgress();
   const { chapterId, stepId } = useAddress();
   const chapter = chapters.find((c) => c.id === chapterId);
   const finished = finishedIn(progress, chapterId ?? "");
@@ -21,7 +21,7 @@ export function App() {
   if (!chapter || !step) {
     return (
       <CourseMap chapters={chapters} comingSoon={comingSoon} progress={progress}>
-        <Backup progress={progress} isSaved={isSaved} onImport={replace} onReset={reset} />
+        <Backup latestProgress={latestProgress} isSaved={isSaved} onImport={replace} onReset={reset} />
       </CourseMap>
     );
   }

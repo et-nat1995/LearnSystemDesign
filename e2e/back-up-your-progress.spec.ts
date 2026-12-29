@@ -120,6 +120,17 @@ test("progress that can't be saved says so, and can still be exported", async ({
   });
   await importFile(page, twoSteps);
   await expect(chapter(page)).toContainText("2 of 4 steps finished");
-  await expect(page.getByRole("alert")).toContainText("can't save your progress");
+  await expect(page.getByRole("alert")).toContainText("can't save changes to your progress");
   expect(await readFile(await exportProgress(page), "utf8")).toContain("reading");
+});
+
+test("progress this tab hasn't heard about is exported, and isn't replaced without asking", async ({ page }) => {
+  await page.goto("/");
+  // The tab that saves gets no storage event, so the page still shows no progress.
+  await page.evaluate(() =>
+    localStorage.setItem("progress", '{"version":1,"finished":{"scaling-and-load-balancing":["warm-up"]}}'),
+  );
+  expect(await readFile(await exportProgress(page), "utf8")).toContain("warm-up");
+  await importFile(page, twoSteps);
+  await expect(dialog(page)).toHaveAccessibleName("Replace your progress?");
 });
