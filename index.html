@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Learn System Design</title>
+    <script>
+      // The app loads after the page is first painted, so a chosen mode is set here to stop a flash of the other one.
+      try {
+        const saved = JSON.parse(localStorage.getItem("settings"));
+        if (saved?.version === 1) document.documentElement.dataset.mode = saved.mode;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

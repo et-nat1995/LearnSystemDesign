@@ -12,7 +12,7 @@ import { App } from "./App";
 import { applySettings, loadSettings } from "./settings/settings";
 import { SettingsPanel } from "./settings/SettingsPanel";
 
-// Before anything is drawn, so that the usual look never flashes up first.
+// Before the first screen is drawn. index.html has already set the mode.
 applySettings(loadSettings());
 
 createRoot(document.getElementById("root")!).render(

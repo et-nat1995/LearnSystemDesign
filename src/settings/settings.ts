@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/** What the Learner can choose, the usual look first. Each name and value is a `data-` attribute that tokens.css styles. */
+/** What the Learner can choose, in the order shown. Each name and value is a `data-` attribute that tokens.css styles. */
 export const choices = {
   mode: ["system", "light", "dark"],
   theme: ["bubblegum", "grape", "sky", "plain"],
@@ -15,7 +15,7 @@ export type Settings = { [Name in keyof Choices]: Choices[Name][number] };
 const usual: Settings = { mode: "system", theme: "bubblegum", textSize: "medium", font: "sans", width: "medium" };
 
 const KEY = "settings";
-/** When the shape of what is saved changes, raise this and migrate older data in `loadSettings`. */
+/** When the shape of what is saved changes, raise this here and in index.html, and migrate older data in `loadSettings`. */
 const VERSION = 1;
 
 /** The Learner's settings, applied and saved as they change, and kept in step with other tabs. */
@@ -24,16 +24,17 @@ export function useSettings() {
 
   useEffect(() => applySettings(settings), [settings]);
   useEffect(() => {
-    const update = () => setSettings(loadSettings());
+    // Other data being saved says nothing about the settings. No key means that everything was cleared.
+    const update = ({ key }: StorageEvent) => (key === KEY || key === null) && setSettings(loadSettings());
     window.addEventListener("storage", update);
     return () => window.removeEventListener("storage", update);
   }, []);
 
   function change(changed: Partial<Settings>) {
-    const next = { ...settings, ...changed };
-    setSettings(next);
+    setSettings({ ...settings, ...changed });
     try {
-      localStorage.setItem(KEY, JSON.stringify({ version: VERSION, ...next }));
+      // Builds on what is saved, because this page can miss a change from another tab.
+      localStorage.setItem(KEY, JSON.stringify({ version: VERSION, ...loadSettings(), ...changed }));
     } catch {
       // Storage is blocked or full. The settings still work until the page closes.
     }

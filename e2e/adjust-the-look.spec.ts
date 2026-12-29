@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { boxOf, button, mat } from "./simulator";
+import { boxOf, button, details, mat, toy } from "./simulator";
 
 const settings = (page: Page) => page.getByRole("dialog", { name: "Settings" });
 const passage = (page: Page) => page.locator(".passage-text").first();
@@ -54,18 +54,20 @@ test("each setting changes the lesson at once, and survives a reload", async ({ 
   await expect(settings(page).getByRole("radio", { name: "Sky" })).toBeChecked();
 });
 
-test("a wider line is wider than the usual one", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await openLesson(page);
-  await button(page, "Settings").click();
-  const widths = [];
-  for (const choice of ["Narrow", "Medium", "Wide"]) {
-    await choose(page, "Line width", choice);
-    widths.push((await boxOf(passage(page))).width);
-  }
-  expect(widths[1]).toBeGreaterThan(widths[0]!);
-  expect(widths[2]).toBeGreaterThan(widths[1]!);
-});
+for (const width of [1024, 1440]) {
+  test(`a wider line is wider than the usual one at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openLesson(page);
+    await button(page, "Settings").click();
+    const widths = [];
+    for (const choice of ["Narrow", "Medium", "Wide"]) {
+      await choose(page, "Line width", choice);
+      widths.push((await boxOf(passage(page))).width);
+    }
+    expect(widths[1]).toBeGreaterThan(widths[0]!);
+    expect(widths[2]).toBeGreaterThan(widths[1]!);
+  });
+}
 
 test("the look follows the system until a mode is chosen", async ({ page }) => {
   const background = () => styleOf(page.locator("body"), "background-color");
@@ -111,4 +113,59 @@ test("saved settings that can't be read give the usual look", async ({ page }) =
     await button(page, "Settings").click();
     await expect(settings(page).getByRole("radio", { name: "System" })).toBeChecked();
   }
+});
+
+test("the Simulator's shortcuts wait while the settings are open", async ({ page }) => {
+  await page.goto("/#/scaling-and-load-balancing/warm-up");
+  await button(page, "Add server").click();
+  await expect(details(page)).toBeVisible();
+
+  await button(page, "Settings").click();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(toy(page, "Server 2")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(settings(page)).toBeHidden();
+  await expect(details(page)).toBeVisible();
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(toy(page, "Server 2")).toHaveCount(0);
+});
+
+test("a chosen mode is set before the app loads, so the page doesn't flash", async ({ page }) => {
+  await page.goto("/");
+  await button(page, "Settings").click();
+  await choose(page, "Mode", "Dark");
+
+  await page.route("**/src/main.tsx", (route) => route.abort());
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+});
+
+test("a tab that missed a change doesn't undo it", async ({ page, context }) => {
+  await page.addInitScript(() => window.addEventListener("storage", (event) => event.stopImmediatePropagation(), true));
+  await page.goto("/");
+  const other = await context.newPage();
+  await other.goto("/");
+  await button(other, "Settings").click();
+  await choose(other, "Mode", "Dark");
+
+  await button(page, "Settings").click();
+  await choose(page, "Accent colour", "Sky");
+  await page.reload();
+  await button(page, "Settings").click();
+  await expect(settings(page).getByRole("radio", { name: "Dark" })).toBeChecked();
+  await expect(settings(page).getByRole("radio", { name: "Sky" })).toBeChecked();
+});
+
+test("a choice that couldn't be saved outlasts another tab saving progress", async ({ page, context }) => {
+  await page.addInitScript(() => (Storage.prototype.setItem = () => { throw new Error("full"); }));
+  await page.goto("/");
+  await button(page, "Settings").click();
+  await choose(page, "Accent colour", "Sky");
+
+  const other = await context.newPage();
+  await other.goto("/#/scaling-and-load-balancing/warm-up");
+  await button(other, "Continue to the reading and video").click();
+  await expect(page.getByText("1 of 4 steps finished")).toBeVisible();
+  await expect(settings(page).getByRole("radio", { name: "Sky" })).toBeChecked();
 });
