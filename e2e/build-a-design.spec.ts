@@ -231,3 +231,14 @@ test("a kept design doesn't change another step", async ({ page }) => {
   await expect(toy(page, "Server")).toBeVisible();
   await expect(toy(page, "Server 2")).toHaveCount(0);
 });
+
+test("a component goes back when the release was never heard, as when a menu opens", async ({ page }) => {
+  const before = (await toy(page, "Server").boundingBox())!;
+  await page.mouse.move(before.x + 60, before.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(before.x - 60, before.y + 60, { steps: 5 });
+  // A move with nothing held down is the first sign of it.
+  await toy(page, "Server").dispatchEvent("pointermove", { isPrimary: true, buttons: 0, clientX: before.x - 120, clientY: before.y + 60 });
+  await page.mouse.up();
+  expect((await toy(page, "Server").boundingBox())!.x).toBeCloseTo(before.x, 0);
+});
