@@ -22,7 +22,14 @@ export function describeEnd(design: Design, end: Snapshot): string {
   const failed = Math.round(end.failed);
   if (failed === 0) return "The run is over. No requests were dropped.";
   const name = inSentence(highest(design, (id) => end.components[id]!.dropped).name);
-  return `The queue for ${name} filled up, so ${failed.toLocaleString("en")} requests were dropped. Try sharing the traffic between more servers.`;
+  return `The queue for ${name} filled up, so ${failed.toLocaleString("en")} requests were dropped. ${howToShare(design)}`;
+}
+
+/** Advice for a design whose servers can't keep up. */
+export function howToShare({ components, connections }: Design): string {
+  const idle = components.find((c) => c.kind === "server" && !connections.some((x) => x.to === c.id));
+  if (idle) return `Nothing sends requests to ${inSentence(idle.name)}, so connect it to share the traffic.`;
+  return "Try sharing the traffic between more servers.";
 }
 
 function highest({ components }: Design, score: (id: string) => number) {

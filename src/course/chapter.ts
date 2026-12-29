@@ -3,7 +3,7 @@ import type { Challenge } from "../engine/challenge";
 import type { Component } from "../engine/simulate";
 import type { Scenario } from "../simulator/scenario";
 
-/** One part of a Chapter, such as the Warm-up. Without content it shows a placeholder. */
+/** One part of a Chapter, such as the Warm-up. */
 export interface Step {
   /** Used in addresses and saved progress, so it must never change. */
   id: string;

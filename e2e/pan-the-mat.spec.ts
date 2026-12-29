@@ -184,3 +184,17 @@ test("opening details doesn't move a component that they leave clear", async ({ 
   await page.waitForTimeout(300); // longer than a slide
   expect((await boxOf(clients)).x).toBeCloseTo(before.x, 0);
 });
+
+test("the mat stops following the pointer when the release was never heard", async ({ page }) => {
+  const area = await boxOf(clearArea(page));
+  const start = { x: area.x + 20, y: area.y + area.height - 20 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 60, start.y, { steps: 5 });
+  const panned = await boxOf(toy(page, "Server"));
+  for (const x of [100, 140]) {
+    await page.locator(".mat").dispatchEvent("pointermove", { isPrimary: true, buttons: 0, clientX: start.x + x, clientY: start.y });
+  }
+  expect((await boxOf(toy(page, "Server"))).x).toBeCloseTo(panned.x, 0);
+  await page.mouse.up();
+});

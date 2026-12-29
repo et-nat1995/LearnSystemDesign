@@ -49,7 +49,8 @@ export function MatToy(props: MatToyProps) {
   function handlePointerDown(event: PointerEvent<SVGGElement>) {
     // The mat would take it as a press on an empty spot.
     event.stopPropagation();
-    if (event.button !== 0) return;
+    // On a Mac, Control and a click open a menu.
+    if (event.button !== 0 || event.ctrlKey) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const corner = cornerOf(position, pan);
     pressed.current = { x: event.clientX - corner.x, y: event.clientY - corner.y, from: position };
@@ -58,6 +59,8 @@ export function MatToy(props: MatToyProps) {
 
   function handlePointerMove(event: PointerEvent) {
     if (!pressed.current) return;
+    // The release can go unheard, for example when a menu opens.
+    if (event.buttons === 0) return handlePointerCancel();
     const { x, y, from } = pressed.current;
     const last = dragged.current ?? from;
     const next = cellNear({ x: event.clientX - x, y: event.clientY - y }, pan);
@@ -67,8 +70,8 @@ export function MatToy(props: MatToyProps) {
   }
 
   function handlePointerUp() {
+    if (pressed.current && dragged.current) onDrop(dragged.current);
     pressed.current = undefined;
-    if (dragged.current) onDrop(dragged.current);
   }
 
   function handlePointerCancel() {

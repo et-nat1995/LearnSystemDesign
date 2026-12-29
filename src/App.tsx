@@ -8,7 +8,7 @@ import { addressOf, goTo, MAP_ADDRESS, useAddress } from "./course/useAddress";
 import "./course/course.css";
 
 export function App() {
-  const { progress, finish, earn, defend } = useProgress();
+  const { progress, isSaved, finish, earn, defend } = useProgress();
   const { chapterId, stepId } = useAddress();
   const chapter = chapters.find((c) => c.id === chapterId);
   const finished = finishedIn(progress, chapterId ?? "");
@@ -30,6 +30,7 @@ export function App() {
       onBeaten={(stars, layout) => earn(chapter.id, stars, layout)}
       design={designIn(progress, chapter.id)}
       defence={defenceIn(progress, chapter.id)}
+      isSaved={isSaved}
       onDefend={(defence) => defend(chapter.id, defence)}
       onFinish={() => {
         finish(chapter.id, step.id);

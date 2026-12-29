@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addServer, balance, button, message, nextOffer, openChallenge, run } from "./simulator";
+import { addServer, balance, button, message, nextOffer, openChallenge, removeServer, run } from "./simulator";
 
 const targets = (page: Page) => page.getByRole("group", { name: "Targets" });
 const budget = (page: Page) => page.getByRole("group", { name: "Budget" });
@@ -91,7 +91,8 @@ test("beating the challenge earns stars, and a worse result later doesn't take t
   await chapter.click();
   await expect(stars(page)).toContainText("2 of 3 stars");
 
-  await balance(page, 3);
+  await removeServer(page, 5);
+  await removeServer(page, 4);
   await run(page);
   await expect(message(page)).toContainText("Challenge beaten with 3 stars");
   await page.getByRole("link", { name: "Course map" }).click();

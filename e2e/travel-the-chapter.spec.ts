@@ -126,3 +126,18 @@ test("on a narrow screen the steps are in a menu", async ({ page }) => {
   await expect(step(page, "Warm-up")).toBeHidden();
   await expect(page.getByText("needs a wider screen")).toBeVisible();
 });
+
+test("steps finished while storage is full all count until the page closes", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("progress", '{"version":3,"finished":{},"stars":{},"designs":{},"defences":{}}');
+    Storage.prototype.setItem = () => {
+      throw new Error("full");
+    };
+  });
+  await chapter(page).click();
+  await continueTo(page, "reading and video");
+  await continueTo(page, "challenge");
+  await page.getByRole("link", { name: "Course map" }).click();
+  await expect(chapter(page)).toContainText("2 of 4 steps finished");
+});

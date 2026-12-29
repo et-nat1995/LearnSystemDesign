@@ -9,12 +9,14 @@ interface DefenceWriterProps {
   step: DefenceStep;
   design: Layout;
   defence: Defence;
+  /** False while the browser refuses to save. */
+  isSaved: boolean;
   /** Called with the whole Defence at every change, so that nothing the Learner writes is lost. */
   onChange: (defence: Defence) => void;
 }
 
 /** Where the Learner justifies their design. Submitting it reveals the model answer and the checklist. */
-export function DefenceWriter({ step, design, defence, onChange }: DefenceWriterProps) {
+export function DefenceWriter({ step, design, defence, isSaved, onChange }: DefenceWriterProps) {
   const { question, prompts, ModelAnswer, checklist } = step;
   const { text, submitted, covered } = defence;
   const isEmpty = text.trim() === "";
@@ -53,11 +55,17 @@ export function DefenceWriter({ step, design, defence, onChange }: DefenceWriter
               value={text}
               onChange={(event) => onChange({ ...defence, text: event.target.value })}
             />
-            <p id="defence-help" className="field-help">
-              {submitted
-                ? "Changes are saved as you type, so you can come back and improve it."
-                : "Saved as you type. Write something, then submit it to see a model answer."}
-            </p>
+            {isSaved ? (
+              <p key="help" id="defence-help" className="field-help">
+                {submitted
+                  ? "Changes are saved as you type, so you can come back and improve it."
+                  : "Saved as you type. Write something, then submit it to see a model answer."}
+              </p>
+            ) : (
+              <p key="error" id="defence-help" className="field-error" role="alert">
+                This can't be saved in your browser. Copy your text before you leave.
+              </p>
+            )}
           </div>
           {!submitted && (
             <button className="button button-main" aria-disabled={isEmpty} onClick={submit}>
