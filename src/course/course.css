@@ -6,6 +6,7 @@
   padding: var(--space-5) var(--page-margin);
 }
 
+.map-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); }
 .chapter-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); color: var(--color-ink-soft); }
 .step { flex: 1; display: flex; flex-direction: column; align-items: start; gap: var(--space-4); }
 .step-note { max-width: var(--measure); }

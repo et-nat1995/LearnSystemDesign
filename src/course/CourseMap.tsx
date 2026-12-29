@@ -2,6 +2,7 @@ import { ComponentToy } from "../artwork/ComponentToy";
 import { TOY_SIZE } from "../artwork/measures";
 import { Stars } from "../artwork/Stars";
 import type { StarCount } from "../engine/challenge";
+import { SettingsButton } from "../settings/SettingsPanel";
 import { placeIn, type Chapter, type ComingSoon } from "./chapter";
 import { bestStarsIn, finishedIn, type Progress } from "./progress";
 import { StepMarker } from "./StepMarker";
@@ -17,7 +18,10 @@ interface CourseMapProps {
 export function CourseMap({ chapters, comingSoon, progress }: CourseMapProps) {
   return (
     <main className="screen">
-      <h1 tabIndex={-1}>Course map</h1>
+      <header className="map-header">
+        <h1 tabIndex={-1}>Course map</h1>
+        <SettingsButton />
+      </header>
       <ol className="course-map play-mat">
         {chapters.map((chapter) => (
           <li key={chapter.id}>
