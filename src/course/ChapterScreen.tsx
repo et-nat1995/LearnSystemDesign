@@ -83,9 +83,6 @@ export function ChapterScreen(props: ChapterScreenProps) {
           <DefenceWriter step={step.defence} design={design} defence={defence} isSaved={isSaved} onChange={onDefend} />
         )}
         {step.defence && !design && <NothingToDefend chapter={chapter} />}
-        {!lesson && !step.defence && (
-          <p className="step-note">This step isn't built yet. You can move on, and come back once it's ready.</p>
-        )}
         <button className={finishIsMain ? "button button-main" : "button"} onClick={onFinish}>
           {finishLabel}
         </button>
