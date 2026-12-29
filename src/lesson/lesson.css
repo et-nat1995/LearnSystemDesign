@@ -39,6 +39,10 @@
 @media (min-width: 1024px) {
   /* As wide as the reading column and its notes, so that --measure decides, not --page-max */
   .screen-rail.screen-lesson { grid-template-columns: var(--rail-width) auto; justify-content: center; max-width: none; }
+}
+
+/* Beside the text only from here, because in less room the notes would squeeze it to a narrow strip */
+@media (min-width: 1280px) {
   .passage { grid-template-columns: minmax(0, var(--measure)) var(--aside-width); column-gap: var(--grid-gutter); }
   .passage-notes { padding: 0; background: none; }
   /* The same width as the text beside the notes */

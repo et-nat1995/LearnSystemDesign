@@ -142,7 +142,7 @@ CSS media queries can't read custom properties, so write `640px` and `1024px` li
 
 The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters and `--page-margin` margins.
 
-**Lesson:** left-aligned, with the reading column capped at `--measure`. The page grows with that column instead of stopping at `--page-max`, so the line width setting makes a difference wherever the window has room. Definitions and citations sit in the aside, beside the text they support. Below 1024px they move inline.
+**Lesson:** left-aligned, with the reading column capped at `--measure`. The page grows with that column instead of stopping at `--page-max`, so the line width setting makes a difference wherever the window has room. Definitions and citations sit in the aside, beside the text they support. Below 1280px they move inline, because the text would be squeezed too narrow for the line width setting to matter.
 
 ```
 | step rail |  reading column        |  aside      |
