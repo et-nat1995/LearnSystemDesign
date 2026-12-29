@@ -26,6 +26,9 @@
   --panel-opacity: 90%;
   --color-panel: color-mix(in srgb, var(--color-surface) var(--panel-opacity), transparent);
 
+  /* Behind a dialog. Dark in both modes */
+  --color-backdrop: color-mix(in srgb, var(--color-outline) 60%, transparent);
+
   /* Drawn artwork: identical in both modes, except the outline */
   --color-outline: light-dark(#2b1736, #140a1b);
   --color-on-bright: #2b1736;
@@ -112,6 +115,7 @@
   --panel-width: 280px; /* 320px from 1280px */
   --panel-width-folded: 240px;
   --settings-width: 480px;
+  --dialog-width: 480px;
   --mat-cell: 24px;
   --toy-size: 96px;
   --toy-size-small: 32px;

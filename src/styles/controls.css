@@ -22,6 +22,8 @@
 }
 .button-main:hover { background: var(--accent); }
 
+.button-danger { color: var(--color-danger-text); }
+
 /* aria-disabled, not disabled, so that keyboard focus isn't lost */
 .button[aria-disabled="true"] {
   transform: none;

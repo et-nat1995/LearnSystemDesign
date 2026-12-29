@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ComponentToy } from "../artwork/ComponentToy";
 import { TOY_SIZE } from "../artwork/measures";
 import { Stars } from "../artwork/Stars";
@@ -12,10 +13,12 @@ interface CourseMapProps {
   chapters: Chapter[];
   comingSoon: ComingSoon[];
   progress: Progress;
+  /** Shown below the map. */
+  children: ReactNode;
 }
 
 /** Every Chapter along one path, filled in as the Learner finishes steps. */
-export function CourseMap({ chapters, comingSoon, progress }: CourseMapProps) {
+export function CourseMap({ chapters, comingSoon, progress, children }: CourseMapProps) {
   return (
     <main className="screen">
       <header className="map-header">
@@ -41,6 +44,7 @@ export function CourseMap({ chapters, comingSoon, progress }: CourseMapProps) {
           </li>
         ))}
       </ol>
+      {children}
     </main>
   );
 }

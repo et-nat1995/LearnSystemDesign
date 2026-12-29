@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { chapters, comingSoon } from "./content/course";
+import { Backup } from "./course/Backup";
 import { ChapterScreen } from "./course/ChapterScreen";
 import { isOpen, nextStep } from "./course/chapter";
 import { CourseMap } from "./course/CourseMap";
@@ -8,7 +9,7 @@ import { addressOf, goTo, MAP_ADDRESS, useAddress } from "./course/useAddress";
 import "./course/course.css";
 
 export function App() {
-  const { progress, isSaved, finish, earn, defend } = useProgress();
+  const { progress, isSaved, finish, earn, defend, replace, reset } = useProgress();
   const { chapterId, stepId } = useAddress();
   const chapter = chapters.find((c) => c.id === chapterId);
   const finished = finishedIn(progress, chapterId ?? "");
@@ -17,7 +18,13 @@ export function App() {
 
   useNewScreen(step && chapter ? `${step.name} – ${chapter.title}` : "Course map");
 
-  if (!chapter || !step) return <CourseMap chapters={chapters} comingSoon={comingSoon} progress={progress} />;
+  if (!chapter || !step) {
+    return (
+      <CourseMap chapters={chapters} comingSoon={comingSoon} progress={progress}>
+        <Backup progress={progress} isSaved={isSaved} onImport={replace} onReset={reset} />
+      </CourseMap>
+    );
+  }
 
   const next = nextStep(chapter, step);
   return (

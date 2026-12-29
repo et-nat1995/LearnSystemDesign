@@ -34,6 +34,7 @@ Spend the playfulness on the toys. When a screen feels busy, quiet the page arou
 | Lines | `--color-line`, `--color-line-strong` | Dividers; borders of fields and other controls |
 | Mat | `--color-mat`, `--color-mat-dot` | Simulator and Course Map background and its dots |
 | Outline | `--color-outline` | Outlines of drawn artwork |
+| Backdrop | `--color-backdrop` | Behind a dialog, dark in both modes |
 | On bright | `--color-on-bright` | Text and icons on accent, Component and Star fills, in both modes |
 | Accent | `--accent`, `--accent-edge` | Fill and toy edge of the main action and selected controls |
 | Accent, quiet | `--accent-text`, `--accent-wash` | Links; background of a selected row or step |
@@ -188,7 +189,7 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 
 **See-through panels** are for the mat only. They have a `--color-panel` fill, a `--stroke-line` outline in `--color-line-strong` and `--radius-panel`, with no toy edge, blur or shadow. `--panel-opacity` is 90%. Text needs at least 88% to stay readable with a Component or connection behind it, which the contrast script checks. Buttons on a panel keep their solid fill.
 
-**Course Map:** a full-width mat with Chapters as toys along one path, across from 1024px and down below it. A Chapter toy is up to `--chapter-toy-width` wide and shows a step marker for each step. "Coming soon" Chapters are flat dashed outlines without an edge.
+**Course Map:** a full-width mat with Chapters as toys along one path, across from 1024px and down below it. A Chapter toy is up to `--chapter-toy-width` wide and shows a step marker for each step. "Coming soon" Chapters are flat dashed outlines without an edge. Below the mat, "Your progress" sits straight on the page with the export, import and reset buttons in a row, then a line for the result.
 
 The mat has no edges, and it pans instead of scrolling:
 
@@ -226,7 +227,7 @@ Components snap to `--mat-cell`. A Component is `--toy-size` square, which is fo
 - **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value. The Budget's says "Within budget" or how far over it is.
 - **Choice group** (every setting): plain buttons in a row, with `--space-6` at each side to leave room for the tick. The selected one has an accent fill, a tick, and sits pressed down. They are radio buttons underneath, so arrow keys move between them.
 - **Settings:** a quiet button beside the "Course map" link, or beside the Course Map's title. It opens one panel, `--settings-width` wide, at the top right over any screen. It has a page fill, a `--stroke-control` outline and `--radius-panel`, with no backdrop, so each change shows on the screen behind it. Escape, "Close" or a press outside closes it.
-- **Dialog:** page fill, `--radius-panel`, over a flat translucent ink backdrop. Reserve it for confirmations.
+- **Dialog:** page fill, `--radius-panel`, up to `--dialog-width` wide, over the flat `--color-backdrop`. Reserve it for confirmations. It asks a question, says what will be lost, then offers "Cancel", which has focus first, and a destructive button that names the action.
 - **Focus:** `outline: 3px solid var(--color-ink); outline-offset: 3px` on every focusable element.
 
 ## Motion
