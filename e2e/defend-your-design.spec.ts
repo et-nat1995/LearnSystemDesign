@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { balance, button, nextOffer, openChallenge, run } from "./simulator";
+import { balance, button, nextOffer, openChallenge, removeServer, run } from "./simulator";
 
 const design = (page: Page) => page.getByRole("img", { name: /^Your design/ });
 const field = (page: Page) => page.getByRole("textbox", { name: "Your defence" });
@@ -89,7 +89,7 @@ test("a challenge beaten before designs were saved can be beaten again to defend
 
   // Worth no more than the saved stars, but better than the saved design.
   await page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Challenge" }).click();
-  await balance(page, 3);
+  await removeServer(page, 4);
   await run(page);
   await nextOffer(page).click();
   await expect(design(page)).toHaveAccessibleName(/3 servers/);

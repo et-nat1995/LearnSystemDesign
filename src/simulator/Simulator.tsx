@@ -21,6 +21,8 @@ import "./simulator.css";
 
 interface SimulatorProps {
   scenario: Scenario;
+  /** Names this place, so that it finds the Learner's design again when they come back. */
+  keepAs: string;
   /** Sets the scene, under the title. */
   note: string;
   /** What to judge finished runs against. Leave out to run without a goal. */
@@ -36,12 +38,12 @@ interface SimulatorProps {
 }
 
 /** The mat and the panels around it. Has to be inside a `screen-play`, which places them. */
-export function Simulator({ scenario, note, challenge, next }: SimulatorProps) {
+export function Simulator({ scenario, keepAs, note, challenge, next }: SimulatorProps) {
   const { traffic } = scenario;
   const matRef = useRef<HTMLDivElement>(null);
   const clearRef = useRef<HTMLDivElement>(null);
   const playback = usePlayback(traffic.seconds);
-  const editor = useDesignEditor(scenario, playback, matRef, clearRef);
+  const editor = useDesignEditor(scenario, keepAs, playback, matRef, clearRef);
   const { elapsed, status, play, pause, reset } = playback;
   const { layout, selected, notice } = editor;
   const { design } = layout;

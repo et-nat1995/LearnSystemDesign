@@ -50,6 +50,7 @@ export function ChapterScreen(props: ChapterScreenProps) {
         </div>
         <Simulator
           scenario={played.scenario}
+          keepAs={`design/${chapter.id}/${step.id}`}
           note={played.note}
           challenge={challenge && { rules: challenge.rules, hints: challenge.hints, bestStars, onBeaten }}
           next={{ label: finishLabel, onContinue: onFinish }}
