@@ -112,3 +112,23 @@ for (const [screen, width] of [
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test("a defence that can't be saved says so, until it can", async ({ page }) => {
+  await beatTheChallenge(page);
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = () => {
+      throw new Error("full");
+    };
+    Object.assign(window, { makeRoom: () => (Storage.prototype.setItem = setItem) });
+  });
+  await field(page).fill("A long answer");
+  await expect(page.getByRole("alert")).toContainText("can't be saved");
+  await expect(page.getByText("Saved as you type")).toHaveCount(0);
+
+  await page.evaluate(() => (window as unknown as { makeRoom: () => void }).makeRoom());
+  await field(page).fill("A longer answer");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.reload();
+  await expect(field(page)).toHaveValue("A longer answer");
+});

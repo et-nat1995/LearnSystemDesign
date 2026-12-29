@@ -57,6 +57,7 @@
   color: var(--color-ink);
   resize: vertical;
 }
+.field-error { color: var(--color-danger-text); font-size: var(--text-sm); }
 .field-help { color: var(--color-ink-soft); font-size: var(--text-sm); }
 
 input[type="checkbox"] {
