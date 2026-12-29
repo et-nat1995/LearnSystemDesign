@@ -36,17 +36,7 @@
 .choice { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: var(--control-md); padding-inline: var(--space-6); }
 .choice input { position: absolute; inset: calc(-1 * var(--stroke-control)); margin: 0; border-radius: var(--radius-control); appearance: none; cursor: pointer; }
 .choice:has(:checked) { transform: translateY(var(--edge-rest)); border-color: var(--accent-edge); background: var(--accent); color: var(--color-on-bright); box-shadow: none; }
-.choice input:checked::before {
-  content: "";
-  position: absolute;
-  top: calc(50% - 0.4 * var(--icon-md));
-  left: var(--space-3);
-  width: calc(0.35 * var(--icon-md));
-  height: calc(0.65 * var(--icon-md));
-  border: solid var(--color-on-bright);
-  border-width: 0 var(--stroke-toy) var(--stroke-toy) 0;
-  transform: rotate(45deg);
-}
+.choice input:checked::before { position: absolute; top: calc(50% - 0.4 * var(--icon-md)); left: var(--space-3); }
 
 .button-quiet {
   min-height: var(--control-md);
@@ -89,11 +79,11 @@ input[type="checkbox"] {
 }
 input[type="checkbox"]:checked { border-color: var(--accent-edge); background: var(--accent); }
 /* A tick, made from two sides of a turned box */
-input[type="checkbox"]:checked::before {
+:is(input[type="checkbox"], .choice input):checked::before {
   content: "";
-  width: 35%;
-  height: 65%;
+  width: calc(0.35 * var(--icon-md));
+  height: calc(0.65 * var(--icon-md));
   border: solid var(--color-on-bright);
-  border-width: 0 var(--stroke-toy) var(--stroke-toy) 0;
+  border-width: 0 var(--stroke-control) var(--stroke-control) 0;
   transform: translateY(-10%) rotate(45deg);
 }

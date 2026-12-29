@@ -1,7 +1,7 @@
 import { choices, useSettings, type Settings } from "./settings";
 import "./settings.css";
 
-const groups: { name: keyof Settings; label: string; labels?: Record<string, string> }[] = [
+const groups: { name: keyof Settings; label: string; labels?: Partial<Record<Settings[keyof Settings], string>> }[] = [
   { name: "mode", label: "Mode" },
   { name: "theme", label: "Accent colour" },
   { name: "textSize", label: "Text size", labels: { "x-large": "Extra large" } },

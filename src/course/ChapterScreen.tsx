@@ -28,7 +28,7 @@ export function ChapterScreen(props: ChapterScreenProps) {
   const { warmUp, lesson, challenge } = step;
   const played = warmUp ?? challenge;
   const next = nextStep(chapter, step);
-  const wayOut = (
+  const mapAndSettings = (
     <>
       <a className="text-link" href={MAP_ADDRESS}>
         Course map
@@ -43,7 +43,7 @@ export function ChapterScreen(props: ChapterScreenProps) {
     return (
       <main className="screen screen-play">
         <div className="panel way-around">
-          {wayOut}
+          {mapAndSettings}
           {steps}
           {/* The Simulator already has a main button. */}
           <button className="button" onClick={onFinish}>
@@ -69,7 +69,7 @@ export function ChapterScreen(props: ChapterScreenProps) {
   return (
     <main className={className}>
       <header className="chapter-header">
-        {wayOut}
+        {mapAndSettings}
         <p>{chapter.title}</p>
       </header>
       {steps}

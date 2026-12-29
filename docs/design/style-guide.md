@@ -224,7 +224,7 @@ Components snap to `--mat-cell`. A Component is `--toy-size` square, which is fo
 - **Step marker:** a `--step-marker-size` circle holding the step's number. A finished step has an accent fill and a tick. A step that isn't open yet has a dashed border, and its name isn't a link.
 - **Stars:** `--icon-lg`, always three in a row or list. An earned Star has a `--color-star` fill and a `--color-outline` outline; an unearned one is an empty `--color-line-strong` outline. The number is always in text beside them.
 - **Verdict:** a tick or cross and a word, "Met" or "Missed", in `--state-calm-text` or `--state-overloaded-text`, followed by the measured value. The Budget's says "Within budget" or how far over it is.
-- **Choice group** (mode, theme, text size): plain buttons in a row. The selected one has an accent fill, a tick, and sits pressed down. They are radio buttons underneath, so arrow keys move between them.
+- **Choice group** (every setting): plain buttons in a row, with `--space-6` at each side to leave room for the tick. The selected one has an accent fill, a tick, and sits pressed down. They are radio buttons underneath, so arrow keys move between them.
 - **Settings:** a quiet button beside the "Course map" link, or beside the Course Map's title. It opens one panel, `--settings-width` wide, at the top right over any screen. It has a page fill, a `--stroke-control` outline and `--radius-panel`, with no backdrop, so each change shows on the screen behind it. Escape, "Close" or a press outside closes it.
 - **Dialog:** page fill, `--radius-panel`, over a flat translucent ink backdrop. Reserve it for confirmations.
 - **Focus:** `outline: 3px solid var(--color-ink); outline-offset: 3px` on every focusable element.
