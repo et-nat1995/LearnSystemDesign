@@ -210,3 +210,35 @@ test("components can use the whole mat on a large screen, and stay reachable on 
   await database.click();
   await expect(details(page)).toContainText("Database");
 });
+
+test("a design is still there after leaving its step or reloading, and can be undone", async ({ page }) => {
+  await button(page, "Add server").click();
+  await button(page, "Continue to the reading and video").click();
+  await page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Warm-up" }).click();
+  await expect(toy(page, "Server 2")).toBeVisible();
+
+  await page.reload();
+  await expect(toy(page, "Server 2")).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(toy(page, "Server 2")).toHaveCount(0);
+  await expect(button(page, "Undo")).toBeDisabled();
+});
+
+test("a kept design doesn't change another step", async ({ page }) => {
+  await button(page, "Add server").click();
+  await button(page, "Continue to the reading and video").click();
+  await button(page, "Continue to the challenge").click();
+  await expect(toy(page, "Server")).toBeVisible();
+  await expect(toy(page, "Server 2")).toHaveCount(0);
+});
+
+test("a component goes back when the release was never heard, as when a menu opens", async ({ page }) => {
+  const before = (await toy(page, "Server").boundingBox())!;
+  await page.mouse.move(before.x + 60, before.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(before.x - 60, before.y + 60, { steps: 5 });
+  // A move with nothing held down is the first sign of it.
+  await toy(page, "Server").dispatchEvent("pointermove", { isPrimary: true, buttons: 0, clientX: before.x - 120, clientY: before.y + 60 });
+  await page.mouse.up();
+  expect((await toy(page, "Server").boundingBox())!.x).toBeCloseTo(before.x, 0);
+});

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { balance, button, nextOffer, openChallenge, run } from "./simulator";
+import { balance, button, nextOffer, openChallenge, removeServer, run } from "./simulator";
 
 const design = (page: Page) => page.getByRole("img", { name: /^Your design/ });
 const field = (page: Page) => page.getByRole("textbox", { name: "Your defence" });
@@ -89,7 +89,7 @@ test("a challenge beaten before designs were saved can be beaten again to defend
 
   // Worth no more than the saved stars, but better than the saved design.
   await page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Challenge" }).click();
-  await balance(page, 3);
+  await removeServer(page, 4);
   await run(page);
   await nextOffer(page).click();
   await expect(design(page)).toHaveAccessibleName(/3 servers/);
@@ -112,3 +112,23 @@ for (const [screen, width] of [
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test("a defence that can't be saved says so, until it can", async ({ page }) => {
+  await beatTheChallenge(page);
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype;
+    Storage.prototype.setItem = () => {
+      throw new Error("full");
+    };
+    Object.assign(window, { makeRoom: () => (Storage.prototype.setItem = setItem) });
+  });
+  await field(page).fill("A long answer");
+  await expect(page.getByRole("alert")).toContainText("can't be saved");
+  await expect(page.getByText("Saved as you type")).toHaveCount(0);
+
+  await page.evaluate(() => (window as unknown as { makeRoom: () => void }).makeRoom());
+  await field(page).fill("A longer answer");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.reload();
+  await expect(field(page)).toHaveValue("A longer answer");
+});

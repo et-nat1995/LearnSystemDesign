@@ -73,6 +73,11 @@ export async function addServer(page: Page, number: number) {
   await connect(page, `Server ${number}`, "Database");
 }
 
+export async function removeServer(page: Page, number: number) {
+  await choose(page, `Server ${number}`);
+  await button(page, "Remove").click();
+}
+
 /** Plays a whole run. The test has to install the clock first. */
 export async function run(page: Page) {
   await button(page, "Run traffic").click();

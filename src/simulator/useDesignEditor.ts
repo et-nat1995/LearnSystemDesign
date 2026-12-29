@@ -14,11 +14,12 @@ const TOO_CLOSE = "Leave some space between components.";
 /** Everything the Learner can do to a design, and what to tell them about it. */
 export function useDesignEditor(
   initial: Layout,
+  keepAs: string,
   { elapsed, status, pause, reset }: ReturnType<typeof usePlayback>,
   matRef: RefObject<HTMLElement | null>,
   clearRef: RefObject<HTMLElement | null>,
 ) {
-  const { value: layout, previous, change, undo } = useHistory(initial);
+  const { value: layout, previous, change, undo } = useHistory(initial, keepAs);
   const { design, positions } = layout;
   const view = useView(matRef, clearRef, layout);
   const [selectedId, setSelectedId] = useState<string>();

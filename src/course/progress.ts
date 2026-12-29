@@ -38,23 +38,30 @@ const nothingFinished: Progress = { version: 3, finished: {}, stars: {}, designs
 /** The Learner's progress, saved as it changes and kept in step with other tabs. */
 export function useProgress() {
   const [progress, setProgress] = useState(() => loadSaved() ?? nothingFinished);
+  const [isSaved, setIsSaved] = useState(true);
 
   useEffect(() => {
+    // What is saved is behind what is on this page.
+    if (!isSaved) return;
     const update = () => setProgress(loadSaved() ?? nothingFinished);
     window.addEventListener("storage", update);
     return () => window.removeEventListener("storage", update);
-  }, []);
+  }, [isSaved]);
 
   function change(next: Progress) {
     setProgress(next);
-    save(next);
+    setIsSaved(save(next));
   }
 
-  // Changes build on what is saved, because this page can miss an update from another tab.
+  /** Changes build on what is saved, because this page can miss an update from another tab. */
+  const latestProgress = () => (isSaved && loadSaved()) || progress;
+
   return {
     progress,
+    /** False once a change couldn't be saved, until one can. */
+    isSaved,
     finish(chapterId: string, stepId: string) {
-      const latest = loadSaved() ?? progress;
+      const latest = latestProgress();
       const before = finishedIn(latest, chapterId);
       if (before.includes(stepId)) return setProgress(latest);
       change({ ...latest, finished: { ...latest.finished, [chapterId]: [...before, stepId] } });
@@ -63,7 +70,7 @@ export function useProgress() {
     earn(chapterId: string, stars: StarCount, design: Layout) {
       const isKept = (saved: Progress) => stars <= (designIn(saved, chapterId)?.stars ?? 0);
       if (isKept(progress)) return;
-      const latest = loadSaved() ?? progress;
+      const latest = latestProgress();
       if (isKept(latest)) return setProgress(latest);
       const best = Math.max(stars, bestStarsIn(latest, chapterId)) as StarCount;
       change({
@@ -74,7 +81,7 @@ export function useProgress() {
     },
     /** Saves a Defence, as it is written and marked. */
     defend(chapterId: string, defence: Defence) {
-      const latest = loadSaved() ?? progress;
+      const latest = latestProgress();
       change({ ...latest, defences: { ...latest.defences, [chapterId]: defence } });
     },
   };
@@ -95,13 +102,15 @@ function loadSaved(): Progress | undefined {
   }
 }
 
-function save(progress: Progress) {
+/** Returns whether it worked. */
+function save(progress: Progress): boolean {
   try {
     const before = localStorage.getItem(KEY);
     if (before !== null && !read(before)) localStorage.setItem(UNREADABLE_KEY, before);
     localStorage.setItem(KEY, JSON.stringify(progress));
+    return true;
   } catch {
-    // Storage is blocked or full. The course still works until the page closes.
+    return false; // Storage is blocked or full. The course still works until the page closes.
   }
 }
 

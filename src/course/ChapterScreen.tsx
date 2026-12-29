@@ -18,13 +18,15 @@ interface ChapterScreenProps {
   /** What the Learner beat this Chapter's Challenge with. */
   design: Layout | undefined;
   defence: Defence;
+  /** False while the browser refuses to save. */
+  isSaved: boolean;
   onDefend: (defence: Defence) => void;
   onFinish: () => void;
 }
 
 /** One step of a Chapter, with the way to the others. */
 export function ChapterScreen(props: ChapterScreenProps) {
-  const { chapter, step, finished, bestStars, onBeaten, design, defence, onDefend, onFinish } = props;
+  const { chapter, step, finished, bestStars, onBeaten, design, defence, isSaved, onDefend, onFinish } = props;
   const { warmUp, lesson, challenge } = step;
   const played = warmUp ?? challenge;
   const next = nextStep(chapter, step);
@@ -52,6 +54,7 @@ export function ChapterScreen(props: ChapterScreenProps) {
         </div>
         <Simulator
           scenario={played.scenario}
+          keepAs={`design/${chapter.id}/${step.id}`}
           note={played.note}
           challenge={challenge && { rules: challenge.rules, hints: challenge.hints, bestStars, onBeaten }}
           next={{ label: finishLabel, onContinue: onFinish }}
@@ -81,12 +84,9 @@ export function ChapterScreen(props: ChapterScreenProps) {
           </div>
         )}
         {step.defence && design && (
-          <DefenceWriter step={step.defence} design={design} defence={defence} onChange={onDefend} />
+          <DefenceWriter step={step.defence} design={design} defence={defence} isSaved={isSaved} onChange={onDefend} />
         )}
         {step.defence && !design && <NothingToDefend chapter={chapter} />}
-        {!lesson && !step.defence && (
-          <p className="step-note">This step isn't built yet. You can move on, and come back once it's ready.</p>
-        )}
         <button className={finishIsMain ? "button button-main" : "button"} onClick={onFinish}>
           {finishLabel}
         </button>

@@ -34,7 +34,8 @@ export function Mat(props: MatProps) {
   const { pan } = view;
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || !event.isPrimary) return;
+    // On a Mac, Control and a click open a menu.
+    if (event.button !== 0 || event.ctrlKey || !event.isPrimary) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     pressed.current = { start: { x: event.clientX, y: event.clientY }, pan, moved: false };
   }
@@ -42,6 +43,11 @@ export function Mat(props: MatProps) {
   function handlePointerMove(event: PointerEvent) {
     const press = pressed.current;
     if (!press || !event.isPrimary) return;
+    // The release can go unheard, for example when a menu opens.
+    if (event.buttons === 0) {
+      pressed.current = undefined;
+      return;
+    }
     const x = event.clientX - press.start.x;
     const y = event.clientY - press.start.y;
     press.moved ||= Math.hypot(x, y) > CLICK_WOBBLE;

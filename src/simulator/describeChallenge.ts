@@ -1,6 +1,6 @@
 import type { Challenge, Score, StarCount, Target, TargetResult } from "../engine/challenge";
 import type { Design, Snapshot, Traffic } from "../engine/simulate";
-import { describeEnd } from "./describeRun";
+import { describeEnd, howToShare } from "./describeRun";
 import { dollars, percent, whole } from "./format";
 
 export function describeTarget({ measure, atMost }: Target): string {
@@ -63,6 +63,6 @@ export function describeScore(
   const reason =
     Math.round(end.failed) > 0
       ? describeEnd(design, end)
-      : "No requests were dropped, but they waited too long for an answer. Try sharing the traffic between more servers.";
+      : `No requests were dropped, but they waited too long for an answer. ${howToShare(design)}`;
   return over > 0 ? `${reason} This design is also ${dollars(over)} over budget.` : reason;
 }
