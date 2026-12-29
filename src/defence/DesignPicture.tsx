@@ -1,14 +1,15 @@
 import { ComponentToy } from "../artwork/ComponentToy";
-import { LINE_GAP, MAT_CELL, NAMED_HEIGHT, TOY_AREA } from "../artwork/measures";
+import { LINE_GAP, NAMED_HEIGHT, TOY_AREA } from "../artwork/measures";
 import { ConnectionLine } from "../artwork/Requests";
 import { totalCost, type Component, type Design } from "../engine/simulate";
 import { dollars } from "../simulator/format";
 import type { Layout } from "../simulator/layout";
 import { linesOf } from "../simulator/Traffic";
+import { cornerOf } from "../simulator/view";
 
 /** A still picture of a design, laid out as the Learner left it. */
 export function DesignPicture({ layout: { design, positions } }: { layout: Layout }) {
-  const corner = (id: string) => ({ x: positions[id]!.column * MAT_CELL, y: positions[id]!.row * MAT_CELL });
+  const corner = (id: string) => cornerOf(positions[id]!);
   const corners = design.components.map((c) => corner(c.id));
   const left = Math.min(...corners.map((c) => c.x)) + TOY_AREA.x;
   const top = Math.min(...corners.map((c) => c.y)) - LINE_GAP;

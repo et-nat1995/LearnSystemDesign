@@ -1,12 +1,12 @@
 import { useRef, useState, type PointerEvent, type Ref } from "react";
-import { LINE_GAP, MAT_CELL, TOY_AREA } from "../artwork/measures";
+import { LINE_GAP, TOY_AREA } from "../artwork/measures";
 import { ConnectionLine } from "../artwork/Requests";
 import { SNAPSHOTS_PER_SECOND, type Snapshot } from "../engine/simulate";
 import type { Layout, Position } from "./layout";
 import { MatToy, type ToyActions } from "./MatToy";
 import { FallingRequests, linesOf, MovingRequests } from "./Traffic";
 import type { useView } from "./useView";
-import { CLICK_WOBBLE, type Point } from "./view";
+import { CLICK_WOBBLE, cornerOf, type Point } from "./view";
 
 interface MatProps extends ToyActions {
   ref: Ref<HTMLDivElement>;
@@ -62,10 +62,7 @@ export function Mat(props: MatProps) {
 
   const positionOf = (id: string) => (drag?.id === id ? drag.position : layout.positions[id]!);
   const now = current === undefined ? undefined : snapshots[current];
-  const corner = (id: string) => {
-    const { column, row } = positionOf(id);
-    return { x: column * MAT_CELL, y: row * MAT_CELL };
-  };
+  const corner = (id: string) => cornerOf(positionOf(id));
   const lines = linesOf(layout.design, corner);
 
   return (

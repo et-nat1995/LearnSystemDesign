@@ -19,8 +19,8 @@ export const CLICK_WOBBLE = 4;
 /** How far the mat is panned: where the corner of its cell 0, 0 is on screen. */
 export type Pan = Point;
 
-/** The top left corner of a mat cell on screen. */
-export function cornerOf({ column, row }: Position, pan: Pan): Point {
+/** The top left corner of a mat cell on screen, or on the mat itself if no pan is given. */
+export function cornerOf({ column, row }: Position, pan: Pan = { x: 0, y: 0 }): Point {
   return { x: pan.x + column * MAT_CELL, y: pan.y + row * MAT_CELL };
 }
 

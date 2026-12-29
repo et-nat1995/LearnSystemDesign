@@ -6,6 +6,7 @@ import { scenes, type SceneId } from "../content/scaling-and-load-balancing/vide
 import { simulate, SNAPSHOTS_PER_SECOND, type Component, type Snapshot } from "../engine/simulate";
 import { FallingRequests, linesOf, MovingRequests } from "../simulator/Traffic";
 import { whole } from "../simulator/format";
+import { cornerOf } from "../simulator/view";
 import { momentAt, type Cue, type LiveNumbers } from "./script";
 
 export type VideoProps = {
@@ -19,17 +20,14 @@ const SCALE = 2;
 
 const stages = Object.fromEntries(
   Object.entries(scenes).map(([id, { design, positions, traffic }]) => {
-    const cornerOf = (component: string) => {
-      const { column, row } = positions[component]!;
-      return { x: column * MAT_CELL, y: row * MAT_CELL };
-    };
-    return [id, { design, cornerOf, lines: linesOf(design, cornerOf), snapshots: simulate(design, traffic).snapshots }];
+    const corner = (component: string) => cornerOf(positions[component]!);
+    return [id, { design, corner, lines: linesOf(design, corner), snapshots: simulate(design, traffic).snapshots }];
   }),
 ) as Record<SceneId, Stage>;
 
 interface Stage {
   design: (typeof scenes)[SceneId]["design"];
-  cornerOf: (component: string) => { x: number; y: number };
+  corner: (component: string) => { x: number; y: number };
   lines: ReturnType<typeof linesOf>;
   snapshots: Snapshot[];
 }
@@ -38,7 +36,7 @@ interface Stage {
 export function Video({ cues, recordings }: VideoProps) {
   const { fps, width, height } = useVideoConfig();
   const { scene, numbers, runSecond } = momentAt(cues, useCurrentFrame() / fps);
-  const { design, cornerOf, lines, snapshots } = stages[scene as SceneId];
+  const { design, corner, lines, snapshots } = stages[scene as SceneId];
   const now = snapshots[Math.floor(runSecond * SNAPSHOTS_PER_SECOND)]!;
   const moment = { design, snapshots, elapsed: runSecond };
 
@@ -53,7 +51,7 @@ export function Video({ cues, recordings }: VideoProps) {
           {design.components.map((component) => {
             const { id, kind, name } = component;
             const measured = kind === "client" ? undefined : now.components[id];
-            const { x, y } = cornerOf(id);
+            const { x, y } = corner(id);
             return (
               <g key={id}>
                 <ComponentToy x={x} y={y} kind={kind} name={name} state={measured?.state} load={measured?.load} />
@@ -61,7 +59,7 @@ export function Video({ cues, recordings }: VideoProps) {
               </g>
             );
           })}
-          <FallingRequests {...moment} cornerOf={cornerOf} />
+          <FallingRequests {...moment} cornerOf={corner} />
         </svg>
       </div>
       {cues.map(({ start }, i) => (
