@@ -53,10 +53,11 @@ test("the caching chapter can be played from the warm-up to the defence", async 
   await expect(page.getByRole("link", { name: /Caching/ })).toContainText("3 of 3 stars");
 });
 
-for (const width of [360, 1024, 1440]) {
-  test(`the caching lesson explains its terms, cites its claims and fits ${width}px`, async ({ page }) => {
+// The queues lesson follows the same rules, so it is checked here too.
+for (const chapter of ["caching", "queues"]) for (const width of [360, 1024, 1440]) {
+  test(`the ${chapter} lesson explains its terms, cites its claims and fits ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/#/caching/warm-up");
+    await page.goto(`/#/${chapter}/warm-up`);
     await button(page, "Continue to the reading and video").first().click();
 
     const passages = page.locator(".passage").filter({ has: page.locator("dfn") });

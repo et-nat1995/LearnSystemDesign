@@ -1,10 +1,12 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { script as cachingScript } from "../src/content/caching/video/script";
+import { script as queuesScript } from "../src/content/queues/video/script";
 import { script as scalingScript } from "../src/content/scaling-and-load-balancing/video/script";
 
 const chapters = [
   { id: "scaling-and-load-balancing", title: "from one server to several", script: scalingScript },
   { id: "caching", title: "a cache beside the database", script: cachingScript },
+  { id: "queues", title: "a queue before the workers", script: queuesScript },
 ];
 
 async function openLesson(page: Page, { id, title }: (typeof chapters)[number]) {

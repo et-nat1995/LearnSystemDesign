@@ -191,7 +191,7 @@ The page is a 12-column grid, `--page-max` wide, with `--grid-gutter` gutters an
 
 **See-through panels** are for the mat only. They have a `--color-panel` fill, a `--stroke-line` outline in `--color-line-strong` and `--radius-panel`, with no toy edge, blur or shadow. `--panel-opacity` is 90%. Text needs at least 88% to stay readable with a Component or connection behind it, which the contrast script checks. Buttons on a panel keep their solid fill.
 
-**Course Map:** a full-width mat with Chapters as toys along one path, across from 1024px and down below it. A Chapter toy is up to `--chapter-toy-width` wide and shows a step marker for each step. "Coming soon" Chapters are flat dashed outlines without an edge. Below the mat, "Your progress" sits straight on the page with the export, import and reset buttons in a row, then a line for the result.
+**Course Map:** a full-width mat with Chapters as toys along one path. From 1024px it runs across in rows of three and turns back at each end, so the second row runs from right to left. Below that it runs down. A Chapter toy is up to `--chapter-toy-width` wide and shows a step marker for each step. "Coming soon" Chapters are flat dashed outlines without an edge. Below the mat, "Your progress" sits straight on the page with the export, import and reset buttons in a row, then a line for the result.
 
 The mat has no edges, and it pans instead of scrolling:
 
