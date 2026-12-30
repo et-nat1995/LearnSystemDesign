@@ -5,8 +5,9 @@ export interface Target {
   /**
    * `slowest-response-ms` is the response time at the slowest moment of a run.
    * `error-rate` is the share of all requests that were dropped, from 0 to 1.
+   * `stalest-answer-s` is the oldest an answer from a cache can be, in seconds.
    */
-  measure: "slowest-response-ms" | "error-rate";
+  measure: "slowest-response-ms" | "error-rate" | "stalest-answer-s";
   atMost: number;
 }
 
@@ -48,7 +49,7 @@ export function score(run: RunResult, { targets, budget, starCosts }: Challenge)
   return { targets: results, totalCost, withinBudget, stars: stars as StarCount };
 }
 
-function measure({ snapshots }: RunResult, target: Target): number {
+function measure({ snapshots, stalestAnswerSeconds }: RunResult, target: Target): number {
   switch (target.measure) {
     case "slowest-response-ms":
       return Math.max(0, ...snapshots.map((now) => now.responseTimeMs));
@@ -56,5 +57,7 @@ function measure({ snapshots }: RunResult, target: Target): number {
       const end = snapshots.at(-1);
       return end && end.sent > 0 ? end.failed / end.sent : 0;
     }
+    case "stalest-answer-s":
+      return stalestAnswerSeconds;
   }
 }
