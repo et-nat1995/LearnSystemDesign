@@ -7,7 +7,7 @@ const at = (id: SceneId, second: number) => simulate(scenes[id].design, scenes[i
 /** The moment a line begins, for lines that name one. */
 const momentOf = (words: string) => script.flatMap((scene) => scene.lines).find((line) => line.text.includes(words))!.showing!;
 
-// If one of these fails, correct the script, then run `npm run video`.
+// If one of these fails, correct the script, then run `npm run video scaling-and-load-balancing`.
 describe("what the video says is what its runs show", () => {
   it("one server keeps up, then queues, then drops requests while the database stays calm", () => {
     const calm = at("one server", 3);

@@ -1,7 +1,11 @@
 import type { Lesson } from "../../course/chapter";
 import { Diagram } from "../../lesson/Diagram";
+import { LessonVideo } from "../../lesson/LessonVideo";
 import { Passage, Section } from "../../lesson/Section";
 import * as sources from "./sources";
+// A small file would otherwise be written into the page, where browsers may refuse it as captions.
+import captions from "./video/captions.vtt?no-inline";
+import video from "./video/video.webm";
 
 /*
  * The Simulator's results quoted here are checked in lesson.test.ts. If the
@@ -17,6 +21,7 @@ export const lesson: Lesson = {
       <HowLongToKeepAnAnswer />
       <WhenTheDataChanges />
       <WhatItCosts />
+      <SeeItMove />
       <WhatTheSimulatorSimplifies />
       <BeforeTheChallenge />
     </>
@@ -174,6 +179,19 @@ function HowLongToKeepAnAnswer() {
             <strong>60 seconds:</strong> the hit rate is 98%, but a correction can take a whole minute to reach everyone.
           </li>
         </ul>
+      </Passage>
+      <Diagram
+        groups={[
+          [
+            { kind: "database", name: "1 second", state: "busy", load: 0.79 },
+            { kind: "database", name: "10 seconds", load: 0.15 },
+            { kind: "database", name: "60 seconds", load: 0.03 },
+          ],
+        ]}
+        description="The same database three times. With a time to live of 1 second it is busy. With 10 seconds and with 60 seconds it is calm."
+        caption="The warm-up's database with three times to live. Most of the relief comes early."
+      />
+      <Passage>
         <p>
           Notice how little the last step gains. Going from 1 to 10 seconds saves the database 384 requests a second. Going
           from 10 to 60 saves only another 74.
@@ -213,7 +231,7 @@ function WhenTheDataChanges() {
       >
         <p>
           Another way is <dfn>write-through</dfn>, where each change goes to the cache and the database together. Reads are
-          then up to date, but every write takes longer, and the cache fills with things nobody may ask for.
+          then up to date, but every write takes longer, and the cache fills with things that may never be asked for.
         </p>
       </Passage>
     </Section>
@@ -275,6 +293,19 @@ function WhatItCosts() {
           others wait for it.
         </p>
       </Passage>
+    </Section>
+  );
+}
+
+function SeeItMove() {
+  return (
+    <Section title="See it all in motion">
+      <LessonVideo
+        src={video}
+        captions={captions}
+        title="a cache beside the database"
+        caption="The warm-up's traffic climbs more slowly here, to leave time to explain. Watch how many requests still reach the database."
+      />
     </Section>
   );
 }

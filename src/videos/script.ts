@@ -2,6 +2,13 @@
  * What a video says, and when. The rendering script runs this file directly in
  * Node, so it can only import types.
  */
+import type { Traffic } from "../engine/simulate";
+import type { Layout } from "../simulator/layout";
+
+/** A design to show in a video, and the traffic sent through it. */
+export interface Scene extends Layout {
+  traffic: Traffic;
+}
 
 /** Told in order. Each scene cuts to a design of its own. */
 export type VideoScript<SceneId extends string = string> = ScriptScene<SceneId>[];
@@ -30,7 +37,7 @@ export interface ScriptLine {
 }
 
 /** The number to show above a Component, by its id. Show only the ones the narration talks about. */
-export type LiveNumbers = Record<string, "traffic" | "waiting" | "dropped" | "response time">;
+export type LiveNumbers = Record<string, "traffic" | "waiting" | "dropped" | "response time" | "hit rate">;
 
 /** A line with its place in the finished video, in seconds. */
 export interface Cue {

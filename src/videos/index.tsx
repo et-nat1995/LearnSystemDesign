@@ -9,7 +9,7 @@ import { Video, type VideoProps } from "./Video";
 /* Where Remotion starts. Only scripts/render-video.mjs loads this, never the app. */
 
 const FPS = 30;
-const nothingYet: VideoProps = { cues: [], recordings: [] };
+const nothingYet: VideoProps = { chapter: "scaling-and-load-balancing", cues: [], recordings: [] };
 
 document.documentElement.dataset.mode = "light";
 // Labels are then 42px in the finished frame, at the scale that Video draws with.

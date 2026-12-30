@@ -2,7 +2,7 @@ import type { VideoScript } from "../../../videos/script";
 import type { SceneId } from "./scenes";
 
 /*
- * After editing this, run `npm run video` to update video.webm and captions.vtt.
+ * After editing this, run `npm run video scaling-and-load-balancing` to update video.webm and captions.vtt.
  * The designs are in scenes.ts, and scenes.test.ts checks that each run does
  * what the narration says at that moment.
  */

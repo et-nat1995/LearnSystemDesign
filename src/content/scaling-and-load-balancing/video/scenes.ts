@@ -1,12 +1,7 @@
 import type { Component, Design, Traffic } from "../../../engine/simulate";
-import type { Layout } from "../../../simulator/layout";
+import type { Scene } from "../../../videos/script";
 import { database, loadBalancer, server } from "../../parts";
 import { warmUp } from "../warm-up";
-
-/** A design to show in the video, and the traffic sent through it. */
-export interface Scene extends Layout {
-  traffic: Traffic;
-}
 
 export type SceneId = "one server" | "bigger server" | "server left out" | "load balancer" | "one server lost";
 
