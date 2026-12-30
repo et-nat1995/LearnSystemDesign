@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:06.775
+This is the system from the warm-up. Two servers share the traffic, and both use one database.
+
+00:00:07.175 --> 00:00:11.150
+The database can finish 600 requests every second.
+
+00:00:11.550 --> 00:00:14.900
+Then more clients arrive, and the traffic climbs.
+
+00:00:15.300 --> 00:00:21.625
+The servers keep up. But every request also needs the database, and now it can't finish them all.
+
+00:00:22.025 --> 00:00:25.050
+Its queue fills up, and requests are dropped.
+
+00:00:25.450 --> 00:00:29.850
+Another server wouldn't help. It would only pass on the same requests.
+
+00:00:30.850 --> 00:00:37.050
+Many of those requests ask for the same things. So let's keep a copy of each answer, in a cache.
+
+00:00:37.450 --> 00:00:43.925
+The servers look there first. If the answer is in the cache, that's a hit, and the database isn't needed.
+
+00:00:44.325 --> 00:00:50.925
+If it isn't, that's a miss. The server asks the database, and puts a copy in the cache for next time.
+
+00:00:51.325 --> 00:00:57.575
+A cache starts empty, so at first there are many misses. Then it fills up, and the hit rate climbs.
+
+00:00:57.975 --> 00:01:03.675
+Now the traffic is back at 900 requests a second. But nine out of ten are hits.
+
+00:01:04.075 --> 00:01:08.950
+Only about 90 a second still reach the database, so it stays calm.
+
+00:01:09.350 --> 00:01:13.200
+Answers are faster too, because reading a copy is quick.
+
+00:01:14.200 --> 00:01:20.475
+There's a catch. When the data changes, the copy doesn't. So each copy gets a time to live.
+
+00:01:20.875 --> 00:01:27.925
+Here, that's just one second. Answers are never very old, but most are thrown away before they're used again.
+
+00:01:28.325 --> 00:01:32.575
+Fewer than half the requests are hits, and the database is busy.
+
+00:01:33.575 --> 00:01:39.825
+With a whole minute, almost every request is a hit, and the database has hardly anything to do.
+
+00:01:40.225 --> 00:01:45.175
+But when something is corrected, clients may see the old version for up to a minute.
+
+00:01:45.575 --> 00:01:51.550
+So first ask how old an answer may be. Then check that the database can handle the misses.
+
+00:01:52.550 --> 00:01:58.300
+One last warning. Suppose the cache fails, and the servers go straight to the database.
+
+00:01:58.700 --> 00:02:02.975
+All the traffic lands on it at once, and it drops requests again.
+
+00:02:03.375 --> 00:02:08.975
+The system had come to depend on its cache. So plan for the day it's empty, or gone.
+
+00:02:09.975 --> 00:02:16.175
+A cache works best when many requests ask for the same things, and those things don't change often.
+
+00:02:16.575 --> 00:02:20.875
+Choose a time to live that people can accept, and watch the hit rate.
