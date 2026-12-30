@@ -81,7 +81,7 @@ export async function removeServer(page: Page, number: number) {
 /** Plays a whole run. The test has to install the clock first. */
 export async function run(page: Page) {
   await button(page, "Run traffic").click();
-  await page.clock.runFor(25_000);
+  await page.clock.runFor(35_000);
   await expect(button(page, "Run again")).toBeVisible();
 }
 
