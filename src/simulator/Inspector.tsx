@@ -108,10 +108,14 @@ function Figures({ component, now }: { component: Component; now: Snapshot | und
   const measured = now?.components[component.id];
   return (
     <dl>
-      <Figure label="Capacity" value={`${whole(component.capacity)} per second`} />
+      {component.kind !== "queue" && <Figure label="Capacity" value={`${whole(component.capacity)} per second`} />}
       <Figure label="Delay" value={`${whole(component.delayMs)} ms`} />
       <Figure label="Cost" value={dollars(component.cost)} />
-      <Figure label="Load now" value={measured && `${whole(measured.load * 100)}% of capacity`} />
+      {component.kind === "queue" ? (
+        <Figure label="Room used" value={measured && percent(measured.load)} />
+      ) : (
+        <Figure label="Load now" value={measured && `${whole(measured.load * 100)}% of capacity`} />
+      )}
       <Figure label="Waiting" value={measured && `${whole(measured.waiting)} of ${whole(component.queueLimit)}`} />
       {component.kind === "cache" && (
         <Figure label="Hit rate" value={measured?.hitRate === undefined ? undefined : percent(measured.hitRate)} />

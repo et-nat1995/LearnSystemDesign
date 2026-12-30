@@ -11,6 +11,8 @@ export function describeTarget({ measure, atMost }: Target): string {
       return `No more than ${percent(atMost)} of requests are dropped`;
     case "stalest-answer-s":
       return `Answers are never more than ${seconds(atMost)} old`;
+    case "slowest-job-s":
+      return `Every job is finished within ${seconds(atMost)}`;
   }
 }
 
@@ -26,6 +28,8 @@ export function describeMeasured({ target, measured }: TargetResult): string {
       return `${percent(roundUp(measured * 1000) / 1000)} dropped`;
     case "stalest-answer-s":
       return measured === 0 ? "always up to date" : `up to ${seconds(measured)} old`;
+    case "slowest-job-s":
+      return `${seconds(roundUp(measured))} at the slowest`;
   }
 }
 
@@ -67,9 +71,13 @@ export function describeScore(
   const end = snapshots.at(-1)!;
   let reason = describeSlowest(design, snapshots);
   if (Math.round(end.failed) > 0) reason = describeEnd(design, end);
-  // Every other Target is met, so advice about them would help nothing.
-  if (targets.every((result) => result.met || result.target.measure === "stalest-answer-s")) {
+  // When only one Target is missed, advice about the others would help nothing.
+  const missed = targets.filter((result) => !result.met).map((result) => result.target.measure);
+  if (missed.every((measure) => measure === "stalest-answer-s")) {
     reason = "This design keeps up, but its answers can be too old. Try a shorter time to live.";
+  }
+  if (missed.every((measure) => measure === "slowest-job-s")) {
+    reason = "Every client gets a quick answer, but some jobs wait too long. More workers would finish them sooner.";
   }
   return over > 0 ? `${reason} This design is also ${dollars(over)} over budget.` : reason;
 }

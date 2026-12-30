@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { cache, server } from "../content/parts";
+import { cache, queue, server, worker } from "../content/parts";
 import { add, isLayout, setTimeToLive, type Layout } from "./layout";
 
 const start: Layout = {
@@ -22,4 +22,9 @@ it("a saved design with a cache can be read back, unless its time to live is mis
   expect(isLayout(saved)).toBe(true);
   delete saved.design.components[2].timeToLive;
   expect(isLayout(saved)).toBe(false);
+});
+
+it("a saved design with a queue and a worker can be read back", () => {
+  const withQueue = add(add(start, queue, { column: 8, row: 0 }).layout, worker, { column: 16, row: 0 }).layout;
+  expect(isLayout(JSON.parse(JSON.stringify(withQueue)))).toBe(true);
 });

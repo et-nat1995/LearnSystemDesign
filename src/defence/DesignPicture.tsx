@@ -44,6 +44,8 @@ const partNames: Record<Exclude<Component["kind"], "client">, [one: string, many
   "load-balancer": ["load balancer", "load balancers"],
   server: ["server", "servers"],
   cache: ["cache", "caches"],
+  queue: ["queue", "queues"],
+  worker: ["worker", "workers"],
   database: ["database", "databases"],
 };
 

@@ -11,7 +11,7 @@ test("the caching chapter can be played from the warm-up to the defence", async 
   await page.getByRole("link", { name: /Caching/ }).click();
 
   await run(page);
-  await expect(message(page)).toContainText("The queue for the database filled up");
+  await expect(message(page)).toContainText("The waiting line for the database filled up");
   await expect(message(page)).toContainText("A cache could answer repeat requests");
   await nextOffer(page).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Why more servers wouldn't help");

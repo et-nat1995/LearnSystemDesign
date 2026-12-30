@@ -51,7 +51,7 @@ function contrast(a, b) {
 
 const TEXT = 4.5;
 const GRAPHIC = 3;
-const toys = ["client", "server", "load-balancer", "database", "cache", "queue"].map((c) => `component-${c}`);
+const toys = ["client", "server", "load-balancer", "database", "cache", "queue", "worker"].map((c) => `component-${c}`);
 const loads = ["calm", "busy", "overloaded", "failing"].map((s) => `state-${s}`);
 const pairs = [];
 const add = (min, fgs, bgs) => fgs.forEach((f) => bgs.forEach((b) => pairs.push([f, b, min])));

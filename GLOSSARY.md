@@ -67,3 +67,19 @@ _Avoid_: Old, outdated, dirty
 **Hit rate**:
 The share of requests that a cache answers itself, without the database.
 _Avoid_: Hit ratio, cache efficiency
+
+**Job**:
+Work that a request sets off and that can be finished after the request is answered, such as making a ticket.
+_Avoid_: Task, message, event
+
+**Queue**:
+A Component that holds Jobs until a Worker is free to do them, so a server can answer without waiting for the work.
+_Avoid_: Broker, buffer, waiting line
+
+**Worker**:
+A Component that does Jobs, either handed to it directly by a server that waits for it, or taken from a Queue.
+_Avoid_: Consumer, processor, background server
+
+**Waiting line**:
+The requests or Jobs held up at any Component that is short of capacity. Every Component has a short one of its own, and new arrivals are dropped when it is full.
+_Avoid_: Queue, backlog
