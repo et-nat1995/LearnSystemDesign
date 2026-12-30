@@ -100,3 +100,37 @@ describe("the challenge", () => {
     expect(attempt({ servers: 3, databases: 3 })).toMatchObject({ stars: 0, dropped: 0, stalest: 0, totalCost: 450 });
   });
 });
+
+// If one of these fails, correct the numbers in defence.tsx as well.
+describe("the numbers the model answer quotes", () => {
+  const attempt = (shape: Shape) => measure(shape, scenario.traffic);
+  const keeping = (timeToLive: number) => attempt({ servers: 3, timesToLive: [timeToLive] });
+
+  it("traffic peaks at 1,800 and settles at 1,400, which is 233% of what the database finishes", () => {
+    expect(Math.max(...scenario.traffic.rates.map((r) => r.requestsPerSecond))).toBe(1800);
+    expect(keeping(10).end.requestsPerSecond).toBe(1400);
+    expect([server.capacity, database.capacity]).toEqual([500, 600]);
+    expect(1400 / database.capacity).toBeCloseTo(2.33);
+  });
+
+  it("two servers drop about 17%", () => {
+    expect(attempt({ servers: 2, timesToLive: [10] }).dropped).toBeCloseTo(0.17, 2);
+  });
+
+  it.each([
+    { timeToLive: 1, hitRate: 0.26, databaseLoad: 1.73, dropped: 0.245 },
+    { timeToLive: 5, hitRate: 0.64, databaseLoad: 0.84, dropped: 0 },
+    { timeToLive: 10, hitRate: 0.78, databaseLoad: 0.51, dropped: 0 },
+  ])("keeping answers for $timeToLive s", ({ timeToLive, hitRate, databaseLoad, dropped }) => {
+    const result = keeping(timeToLive);
+
+    expect(result.end.components["cache-1"]!.hitRate).toBeCloseTo(hitRate, 2);
+    expect(result.end.components["database-1"]!.load).toBeCloseTo(databaseLoad, 2);
+    expect(result.dropped).toBeCloseTo(dropped, 2);
+    expect(result.totalCost).toBe(310);
+  });
+
+  it("a database for each server costs 40 more than the budget", () => {
+    expect(attempt({ servers: 3, databases: 3 }).totalCost - rules.budget).toBe(40);
+  });
+});
