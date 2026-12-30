@@ -11,7 +11,7 @@ test("the course map comes first, with later chapters coming soon", async ({ pag
 
   await expect(heading(page)).toHaveText("Course map");
   await expect(chapter(page)).toContainText("0 of 4 steps finished");
-  await expect(page.getByRole("link")).toHaveCount(1);
+  await expect(page.getByRole("link")).toHaveCount(2);
   await expect(page.getByRole("listitem").filter({ hasText: "Coming soon" })).not.toHaveCount(0);
 });
 
