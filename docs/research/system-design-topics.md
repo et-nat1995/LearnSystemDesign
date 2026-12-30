@@ -42,8 +42,8 @@ Fit: **Yes** = a Warm-up can visibly fail and a Challenge can score the fix. **P
 | 10 | Timeouts, retries, circuit breakers | 9 | Yes | Retry count and backoff on Server; circuit breaker switch | [12][13] |
 | 11 | Idempotency and delivery guarantees | 3, 10 | No | Needs single requests | [12][14] |
 | 12 | Rate limiting and load shedding | 1, 10 | Yes | Rate limiter (limit); a second, greedy set of Clients; error rate per set of Clients | [6][15][20] |
-| 13 | Consensus and leader election | 7, 9 | No | Lesson only | [8][16] |
-| 14 | Publish and subscribe, event streams | 3 | Yes | Topic that copies each Job to every group of Workers | [1][14] |
+| 13 | Consensus and leader election | 4, 9 | No | Lesson only | [8][16] |
+| 14 | Publish and subscribe, event streams | 3 | Yes | Topic that copies each Job to every group of Workers | [2][14] |
 | 15 | Real-time updates (polling, SSE, WebSockets) | 14; 5 | Yes | Open connections as a second capacity on Server; a push setting; a freshness Target | [3][9][17] |
 | 16 | CDN and file storage | 2 | Yes | CDN, File storage; traffic has a share of file requests with a size | [1][4][18] |
 | 17 | Several regions | 4, 9, 16 | Partly | Clients and Components have a region; delay between regions | [4][19] |
@@ -115,11 +115,11 @@ These sizes are rough judgements from reading `src/engine/`, not estimates from 
 12. Amazon Builders' Library, [Timeouts, retries and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter)
 13. Microsoft, [Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)
 14. Microsoft, [Publisher-Subscriber pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber)
-15. Microsoft, [Rate Limiting pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern)
+15. Microsoft, [Throttling pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling)
 16. Google SRE Book, [Managing critical state](https://sre.google/sre-book/managing-critical-state/)
 17. Hello Interview, [Real-time updates](https://www.hellointerview.com/learn/system-design/patterns/realtime-updates)
 18. Microsoft, [Static Content Hosting pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/static-content-hosting)
-19. Microsoft, [Geode pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/geodes) (summary read in [10])
+19. Microsoft, [Geode pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/geodes)
 20. Google SRE Book, [Addressing cascading failures](https://sre.google/sre-book/addressing-cascading-failures/) (already cited by the first two Lessons)
 21. ByteByteGo, [Back-of-the-envelope estimation](https://bytebytego.com/courses/system-design-interview/back-of-the-envelope-estimation)
 22. Google, [SRE Book contents](https://sre.google/sre-book/table-of-contents/)
