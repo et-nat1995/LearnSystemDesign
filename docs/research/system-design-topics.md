@@ -4,7 +4,7 @@ Research for [issue 66](https://github.com/et-nat1995/LearnSystemDesign/issues/6
 
 ## Short answer
 
-Keep a three-Chapter trunk (scaling and load balancing, caching, queues), then open four branches: **Data**, **Reliability**, **Real-time and events**, and **Delivery**. The Simulator can show nine further topics as a Warm-up and Challenge. The cheapest of them need one new idea each: reads against writes (replicas), a failure partway through a run (failover), or a request limit (rate limiting).
+Keep a three-Chapter trunk (scaling and load balancing, caching, queues), then open four branches: **Data**, **Reliability**, **Real-time and events**, and **Delivery**. The Simulator can show eight further topics as a Warm-up and Challenge. The cheapest of them need one new idea each: reads against writes (replicas), a failure partway through a run (failover), or a request limit (rate limiting).
 
 The grouping, the dependency arrows and the Simulator judgements are this research's own synthesis. Sources support the individual topics and some of the ordering, as noted below. No source draws this graph.
 
