@@ -72,7 +72,7 @@ Every row includes Vercel Pro ($20).
 
 ### 1. Get it out of the public repo
 
-By making a repo public you [let other GitHub users view and fork it](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (section D.5). This repo has no licence file, which does not stop anyone reading it. The three Chapters already written are published and in its history, so treat them as free for good.
+By making a repo public you [let other GitHub users view and fork it](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (section D.5). This repo has no licence file, which does not stop anyone reading it. The two live Chapters (scaling and caching) are already public and in its history, so treat them as free for good. The same applies to anything else committed here.
 
 For new paid Chapters, either:
 
