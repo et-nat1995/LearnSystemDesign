@@ -6,8 +6,9 @@ export interface Target {
    * `slowest-response-ms` is the response time at the slowest moment of a run.
    * `error-rate` is the share of all requests that were dropped, from 0 to 1.
    * `stalest-answer-s` is the oldest an answer from a cache can be, in seconds.
+   * `slowest-job-s` is the longest that any job takes, once a server has handed it over, in seconds.
    */
-  measure: "slowest-response-ms" | "error-rate" | "stalest-answer-s";
+  measure: "slowest-response-ms" | "error-rate" | "stalest-answer-s" | "slowest-job-s";
   atMost: number;
 }
 
@@ -59,5 +60,7 @@ function measure({ snapshots, stalestAnswerSeconds }: RunResult, target: Target)
     }
     case "stalest-answer-s":
       return stalestAnswerSeconds;
+    case "slowest-job-s":
+      return Math.max(0, ...snapshots.map((now) => now.jobSeconds));
   }
 }
