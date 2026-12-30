@@ -69,7 +69,7 @@ export function Simulator({ scenario, keepAs, note, challenge, next }: Simulator
 
   let message = [notice, problem].filter(Boolean).join(" ") || scenario.intro;
   if (now && !notice) {
-    if (challenge && result) message = describeScore(design, now, result, challenge.rules, challenge.bestStars);
+    if (challenge && result) message = describeScore(design, run!, result, challenge.rules, challenge.bestStars);
     else message = status === "finished" ? describeEnd(design, now) : describeMoment(design, now);
   }
 
@@ -121,6 +121,7 @@ export function Simulator({ scenario, keepAs, note, challenge, next }: Simulator
           onCancelConnect={editor.cancelConnecting}
           onDisconnect={editor.removeConnection}
           onRemove={editor.removeComponent}
+          onSetTimeToLive={editor.changeTimeToLive}
         />
       )}
       <div className="panel controls">

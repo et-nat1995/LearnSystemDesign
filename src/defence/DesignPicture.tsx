@@ -43,6 +43,7 @@ export function DesignPicture({ layout: { design, positions } }: { layout: Layou
 const partNames: Record<Exclude<Component["kind"], "client">, [one: string, many: string]> = {
   "load-balancer": ["load balancer", "load balancers"],
   server: ["server", "servers"],
+  cache: ["cache", "caches"],
   database: ["database", "databases"],
 };
 

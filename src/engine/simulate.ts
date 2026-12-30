@@ -1,4 +1,4 @@
-import { designProblem } from "./rules";
+import { cacheRoutes, designProblem } from "./rules";
 
 /**
  * The simulation engine. Pure: the same design and traffic always give the
@@ -13,7 +13,7 @@ export interface Clients {
 
 export interface WorkingComponent {
   id: string;
-  kind: "server" | "load-balancer" | "database";
+  kind: "server" | "load-balancer" | "cache" | "database";
   name: string;
   /** Requests it can finish each second. */
   capacity: number;
@@ -22,6 +22,8 @@ export interface WorkingComponent {
   cost: number;
   /** Requests that can wait before new ones are dropped. */
   queueLimit: number;
+  /** Seconds a cache keeps an answer before it has to be fetched again. Every cache has one, and nothing else does. */
+  timeToLive?: number;
 }
 
 export type Component = Clients | WorkingComponent;
@@ -40,6 +42,11 @@ export interface Traffic {
   seconds: number;
   /** Points in time order. The rate moves evenly between them, then holds. */
   rates: { second: number; requestsPerSecond: number }[];
+  /**
+   * How many different answers the requests ask for, each equally often. Without it no request is
+   * ever repeated, so a cache can't help.
+   */
+  differentAnswers?: number;
 }
 
 export type LoadState = "calm" | "busy" | "overloaded" | "failing";
@@ -51,6 +58,8 @@ export interface ComponentSnapshot {
   waiting: number;
   /** Dropped since the run began. */
   dropped: number;
+  /** For a cache, the share of requests it answers itself, from 0 to 1. */
+  hitRate?: number;
 }
 
 /** What is happening at one moment of a run. */
@@ -71,6 +80,8 @@ export interface Snapshot {
 
 export interface RunResult {
   totalCost: number;
+  /** The oldest an answer can be, in seconds: the longest time to live of the caches in use. */
+  stalestAnswerSeconds: number;
   snapshots: Snapshot[];
 }
 
@@ -81,6 +92,9 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
   const components = inTrafficOrder(design);
   const problem = designProblem(design);
   if (problem) throw new Error(problem);
+  const cached = cacheRoutes(design);
+  /** For each cache, the share of all the different answers it holds. */
+  const held = new Map<string, number>();
   const waiting = new Map<string, number>();
   const dropped = new Map<string, number>();
   const passed = design.connections.map(() => 0);
@@ -92,8 +106,15 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
     const second = step / SNAPSHOTS_PER_SECOND;
     const requestsPerSecond = rateAt(traffic, second);
     const arriving = new Map<string, number>();
+    /** What each server asks its cache for. */
+    const asking = new Map<Connection, number>();
     const delays = new Map<string, number>();
     const states: Snapshot["components"] = {};
+    /** Sends requests along a connection. */
+    const send = (connection: Connection, requests: number) => {
+      passed[design.connections.indexOf(connection)]! += requests;
+      arriving.set(connection.to, (arriving.get(connection.to) ?? 0) + requests);
+    };
     let answeredNow = 0;
     let droppedNow = 0;
 
@@ -121,14 +142,31 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
         };
       }
 
+      if (component.kind === "cache") {
+        const hitRate = held.get(component.id) ?? 0;
+        const misses = leaving * (1 - hitRate);
+        states[component.id]!.hitRate = hitRate;
+        held.set(component.id, refill(hitRate, leaving, component.timeToLive ?? 0, traffic.differentAnswers));
+        answeredNow += leaving - misses;
+        // The servers fetch what is missing, each from its own database.
+        const asked = arriving.get(component.id) ?? 0;
+        for (const { toCache, toDatabase } of cached) {
+          if (toCache.to !== component.id) continue;
+          const share = asked === 0 ? 0 : asking.get(toCache)! / asked;
+          send(toDatabase, misses * share);
+        }
+        continue;
+      }
+
+      const route = cached.find(({ toCache }) => toCache.from === component.id);
+      if (route) {
+        asking.set(route.toCache, leaving);
+        send(route.toCache, leaving);
+        continue;
+      }
       const outgoing = design.connections.filter((c) => c.from === component.id);
       if (outgoing.length === 0) answeredNow += leaving;
-      design.connections.forEach((connection, i) => {
-        if (connection.from !== component.id) return;
-        const share = leaving / outgoing.length;
-        passed[i]! += share;
-        arriving.set(connection.to, (arriving.get(connection.to) ?? 0) + share);
-      });
+      for (const connection of outgoing) send(connection, leaving / outgoing.length);
     }
 
     failed += droppedNow;
@@ -136,7 +174,7 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
     snapshots.push({
       second,
       requestsPerSecond,
-      responseTimeMs: responseTime(design, components, delays),
+      responseTimeMs: responseTime(design, components, delays, states),
       errorRate: settled === 0 ? 0 : droppedNow / settled,
       sent,
       failed,
@@ -145,7 +183,22 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
     });
   }
 
-  return { totalCost: totalCost(design), snapshots };
+  const isUsed = (id: string) => design.connections.some((c, i) => c.to === id && passed[i]! > 0);
+  const stalestAnswerSeconds = Math.max(0, ...components.map((c) => (c.kind === "cache" && isUsed(c.id) && c.timeToLive) || 0));
+  return { totalCost: totalCost(design), stalestAnswerSeconds, snapshots };
+}
+
+/**
+ * The share of answers a cache holds after one step. Each miss is stored, and every answer is
+ * thrown away at the end of its time to live. Solved for the end of the step, so it settles
+ * smoothly however busy the cache is.
+ * shortcut: an answer is stored even if the database drops the request for it. Follow what the
+ * database finishes if a Chapter needs a cache that can't refill.
+ */
+function refill(held: number, requests: number, timeToLive: number, differentAnswers = Infinity): number {
+  if (timeToLive <= 0) return 0;
+  const asked = requests / differentAnswers; // How often each answer is asked for in this step.
+  return (held + asked) / (1 + asked + 1 / (timeToLive * SNAPSHOTS_PER_SECOND));
 }
 
 /** The cost of every Component, whether or not it gets any traffic. */
@@ -179,18 +232,33 @@ function rateAt({ rates }: Traffic, second: number): number {
 }
 
 /** Average time along the paths a request can take, starting from the clients. */
-function responseTime(design: Design, components: Component[], delays: Map<string, number>): number {
+function responseTime(
+  design: Design,
+  components: Component[],
+  delays: Map<string, number>,
+  states: Snapshot["components"],
+): number {
   const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
   const onward = new Map<string, number>();
+  const cached = cacheRoutes(design);
   for (const { id } of components.toReversed()) {
+    const route = cached.find(({ toCache }) => toCache.from === id);
     const next = design.connections.filter((c) => c.from === id).map((c) => onward.get(c.to) ?? 0);
-    onward.set(id, (delays.get(id) ?? 0) + average(next));
+    // Every request asks the cache, and only a miss goes on to the database.
+    const rest = route
+      ? onward.get(route.toCache.to)! + (1 - (states[route.toCache.to]!.hitRate ?? 0)) * onward.get(route.toDatabase.to)!
+      : average(next);
+    onward.set(id, (delays.get(id) ?? 0) + rest);
   }
   return average(components.filter((c) => c.kind === "client").map((c) => onward.get(c.id) ?? 0));
 }
 
 /** Components sorted so that each comes after everything that sends it traffic. */
-function inTrafficOrder({ components, connections }: Design): Component[] {
+function inTrafficOrder(design: Design): Component[] {
+  const { components } = design;
+  // A database hears from a server only after the server's cache has been asked.
+  const afterCaches = cacheRoutes(design).map(({ toCache, toDatabase }) => ({ from: toCache.to, to: toDatabase.to }));
+  const connections = [...design.connections, ...afterCaches];
   const ordered: Component[] = [];
   let left = components;
   while (left.length > 0) {

@@ -9,6 +9,15 @@ export const loadBalancer: Part = {
   queueLimit: 1000,
 };
 export const server: Part = { kind: "server", name: "Server", capacity: 500, delayMs: 40, cost: 50, queueLimit: 1000 };
+export const cache: Part = {
+  kind: "cache",
+  name: "Cache",
+  capacity: 10_000,
+  delayMs: 2,
+  cost: 40,
+  queueLimit: 1000,
+  timeToLive: 60,
+};
 export const database: Part = {
   kind: "database",
   name: "Database",

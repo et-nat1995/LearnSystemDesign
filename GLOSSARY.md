@@ -55,3 +55,15 @@ _Avoid_: Dashboard, skill tree, menu
 **Defence**:
 The Learner's written justification of their design's trade-offs, self-marked against a model answer and checklist.
 _Avoid_: Essay, reflection, quiz
+
+**Time to live**:
+How long a cache may keep an answer before it has to be fetched from the database again.
+_Avoid_: Expiry, TTL (except where a Lesson introduces the abbreviation), max age
+
+**Stale**:
+Said of an answer from a cache that may no longer match the database. The longer the Time to live, the staler an answer can be.
+_Avoid_: Old, outdated, dirty
+
+**Hit rate**:
+The share of requests that a cache answers itself, without the database.
+_Avoid_: Hit ratio, cache efficiency

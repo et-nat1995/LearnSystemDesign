@@ -1,7 +1,7 @@
 import type { Challenge, Score, StarCount, Target, TargetResult } from "../engine/challenge";
-import type { Design, Snapshot, Traffic } from "../engine/simulate";
-import { describeEnd, howToShare } from "./describeRun";
-import { dollars, percent, whole } from "./format";
+import type { Design, RunResult, Traffic } from "../engine/simulate";
+import { describeEnd, describeSlowest } from "./describeRun";
+import { dollars, percent, seconds, whole } from "./format";
 
 export function describeTarget({ measure, atMost }: Target): string {
   switch (measure) {
@@ -9,11 +9,13 @@ export function describeTarget({ measure, atMost }: Target): string {
       return `Response time stays at ${whole(atMost)} ms or less`;
     case "error-rate":
       return `No more than ${percent(atMost)} of requests are dropped`;
+    case "stalest-answer-s":
+      return `Answers are never more than ${seconds(atMost)} old`;
   }
 }
 
-/** Rounds up, so that a near miss never looks like it met the Target. Ignores floating-point noise. */
-const roundUp = (value: number) => Math.ceil(value - 1e-6);
+/** Rounds up, so that a near miss never looks like it met the Target. Ignores floating-point noise, and never gives "-0". */
+const roundUp = (value: number) => Math.max(0, Math.ceil(value - 1e-6));
 
 /** The measured value beside its Target. */
 export function describeMeasured({ target, measured }: TargetResult): string {
@@ -22,6 +24,8 @@ export function describeMeasured({ target, measured }: TargetResult): string {
       return `${whole(roundUp(measured))} ms at the slowest`;
     case "error-rate":
       return `${percent(roundUp(measured * 1000) / 1000)} dropped`;
+    case "stalest-answer-s":
+      return measured === 0 ? "always up to date" : `up to ${seconds(measured)} old`;
   }
 }
 
@@ -39,7 +43,7 @@ const describeStars = (count: number) => `${count} ${count === 1 ? "star" : "sta
 /** Sums up a finished run of a Challenge, and what to aim for next. */
 export function describeScore(
   design: Design,
-  end: Snapshot,
+  { snapshots }: RunResult,
   { stars, targets, totalCost }: Score,
   { budget, starCosts }: Challenge,
   bestStars: StarCount,
@@ -60,9 +64,12 @@ export function describeScore(
   if (targets.every((result) => result.met)) {
     return `This design meets every target, but it is ${dollars(over)} over budget. Try using fewer components.`;
   }
-  const reason =
-    Math.round(end.failed) > 0
-      ? describeEnd(design, end)
-      : `No requests were dropped, but they waited too long for an answer. ${howToShare(design)}`;
+  const end = snapshots.at(-1)!;
+  let reason = describeSlowest(design, snapshots);
+  if (Math.round(end.failed) > 0) reason = describeEnd(design, end);
+  // Every other Target is met, so advice about them would help nothing.
+  if (targets.every((result) => result.met || result.target.measure === "stalest-answer-s")) {
+    reason = "This design keeps up, but its answers can be too old. Try a shorter time to live.";
+  }
   return over > 0 ? `${reason} This design is also ${dollars(over)} over budget.` : reason;
 }
