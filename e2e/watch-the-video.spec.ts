@@ -1,8 +1,17 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { script } from "../src/content/scaling-and-load-balancing/video/script";
+import { script as cachingScript } from "../src/content/caching/video/script";
+import { script as scalingScript } from "../src/content/scaling-and-load-balancing/video/script";
 
-const chapterVideo = (page: Page) => page.getByLabel("Video: from one server to several");
-const spoken = script.flatMap((scene) => scene.lines.map((line) => line.text));
+const chapters = [
+  { id: "scaling-and-load-balancing", title: "from one server to several", script: scalingScript },
+  { id: "caching", title: "a cache beside the database", script: cachingScript },
+];
+
+async function openLesson(page: Page, { id, title }: (typeof chapters)[number]) {
+  await page.goto(`/#/${id}/warm-up`);
+  await page.getByRole("button", { name: "Continue to the reading and video" }).first().click();
+  return page.getByLabel(`Video: ${title}`);
+}
 
 const play = (video: Locator) =>
   video.evaluate((element: HTMLVideoElement) => {
@@ -13,13 +22,9 @@ const play = (video: Locator) =>
 const read = (video: Locator, property: "currentTime" | "duration") =>
   video.evaluate((element: HTMLVideoElement, name) => element[name], property);
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("/#/scaling-and-load-balancing/warm-up");
-  await page.getByRole("button", { name: "Continue to the reading and video" }).first().click();
-});
-
-test("the lesson has a video of 2 to 3 minutes, with captions that match its script", async ({ page }) => {
-  const video = chapterVideo(page);
+for (const chapter of chapters) test(`the ${chapter.id} lesson has a video of 2 to 3 minutes, with captions that match its script`, async ({ page }) => {
+  const video = await openLesson(page, chapter);
+  const spoken = chapter.script.flatMap((scene) => scene.lines.map((line) => line.text));
   await expect(video).toBeVisible();
 
   // If the words differ, the script was edited without running `npm run video` for the chapter.
@@ -37,7 +42,7 @@ test("the lesson has a video of 2 to 3 minutes, with captions that match its scr
 });
 
 test("the video can be paused, seeked and replayed", async ({ page }) => {
-  const video = chapterVideo(page);
+  const video = await openLesson(page, chapters[0]!);
   await expect(video).toHaveAttribute("controls");
   await play(video);
   await expect.poll(() => read(video, "currentTime")).toBeGreaterThan(0.5);
