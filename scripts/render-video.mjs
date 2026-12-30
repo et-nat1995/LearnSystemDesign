@@ -1,18 +1,24 @@
 /*
- * Makes the Chapter's video from its script: reads the lines aloud, writes the
- * captions, then renders the animation. Run it with `npm run video`.
+ * Makes a Chapter's video from its script: reads the lines aloud, writes the
+ * captions, then renders the animation. Run it with `npm run video` and the
+ * name of the Chapter's folder, such as `npm run video caching`.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
-import { script } from "../src/content/scaling-and-load-balancing/video/script.ts";
 import { cuesFor, toWebVtt } from "../src/videos/script.ts";
 import { narrate } from "./narrate.mjs";
 
 const path = (relative) => fileURLToPath(new URL(`../${relative}`, import.meta.url));
-const output = path("src/content/scaling-and-load-balancing/video");
+const chapter = process.argv[2];
+const output = path(`src/content/${chapter}/video`);
+if (!chapter || !existsSync(`${output}/script.ts`)) {
+  console.error("Name the folder of a Chapter that has a video script, such as: npm run video caching");
+  process.exit(1);
+}
+const { script } = await import(`${output}/script.ts`);
 const working = path(".cache/narration");
 mkdirSync(working, { recursive: true });
 
@@ -28,7 +34,7 @@ const cues = cuesFor(script, narration.map(({ seconds }) => seconds));
 console.log("Rendering the animation.");
 // The browser that the tests use, so that Remotion doesn't download its own.
 const browser = { browserExecutable: chromium.executablePath(), chromeMode: "chrome-for-testing" };
-const inputProps = { cues, recordings };
+const inputProps = { chapter, cues, recordings };
 const serveUrl = await bundle({ entryPoint: path("src/videos/index.tsx"), publicDir: working });
 const composition = await selectComposition({ serveUrl, id: "video", inputProps, ...browser });
 await renderMedia({

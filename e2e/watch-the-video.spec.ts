@@ -22,7 +22,7 @@ test("the lesson has a video of 2 to 3 minutes, with captions that match its scr
   const video = chapterVideo(page);
   await expect(video).toBeVisible();
 
-  // If the words differ, the script was edited without running `npm run video`.
+  // If the words differ, the script was edited without running `npm run video` for the chapter.
   const captions = () =>
     video.evaluate((element: HTMLVideoElement) =>
       [...(element.textTracks[0]?.cues ?? [])].map((cue) => ({ text: (cue as VTTCue).getCueAsHTML().textContent, end: cue.endTime })),

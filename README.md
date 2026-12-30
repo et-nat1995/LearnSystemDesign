@@ -22,7 +22,7 @@ npm install && npm start
 
 ## Change a video
 
-Edit the script or scenes in the Chapter's `video` folder, then run `npm run video`. [`docs/videos.md`](docs/videos.md) explains how it works and which licences apply.
+Edit the script or scenes in the Chapter's `video` folder, then run `npm run video` with the name of the Chapter's folder. [`docs/videos.md`](docs/videos.md) explains how it works and which licences apply.
 
 ## Where things live
 
