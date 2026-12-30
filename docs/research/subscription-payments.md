@@ -60,7 +60,7 @@ Stripe's own MoR, switched on for Checkout or Payment Links.
 - **Trade-offs** ([how it works](https://docs.stripe.com/payments/managed-payments/how-it-works)):
   - Buyers see "Link" as the seller, and `LINK.COM*` on their statement.
   - No custom checkout domain.
-  - Stripe may refund within 60 days, and refunds if you ignore its question for 48 hours.
+  - Stripe may refund within 60 days, and may refund if you do not answer its question within 48 hours.
   - Subscriptions can only start through Checkout or Payment Links.
 - **Cancellation:** buyers use the Link website; you can also offer the Stripe portal.
 
