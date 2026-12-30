@@ -34,6 +34,10 @@ const bodies: Record<Component["kind"], { faceY: number; shape: ReactNode; detai
     faceY: 50,
     shape: <path d="M48 4 90 38a10 10 0 0 1 2 12L74 86a10 10 0 0 1-9 6H31a10 10 0 0 1-9-6L4 50a10 10 0 0 1 2-12Z" />,
   },
+  cache: {
+    faceY: 46,
+    shape: <path d="M28 4h40l24 24v40L68 92H28L4 68V28Z" />,
+  },
   database: {
     faceY: 58,
     shape: (

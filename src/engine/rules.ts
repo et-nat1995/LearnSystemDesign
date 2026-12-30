@@ -4,12 +4,23 @@ import type { Component, Connection, Design } from "./simulate";
 const receivers: Record<Component["kind"], Component["kind"][]> = {
   client: ["server", "load-balancer"],
   "load-balancer": ["server"],
-  server: ["database"],
+  server: ["cache", "database"],
+  cache: [],
   database: [],
 };
 
 /** Whether this kind of Component passes requests on to others. */
 export const sendsRequests = (kind: Component["kind"]) => receivers[kind].length > 0;
+
+/** The two connections of each server that uses a cache: requests ask the cache, and go to the database for what it lacks. */
+export function cacheRoutes({ components, connections }: Design): { toCache: Connection; toDatabase: Connection }[] {
+  const isKind = (id: string, kind: Component["kind"]) => components.some((c) => c.id === id && c.kind === kind);
+  return connections.flatMap((toCache) => {
+    if (!isKind(toCache.to, "cache")) return [];
+    const toDatabase = connections.find((c) => c.from === toCache.from && isKind(c.to, "database"));
+    return toDatabase ? [{ toCache, toDatabase }] : [];
+  });
+}
 
 /** Says why a connection can't be added to a design, or nothing if it can. */
 export function connectionProblem(design: Design, { from, to }: Connection): string | undefined {
@@ -24,7 +35,10 @@ export function connectionProblem(design: Design, { from, to }: Connection): str
     return capitalised(`${inSentence(source.name)} and ${inSentence(target.name)} are already connected.`);
   }
   if (existing.length === 0 || source.kind === "load-balancer") return undefined;
-  if (source.kind === "server") return "A server uses one database here. Remove its current connection first.";
+  if (source.kind === "server") {
+    const alike = existing.some((c) => design.components.some((other) => other.id === c.to && other.kind === target.kind));
+    return alike ? `A server uses one ${target.kind} here. Remove its current connection first.` : undefined;
+  }
   return "Clients send every request to one place. Remove their current connection first, or use a load balancer to share the traffic.";
 }
 
@@ -42,8 +56,12 @@ export function designProblem(design: Design): string | undefined {
   // Grows as it is walked, to follow requests from the clients onward.
   for (const component of reached) {
     const next = connections.filter((c) => c.from === component.id).map((c) => c.to);
+    const receiving = components.filter((c) => next.includes(c.id));
+    if (component.kind === "server" && receiving.length > 0 && receiving.every((c) => c.kind === "cache")) {
+      return `Connect ${inSentence(component.name)} to a database too, because a cache starts empty.`;
+    }
     if (next.length === 0 && sendsRequests(component.kind)) return deadEnd(component);
-    reached.push(...components.filter((c) => next.includes(c.id) && !reached.includes(c)));
+    reached.push(...receiving.filter((c) => !reached.includes(c)));
   }
   return undefined;
 }
@@ -57,11 +75,13 @@ function notAllowed(source: Component, target: Component): string {
   if (target.kind === "client") return "Clients only send requests, so nothing can connect to them.";
   switch (source.kind) {
     case "client":
-      return "Clients can't use a database directly. Put a server between them.";
+      return `Clients can't use a ${target.kind} directly. Put a server between them.`;
     case "load-balancer":
       return "A load balancer only sends requests to servers.";
     case "server":
-      return "A server only sends requests to a database. To share traffic between servers, connect a load balancer to each one.";
+      return "A server only sends requests to a cache or a database. To share traffic between servers, connect a load balancer to each one.";
+    case "cache":
+      return "A cache only answers requests. The server goes to the database for what the cache doesn't have, so connect the server to both.";
     case "database":
       return "A database only answers requests, so it can't send them on.";
   }

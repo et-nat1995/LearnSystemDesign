@@ -88,6 +88,13 @@ export function move(layout: Layout, id: string, position: Position): Layout {
   return { ...layout, positions: { ...layout.positions, [id]: position } };
 }
 
+/** Changes how many seconds a cache keeps its answers. */
+export function setTimeToLive(layout: Layout, id: string, timeToLive: number): Layout {
+  const { design } = layout;
+  const components = design.components.map((c) => (c.id === id && c.kind === "cache" ? { ...c, timeToLive } : c));
+  return { ...layout, design: { ...design, components } };
+}
+
 /** The next free spot in one direction, passing over other Components. */
 export function nextFree(layout: Layout, id: string, step: Position): Position {
   let { column, row } = layout.positions[id]!;
@@ -99,7 +106,7 @@ export function nextFree(layout: Layout, id: string, step: Position): Position {
 }
 
 // A record, so that leaving out a new kind is a type error.
-const kinds: Record<Component["kind"], true> = { client: true, server: true, "load-balancer": true, database: true };
+const kinds: Record<Component["kind"], true> = { client: true, server: true, "load-balancer": true, cache: true, database: true };
 
 /** Whether saved data holds a layout that can be drawn and priced. */
 export function isLayout(value: unknown): value is Layout {
@@ -114,6 +121,7 @@ export function isLayout(value: unknown): value is Layout {
         Object.hasOwn(kinds, c?.kind) &&
         typeof c.name === "string" &&
         (c.kind === "client" || Number.isFinite(c.cost)) &&
+        (c.kind !== "cache" || c.timeToLive! > 0) &&
         Number.isFinite(positions[c.id]?.column) &&
         Number.isFinite(positions[c.id]?.row),
     ) &&
