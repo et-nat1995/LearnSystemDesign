@@ -47,6 +47,22 @@ const bodies: Record<Component["kind"], { faceY: number; shape: ReactNode; detai
       </>
     ),
   },
+  queue: {
+    faceY: 47,
+    shape: <rect x="2" y="20" width="92" height="58" rx="29" />,
+  },
+  // Wears a hard hat.
+  worker: {
+    faceY: 62,
+    shape: (
+      <>
+        <path d="M14 38h68v34a20 20 0 0 1-20 20H34a20 20 0 0 1-20-20Z" />
+        <path d="M20 36a28 28 0 0 1 56 0Z" />
+        <rect x="6" y="32" width="84" height="12" rx="6" />
+      </>
+    ),
+    details: <path d="M48 8v12" />,
+  },
 };
 
 export interface ComponentToyProps {

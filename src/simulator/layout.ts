@@ -106,7 +106,15 @@ export function nextFree(layout: Layout, id: string, step: Position): Position {
 }
 
 // A record, so that leaving out a new kind is a type error.
-const kinds: Record<Component["kind"], true> = { client: true, server: true, "load-balancer": true, cache: true, database: true };
+const kinds: Record<Component["kind"], true> = {
+  client: true,
+  server: true,
+  "load-balancer": true,
+  cache: true,
+  database: true,
+  queue: true,
+  worker: true,
+};
 
 /** Whether saved data holds a layout that can be drawn and priced. */
 export function isLayout(value: unknown): value is Layout {

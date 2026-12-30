@@ -54,8 +54,10 @@ One filled accent button per view. Links are `--accent-text` and always underlin
 |---|---|---|---|
 | `calm` | Load up to 70% of capacity | Smile | Calm |
 | `busy` | Above 70%, up to 100% | Flat mouth, one sweat drop | Busy |
-| `overloaded` | Above 100%, or a queue still waiting | Open mouth, sweat drops | Overloaded |
-| `failing` | Queue full, requests dropped | Crosses for eyes | Dropping requests |
+| `overloaded` | Above 100%, or requests still waiting | Open mouth, sweat drops | Overloaded |
+| `failing` | Waiting line full, requests dropped | Crosses for eyes | Dropping requests |
+
+A queue is meant to hold jobs, so its load is the share of its room in use, and waiting jobs alone never make it `overloaded`.
 
 State colour appears in the gauge and badge only. `--state-*` is a fill; `--state-*-text` is for words on the page or a surface. Target results use `calm` for met and `overloaded` for missed, with a tick or cross.
 
@@ -253,5 +255,5 @@ Motion shows cause and effect: a press, a move, traffic flowing, a result.
 
 - Use glossary terms exactly, in lower case inside interface sentences: "Beat the challenge".
 - Be direct and light. Let the toys be funny; keep instructions plain.
-- When something fails, say what happened and what to try: "The server's queue filled up, so 312 requests were dropped. Try sharing the traffic."
+- When something fails, say what happened and what to try: "The waiting line for the server filled up, so 312 requests were dropped. Try sharing the traffic."
 - Failure is part of learning. Describe the design, never the Learner: "This design is over budget."

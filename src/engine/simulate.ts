@@ -13,14 +13,14 @@ export interface Clients {
 
 export interface WorkingComponent {
   id: string;
-  kind: "server" | "load-balancer" | "cache" | "database";
+  kind: "server" | "load-balancer" | "cache" | "database" | "queue" | "worker";
   name: string;
-  /** Requests it can finish each second. */
+  /** Requests it can finish each second. For a queue, the jobs it can hand out, if its workers can take them. */
   capacity: number;
   /** Time to handle one request, when none are waiting. */
   delayMs: number;
   cost: number;
-  /** Requests that can wait before new ones are dropped. */
+  /** Requests or jobs that can wait before new ones are dropped. */
   queueLimit: number;
   /** Seconds a cache keeps an answer before it has to be fetched again. Every cache has one, and nothing else does. */
   timeToLive?: number;
@@ -53,7 +53,7 @@ export type LoadState = "calm" | "busy" | "overloaded" | "failing";
 
 export interface ComponentSnapshot {
   state: LoadState;
-  /** Arriving traffic as a share of capacity: 1 means exactly full. */
+  /** Arriving traffic as a share of capacity: 1 means exactly full. For a queue, the share of its room in use. */
   load: number;
   waiting: number;
   /** Dropped since the run began. */
@@ -70,6 +70,11 @@ export interface Snapshot {
   responseTimeMs: number;
   /** Of the requests being answered or dropped now, the share dropped, from 0 to 1. */
   errorRate: number;
+  /**
+   * The longest it will take to finish a job that a server hands over now, in seconds. Counts from
+   * then, and is 0 while there are no jobs.
+   */
+  jobSeconds: number;
   /** Requests sent and dropped since the run began. */
   sent: number;
   failed: number;
@@ -117,8 +122,41 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
     };
     let answeredNow = 0;
     let droppedNow = 0;
+    let jobSeconds = 0;
+    /** Seconds a job waits in the queue that feeds each worker. */
+    const queued = new Map<string, number>();
 
     for (const component of components) {
+      if (component.kind === "queue") {
+        const workers = receiversOf(design, component);
+        const workersFinish = workers.reduce((sum, worker) => sum + worker.capacity, 0);
+        const handsOut = Math.min(component.capacity, workersFinish);
+        const arrived = arriving.get(component.id) ?? 0;
+        const result = work({ ...component, capacity: handsOut }, arrived, waiting.get(component.id) ?? 0);
+        const droppedSoFar = (dropped.get(component.id) ?? 0) + result.dropped;
+        waiting.set(component.id, result.waiting);
+        dropped.set(component.id, droppedSoFar);
+        // The client has its answer once the job is queued, however long the job then waits.
+        delays.set(component.id, component.delayMs);
+        answeredNow += arrived - result.dropped;
+        droppedNow += result.dropped;
+        const load = result.waiting / component.queueLimit;
+        states[component.id] = {
+          state: loadState(load, 0, result.dropped),
+          load,
+          waiting: result.waiting,
+          dropped: droppedSoFar,
+        };
+        // Workers take no more than they can finish, so none ever has a waiting line of its own.
+        const busy = result.finished / (workersFinish / SNAPSHOTS_PER_SECOND);
+        for (const worker of workers) {
+          queued.set(worker.id, result.waiting / handsOut);
+          const connection = design.connections.find((c) => c.from === component.id && c.to === worker.id)!;
+          send(connection, (worker.capacity / SNAPSHOTS_PER_SECOND) * busy);
+        }
+        continue;
+      }
+
       let leaving: number;
       if (component.kind === "client") {
         leaving = requestsPerSecond / SNAPSHOTS_PER_SECOND;
@@ -140,6 +178,14 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
           waiting: result.waiting,
           dropped: droppedSoFar,
         };
+      }
+
+      if (component.kind === "worker") {
+        const wait = queued.get(component.id);
+        if (leaving > 0) jobSeconds = Math.max(jobSeconds, (wait ?? 0) + delays.get(component.id)! / 1000);
+        // Clients already have their answers for jobs that came from a queue.
+        if (wait === undefined) answeredNow += leaving;
+        continue;
       }
 
       if (component.kind === "cache") {
@@ -176,6 +222,7 @@ export function simulate(design: Design, traffic: Traffic): RunResult {
       requestsPerSecond,
       responseTimeMs: responseTime(design, components, delays, states),
       errorRate: settled === 0 ? 0 : droppedNow / settled,
+      jobSeconds,
       sent,
       failed,
       passed: [...passed],
@@ -199,6 +246,12 @@ function refill(held: number, requests: number, timeToLive: number, differentAns
   if (timeToLive <= 0) return 0;
   const asked = requests / differentAnswers; // How often each answer is asked for in this step.
   return (held + asked) / (1 + asked + 1 / (timeToLive * SNAPSHOTS_PER_SECOND));
+}
+
+/** The Components that this one sends requests or jobs to. */
+function receiversOf({ components, connections }: Design, { id }: Component): WorkingComponent[] {
+  const connected = (c: Component) => connections.some((x) => x.from === id && x.to === c.id);
+  return components.filter((c): c is WorkingComponent => c.kind !== "client" && connected(c));
 }
 
 /** The cost of every Component, whether or not it gets any traffic. */
@@ -241,13 +294,14 @@ function responseTime(
   const average = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
   const onward = new Map<string, number>();
   const cached = cacheRoutes(design);
-  for (const { id } of components.toReversed()) {
+  for (const { id, kind } of components.toReversed()) {
     const route = cached.find(({ toCache }) => toCache.from === id);
     const next = design.connections.filter((c) => c.from === id).map((c) => onward.get(c.to) ?? 0);
     // Every request asks the cache, and only a miss goes on to the database.
-    const rest = route
+    let rest = route
       ? onward.get(route.toCache.to)! + (1 - (states[route.toCache.to]!.hitRate ?? 0)) * onward.get(route.toDatabase.to)!
       : average(next);
+    if (kind === "queue") rest = 0; // Nobody waits for the workers behind it.
     onward.set(id, (delays.get(id) ?? 0) + rest);
   }
   return average(components.filter((c) => c.kind === "client").map((c) => onward.get(c.id) ?? 0));
