@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.400 --> 00:00:06.300
+This is the system from the warm-up. Each request sets off a job, and a worker does it.
+
+00:00:06.700 --> 00:00:10.900
+The server waits until the job is done, and so does the client.
+
+00:00:11.300 --> 00:00:13.225
+Then a burst arrives.
+
+00:00:13.625 --> 00:00:20.550
+The worker can finish 150 jobs a second. The rest have to wait, and so do the clients who sent them.
+
+00:00:20.950 --> 00:00:24.200
+Soon there's no more room, and jobs are dropped.
+
+00:00:25.200 --> 00:00:31.650
+Let's put a queue between them. The server adds each job to the queue, and answers the client at once.
+
+00:00:32.050 --> 00:00:34.825
+The worker takes the next job when it's free.
+
+00:00:35.225 --> 00:00:37.275
+Here comes another burst.
+
+00:00:37.675 --> 00:00:42.700
+The jobs pile up in the queue, but the worker never gets more than it can finish.
+
+00:00:43.100 --> 00:00:47.275
+When the burst is over, the worker keeps going, until it has caught up.
+
+00:00:47.675 --> 00:00:52.875
+Nothing was dropped, and every client had an answer in 45 milliseconds.
+
+00:00:53.875 --> 00:01:01.125
+But a queue doesn't make the work faster. With one worker, the last job in that burst took about 13 seconds.
+
+00:01:01.525 --> 00:01:04.300
+With two workers, the queue stays shorter.
+
+00:01:04.700 --> 00:01:08.375
+Now the slowest job takes less than three seconds.
+
+00:01:08.775 --> 00:01:14.125
+So ask how late the result may be, and pay for the fewest workers that manage it.
+
+00:01:15.125 --> 00:01:19.625
+A queue is for bursts. It can't help when there's simply too much work.
+
+00:01:20.025 --> 00:01:27.075
+Here, 200 requests arrive every second, all the time. The worker can only finish 150.
+
+00:01:27.475 --> 00:01:33.300
+Clients still get quick answers, so everything looks fine. But the queue never stops growing.
+
+00:01:33.700 --> 00:01:41.225
+Each new job waits longer than the one before it. So measure how long jobs take, not only how fast you answer.
+
+00:01:41.625 --> 00:01:45.150
+In the end, the queue is full too, and it drops jobs.
+
+00:01:46.150 --> 00:01:52.525
+One last thing. In real systems, a worker can crash, and then its job goes back in the queue.
+
+00:01:52.925 --> 00:01:57.475
+The same job may then be done twice, so make sure that does no harm.
+
+00:01:57.875 --> 00:02:03.500
+Use a queue when work comes in bursts, and the client doesn't need the result right away.
+
+00:02:03.900 --> 00:02:08.200
+Answer first, do the work next, and tell the client when it's done.

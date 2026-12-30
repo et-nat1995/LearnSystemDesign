@@ -20,7 +20,7 @@ export const script: VideoScript<SceneId> = [
         text: "The worker can finish 150 jobs a second. The rest have to wait, and so do the clients who sent them.",
         numbers: { clients: "response time", worker: "waiting" },
       },
-      { showing: 36, text: "Soon there's no more room, and jobs are dropped.", numbers: { clients: "response time", worker: "dropped" } },
+      { showing: 33, text: "Soon there's no more room, and jobs are dropped.", numbers: { clients: "response time", worker: "dropped" } },
     ],
   },
   {

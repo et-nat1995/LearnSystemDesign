@@ -1,7 +1,11 @@
 import type { Lesson } from "../../course/chapter";
 import { Diagram } from "../../lesson/Diagram";
+import { LessonVideo } from "../../lesson/LessonVideo";
 import { Passage, Section } from "../../lesson/Section";
 import * as sources from "./sources";
+// A small file would otherwise be written into the page, where browsers may refuse it as captions.
+import captions from "./video/captions.vtt?no-inline";
+import video from "./video/video.webm";
 
 /*
  * The Simulator's results quoted here are checked in lesson.test.ts. If the
@@ -19,6 +23,7 @@ export const lesson: Lesson = {
       <WhenItNeverEmpties />
       <WhenAJobFails />
       <WhatItCosts />
+      <SeeItMove />
       <WhatTheSimulatorSimplifies />
       <BeforeTheChallenge />
     </>
@@ -284,6 +289,19 @@ function WhatItCosts() {
           its jobs safely, so that they survive a crash.
         </p>
       </Passage>
+    </Section>
+  );
+}
+
+function SeeItMove() {
+  return (
+    <Section title="See it all in motion">
+      <LessonVideo
+        src={video}
+        captions={captions}
+        title="a queue before the workers"
+        caption="The bursts here are timed a little differently from the warm-up's, to leave time to explain. Watch how long a job takes, as well as how fast clients get an answer."
+      />
     </Section>
   );
 }
