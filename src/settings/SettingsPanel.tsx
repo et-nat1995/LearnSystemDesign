@@ -25,7 +25,7 @@ export function SettingsPanel() {
     <div id="settings" className="settings" popover="auto" role="dialog" aria-labelledby="settings-title">
       <h2 id="settings-title">Settings</h2>
       {groups.map(({ name, label, labels }) => (
-        <fieldset key={name}>
+        <fieldset key={name} className="choices">
           <legend>{label}</legend>
           {choices[name].map((value) => (
             <label key={value} className="button choice">

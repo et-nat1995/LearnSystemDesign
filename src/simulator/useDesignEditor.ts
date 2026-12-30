@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { connectionProblem, inSentence } from "../engine/rules";
 import type { Connection } from "../engine/simulate";
-import { add, placeNear, connect, disconnect, fits, move, nextFree, remove, type Layout, type Part, type Position } from "./layout";
+import { add, placeNear, connect, disconnect, fits, move, nextFree, remove, setTimeToLive, type Layout, type Part, type Position } from "./layout";
+import { seconds } from "./format";
 import { toyElementId } from "./MatToy";
 import { useHistory } from "./useHistory";
 import type { usePlayback } from "./usePlayback";
@@ -117,6 +118,11 @@ export function useDesignEditor(
     notify(`Disconnected ${nameOf(connection.from)} from ${nameOf(connection.to)}.`);
   }
 
+  function changeTimeToLive(id: string, timeToLive: number) {
+    edit(setTimeToLive(layout, id, timeToLive));
+    notify(`Answers in ${nameOf(id)} now last ${seconds(timeToLive)}.`);
+  }
+
   function moveTo(id: string, position: Position) {
     if (connectingId !== undefined) return;
     const { column, row } = positions[id]!;
@@ -177,6 +183,7 @@ export function useDesignEditor(
     dismiss,
     choose,
     removeConnection,
+    changeTimeToLive,
     moveTo,
     step,
     undoLast,

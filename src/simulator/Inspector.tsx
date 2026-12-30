@@ -1,6 +1,9 @@
 import { inSentence, sendsRequests } from "../engine/rules";
 import type { Component, Connection, Design, Snapshot } from "../engine/simulate";
-import { dollars, whole } from "./format";
+import { dollars, percent, whole } from "./format";
+
+/** The times to live to choose from, in seconds. */
+const TIMES_TO_LIVE = [1, 5, 10, 30, 60];
 
 interface InspectorProps {
   design: Design;
@@ -11,6 +14,7 @@ interface InspectorProps {
   onCancelConnect: () => void;
   onDisconnect: (connection: Connection) => void;
   onRemove: (id: string) => void;
+  onSetTimeToLive: (id: string, seconds: number) => void;
 }
 
 /** The selected Component's figures, its connections and what can be done with it. */
@@ -23,6 +27,7 @@ export function Inspector({
   onCancelConnect,
   onDisconnect,
   onRemove,
+  onSetTimeToLive,
 }: InspectorProps) {
   const nameOf = (id: string) => design.components.find((c) => c.id === id)!.name;
   const connections = design.connections.filter((c) => c.from === component.id || c.to === component.id);
@@ -31,6 +36,25 @@ export function Inspector({
     <section className="panel inspector" aria-label="Details">
       <h2>{component.name}</h2>
       <Figures component={component} now={now} />
+      {component.kind === "cache" && (
+        <>
+          <fieldset className="choices">
+            <legend>Time to live</legend>
+            {TIMES_TO_LIVE.map((seconds) => (
+              <label key={seconds} className="button choice">
+                <input
+                  type="radio"
+                  name="time-to-live"
+                  checked={component.timeToLive === seconds}
+                  onChange={() => onSetTimeToLive(component.id, seconds)}
+                />
+                {seconds} s
+              </label>
+            ))}
+          </fieldset>
+          <p className="inspector-hint">How long the cache keeps an answer before it has to come from the database again.</p>
+        </>
+      )}
       <div className="inspector-actions">
         {sendsRequests(component.kind) && (
           <button className="button" onClick={() => (connecting ? onCancelConnect() : onConnect(component.id))}>
@@ -89,6 +113,9 @@ function Figures({ component, now }: { component: Component; now: Snapshot | und
       <Figure label="Cost" value={dollars(component.cost)} />
       <Figure label="Load now" value={measured && `${whole(measured.load * 100)}% of capacity`} />
       <Figure label="Waiting" value={measured && `${whole(measured.waiting)} of ${whole(component.queueLimit)}`} />
+      {component.kind === "cache" && (
+        <Figure label="Hit rate" value={measured?.hitRate === undefined ? undefined : percent(measured.hitRate)} />
+      )}
     </dl>
   );
 }

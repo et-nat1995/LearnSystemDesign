@@ -121,6 +121,7 @@ export function Simulator({ scenario, keepAs, note, challenge, next }: Simulator
           onCancelConnect={editor.cancelConnecting}
           onDisconnect={editor.removeConnection}
           onRemove={editor.removeComponent}
+          onSetTimeToLive={editor.changeTimeToLive}
         />
       )}
       <div className="panel controls">

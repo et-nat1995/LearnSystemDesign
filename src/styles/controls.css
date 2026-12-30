@@ -35,6 +35,8 @@
 }
 
 /* One of a group. The radio button covers its label, and shows only its tick */
+.choices { display: flex; flex-wrap: wrap; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.choices legend { margin-bottom: var(--space-2); padding: 0; font: var(--weight-strong) var(--text-md)/var(--leading-ui) var(--font-display); }
 .choice { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: var(--control-md); padding-inline: var(--space-6); }
 .choice input { position: absolute; inset: calc(-1 * var(--stroke-control)); margin: 0; border-radius: var(--radius-control); appearance: none; cursor: pointer; }
 .choice:has(:checked) { transform: translateY(var(--edge-rest)); border-color: var(--accent-edge); background: var(--accent); color: var(--color-on-bright); box-shadow: none; }
