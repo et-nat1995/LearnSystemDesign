@@ -16,6 +16,11 @@ export const lesson: Lesson = {
       <WhatToTellTheClient />
       <WhenAQueueHelps />
       <HowManyWorkers />
+      <WhenItNeverEmpties />
+      <WhenAJobFails />
+      <WhatItCosts />
+      <WhatTheSimulatorSimplifies />
+      <BeforeTheChallenge />
     </>
   ),
 };
@@ -196,6 +201,130 @@ function HowManyWorkers() {
           So start from the people who are waiting for the result. Ask how late it may be, then pay for the fewest workers
           that manage it.
         </p>
+      </Passage>
+    </Section>
+  );
+}
+
+function WhenItNeverEmpties() {
+  return (
+    <Section title="When the queue never empties">
+      <Passage
+        terms={{ Backlog: "The jobs that are waiting in a queue." }}
+        sources={[sources.queueBacklogs, sources.loadLeveling]}
+      >
+        <p>
+          A queue is for work that arrives early, not for too much work. Suppose the warm-up's traffic stayed at 200 requests a
+          second, only 50 more than the worker can finish. After a minute, the <dfn>backlog</dfn> is 3,000 jobs, and a new one
+          takes 20 seconds. After 200 seconds the queue is full, and it drops jobs like anything else.
+        </p>
+        <p>
+          The dangerous part is how healthy it looks. Clients get their answers in 45 ms the whole time. So measure how long
+          jobs wait, not only how fast you answer, and raise an alarm when that grows.
+        </p>
+        <p>When a backlog does get out of hand, teams have a few ways out:</p>
+        <ul>
+          <li>Add workers, as long as whatever the workers use can take the extra load.</li>
+          <li>Accept fewer new jobs until the backlog shrinks.</li>
+          <li>Set old jobs aside in a second queue, and do the new ones first.</li>
+        </ul>
+      </Passage>
+    </Section>
+  );
+}
+
+function WhenAJobFails() {
+  return (
+    <Section title="When a job fails, or runs twice">
+      <Passage sources={[sources.visibilityTimeout]}>
+        <p>
+          A worker can crash halfway through a job. So real queues don't delete a job when a worker takes it. They hide it, and
+          delete it only when the worker says it's done. If that takes too long, the job appears again, and another worker takes
+          it.
+        </p>
+      </Passage>
+      <Passage
+        terms={{ Idempotent: "Safe to do twice: the second time changes nothing." }}
+        sources={[sources.atLeastOnce, sources.safeRetries]}
+      >
+        <p>
+          This keeps jobs from getting lost, but sometimes one is done twice. The first worker may have only been slow, or may
+          have crashed just after sending the ticket. So make each job <dfn>idempotent</dfn>. Give every order its own number,
+          and check whether that order already has a ticket before you make one.
+        </p>
+      </Passage>
+      <Passage
+        terms={{ "Dead-letter queue": "A separate queue for jobs that keep failing, so that people can look at them." }}
+        sources={[sources.deadLetters, sources.queueBacklogs]}
+      >
+        <p>
+          Some jobs fail every time, because of a bug or bad data. Without a limit, they come back forever and keep workers busy.
+          After a few tries, move them to a <dfn>dead-letter queue</dfn>. Raise an alarm when anything arrives there, fix the
+          cause, then try those jobs again.
+        </p>
+      </Passage>
+    </Section>
+  );
+}
+
+function WhatItCosts() {
+  return (
+    <Section title="What it costs">
+      <Passage sources={[sources.queuePricing, sources.loadLeveling]}>
+        <p>
+          <strong>Money.</strong> In the simulator, a queue costs 30, so the warm-up's design goes from 90 to 120. Three workers
+          without a queue would cost more. Real queues are often charged by the number of requests to them.
+        </p>
+        <p>
+          <strong>Certainty.</strong> When the client gets its answer, the work isn't done yet, and it can still fail. Someone
+          has to be told when it does.
+        </p>
+        <p>
+          <strong>A promise to keep.</strong> Once you have said "we have your order", you can't lose it. The queue has to store
+          its jobs safely, so that they survive a crash.
+        </p>
+      </Passage>
+    </Section>
+  );
+}
+
+function WhatTheSimulatorSimplifies() {
+  return (
+    <Section title="What the simulator simplifies">
+      <Passage sources={[sources.competingConsumers, sources.queueBacklogs]}>
+        <p>The simulator keeps the ideas and leaves out much of the mess. In real systems:</p>
+        <ul>
+          <li>
+            <strong>Jobs fail and run twice.</strong> Here every job that a worker takes is finished once.
+          </li>
+          <li>
+            <strong>Jobs differ.</strong> Here each one takes the same time. In real life a few slow ones can hold up many quick
+            ones, so teams sometimes give them a queue of their own.
+          </li>
+          <li>
+            <strong>Workers use other things.</strong> Their jobs often need a database or an outside service. Add too
+            many workers, and the bottleneck moves there.
+          </li>
+          <li>
+            <strong>Workers come and go.</strong> Here you choose a number for the whole run. Many teams add workers when the
+            queue grows, and remove them when it's empty.
+          </li>
+        </ul>
+      </Passage>
+    </Section>
+  );
+}
+
+function BeforeTheChallenge() {
+  return (
+    <Section title="Before the challenge">
+      <Passage>
+        <p>Three questions will help with the next design, and with most real queues:</p>
+        <ul>
+          <li>What can you tell the client before the work is done?</li>
+          <li>How late may the result be, and how many workers does that take?</li>
+          <li>Can the workers finish more than arrives on average, so that the queue empties?</li>
+        </ul>
       </Passage>
     </Section>
   );
