@@ -37,7 +37,7 @@ export interface ScriptLine {
 }
 
 /** The number to show above a Component, by its id. Show only the ones the narration talks about. */
-export type LiveNumbers = Record<string, "traffic" | "waiting" | "dropped" | "response time" | "hit rate">;
+export type LiveNumbers = Record<string, "traffic" | "waiting" | "dropped" | "response time" | "hit rate" | "job time">;
 
 /** A line with its place in the finished video, in seconds. */
 export interface Cue {

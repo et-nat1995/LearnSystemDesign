@@ -4,6 +4,7 @@ import { ComponentToy } from "../artwork/ComponentToy";
 import { MAT_CELL, TOY_SIZE } from "../artwork/measures";
 import { ConnectionLine } from "../artwork/Requests";
 import { scenes as cachingScenes } from "../content/caching/video/scenes";
+import { scenes as queuesScenes } from "../content/queues/video/scenes";
 import { scenes as scalingScenes } from "../content/scaling-and-load-balancing/video/scenes";
 import { simulate, SNAPSHOTS_PER_SECOND, type Component, type Design, type Snapshot } from "../engine/simulate";
 import { FallingRequests, linesOf, MovingRequests } from "../simulator/Traffic";
@@ -12,7 +13,7 @@ import { cornerOf } from "../simulator/view";
 import { momentAt, type Cue, type LiveNumbers, type Scene } from "./script";
 
 /** The scenes of every Chapter that has a video, by the name of its folder. */
-const scenesOf = { "scaling-and-load-balancing": scalingScenes, caching: cachingScenes };
+const scenesOf = { "scaling-and-load-balancing": scalingScenes, caching: cachingScenes, queues: queuesScenes };
 
 export type VideoProps = {
   chapter: keyof typeof scenesOf;
@@ -90,6 +91,8 @@ function reading(number: LiveNumbers[string], component: Component, now: Snapsho
       return `${roundToTen(dropped)} dropped`;
     case "hit rate":
       return `${percent(Math.round(hitRate * 100) / 100)} hits`;
+    case "job time":
+      return `${whole(now.jobSeconds)} s to finish a job`;
     case "response time":
       // Exact while it's short, where rounding would hide the few milliseconds a load balancer adds.
       return `${now.responseTimeMs < 100 ? whole(now.responseTimeMs) : roundToTen(now.responseTimeMs)} ms to answer`;
