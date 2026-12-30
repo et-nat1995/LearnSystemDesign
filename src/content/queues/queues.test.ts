@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { score } from "../../engine/challenge";
 import { designProblem } from "../../engine/rules";
-import { simulate, type Design, type Traffic } from "../../engine/simulate";
+import { simulate, type Design, type Snapshot, type Traffic } from "../../engine/simulate";
 import { loadBalancer, queue, server, worker } from "../parts";
 import { ticketSale } from "./challenge";
 import { warmUp } from "./warm-up";
@@ -103,5 +103,41 @@ describe("the challenge", () => {
     expect(results[1]!).toMatchObject({ dropped: 0, totalCost: 570 });
     expect(results[1]!.slowest).toBeLessThanOrEqual(400);
     expect(570 - rules.budget).toBe(200);
+  });
+});
+
+// If one of these fails, correct the numbers in defence.tsx as well.
+describe("the numbers the model answer quotes", () => {
+  const attempt = (shape: Shape, seconds = scenario.traffic.seconds) => measure(shape, { ...scenario.traffic, seconds });
+  const highest = (snapshots: Snapshot[], value: (now: Snapshot) => number) => Math.max(...snapshots.map(value));
+
+  it("fans send 900 orders a second at the peak, twice what three workers finish", () => {
+    expect(Math.max(...scenario.traffic.rates.map((r) => r.requestsPerSecond))).toBe(900);
+    expect([server.capacity, worker.capacity]).toEqual([500, 150]);
+  });
+
+  it("one server drops about 18%, and two are 90% busy", () => {
+    expect(attempt({ servers: 1, workers: 3 }).dropped).toBeCloseTo(0.18, 2);
+    expect(highest(attempt({ servers: 2, workers: 3 }).snapshots, (now) => now.components["server-1"]!.load)).toBeCloseTo(0.9);
+  });
+
+  it.each([
+    { workers: 2, slowestJob: 20.3, totalCost: 240 },
+    { workers: 3, slowestJob: 9.3, totalCost: 280 },
+    { workers: 4, slowestJob: 4.2, totalCost: 320 },
+  ])("$workers workers make the slowest ticket in $slowestJob s, for $totalCost", ({ workers, slowestJob, totalCost }) => {
+    const result = attempt({ servers: 2, workers });
+
+    expect(Math.abs(result.slowestJob - slowestJob)).toBeLessThan(0.06);
+    expect(result).toMatchObject({ slowest: 50, dropped: 0, totalCost });
+  });
+
+  it("with three workers, the queue reaches 4,075 orders and is empty about 15 seconds after the rush", () => {
+    const { snapshots } = attempt({ servers: 2, workers: 3 }, 60);
+    const waiting = (now: Snapshot) => now.components.queue!.waiting;
+
+    expect(Math.round(highest(snapshots, waiting))).toBe(4075);
+    // The rush is over at 16 seconds.
+    expect(snapshots.find((now) => now.second > 16 && waiting(now) === 0)!.second - 16).toBeCloseTo(15.2);
   });
 });
